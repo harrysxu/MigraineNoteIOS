@@ -184,12 +184,12 @@ struct PrivacyPage: View {
                     
                     PermissionRow(
                         icon: "location.fill",
-                        text: "位置服务 - 记录天气诱因"
+                        text: "位置服务 - 记录天气信息"
                     )
                     
                     PermissionRow(
                         icon: "heart.fill",
-                        text: "Apple 健康 - 读取经期数据分析关联"
+                        text: "Apple 健康 - 读取经期数据做记录对照"
                     )
                 }
                 .padding(.horizontal, 40)

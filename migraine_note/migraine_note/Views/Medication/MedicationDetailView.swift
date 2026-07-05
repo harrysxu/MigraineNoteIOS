@@ -75,7 +75,7 @@ struct MedicationDetailView: View {
                         // 使用统计卡片
                         usageStatsCard
                         
-                        // MOH风险卡片（仅急性用药）
+                        // 用药频次卡片（仅急性用药）
                         if medication.isAcute, let limit = medication.monthlyLimit {
                             mohRiskCard(limit: limit)
                         }
@@ -241,7 +241,7 @@ struct MedicationDetailView: View {
         }
     }
     
-    // MARK: - MOH Risk Card
+    // MARK: - Medication Frequency Card
     
     private func mohRiskCard(limit: Int) -> some View {
         let progress = Double(monthlyUsageDays) / Double(limit)
@@ -249,7 +249,7 @@ struct MedicationDetailView: View {
         let isApproaching = monthlyUsageDays >= limit - 3 && !isExceeding
         
         return DetailCard(
-            title: "MOH 风险",
+            title: "用药频次提醒",
             icon: "exclamationmark.triangle.fill"
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.medium) {
@@ -340,9 +340,9 @@ struct MedicationDetailView: View {
     
     private func mohRiskMessage(isExceeding: Bool, isApproaching: Bool) -> String {
         if isExceeding {
-            return "已超过 MOH 阈值，请咨询医生"
+            return "已达到月度限制，请按医嘱用药"
         } else if isApproaching {
-            return "接近 MOH 阈值，请注意控制用药频率"
+            return "接近月度限制，请留意用药频率"
         } else {
             return "用药频率正常"
         }

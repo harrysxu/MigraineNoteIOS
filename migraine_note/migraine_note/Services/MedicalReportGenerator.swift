@@ -405,7 +405,7 @@ class MedicalReportGenerator {
             }
             
             if let migraineType = profile.migraineType {
-                currentY = drawInfoRow(context: context, y: currentY, label: "诊断类型：", value: migraineType.rawValue, font: infoFont)
+                currentY = drawInfoRow(context: context, y: currentY, label: "个人记录类型：", value: migraineType.rawValue, font: infoFont)
             }
             
             if profile.familyHistory {
@@ -466,7 +466,7 @@ class MedicalReportGenerator {
         currentY = drawInfoRow(context: context, y: currentY, label: "平均持续时间：", value: formatDuration(averageDuration), font: infoFont)
         currentY = drawInfoRow(context: context, y: currentY, label: "总用药次数：", value: "\(totalMeds)次", font: infoFont)
         
-        // 慢性偏头痛判断
+        // 发作天数提示
         let daysInRange = Calendar.current.dateComponents([.day], from: dateRange.start, to: dateRange.end).day ?? 30
         let isMonthlyData = daysInRange >= 28 && daysInRange <= 31
         
@@ -475,7 +475,7 @@ class MedicalReportGenerator {
                 .font: UIFont.systemFont(ofSize: 11, weight: .medium),
                 .foregroundColor: UIColor.systemRed
             ]
-            let warningText = "⚠️ 符合慢性偏头痛诊断标准（≥15天/月）"
+            let warningText = "提示：本月记录天数已达到 15 天"
             warningText.draw(at: CGPoint(x: marginLeft, y: currentY), withAttributes: warningAttrs)
             currentY += 20
         }
@@ -501,11 +501,11 @@ class MedicalReportGenerator {
         return currentY
     }
     
-    /// 绘制MOH评估
+    /// 绘制急性用药频次
     private func drawMOHAssessment(context: UIGraphicsPDFRendererContext, y: CGFloat, attacks: [AttackRecord], dateRange: DateInterval) -> CGFloat {
         var currentY = y
         
-        currentY = drawSectionTitle(context: context, y: currentY, title: "药物过度使用头痛（MOH）评估")
+        currentY = drawSectionTitle(context: context, y: currentY, title: "急性用药频次")
         
         // 计算用药统计
         var medicationDaysSet = Set<Date>()
@@ -543,22 +543,22 @@ class MedicalReportGenerator {
         
         if isMonthlyData {
             currentY = drawInfoRow(context: context, y: currentY, label: "本月用药天数：", value: "\(totalMedicationDays)天", font: infoFont)
-            currentY = drawInfoRow(context: context, y: currentY, label: "NSAID类用药：", value: "\(nsaidDays)天 (阈值: ≥15天)", font: infoFont)
-            currentY = drawInfoRow(context: context, y: currentY, label: "曲普坦类用药：", value: "\(triptanDays)天 (阈值: ≥10天)", font: infoFont)
-            currentY = drawInfoRow(context: context, y: currentY, label: "阿片类用药：", value: "\(opioidDays)天 (阈值: ≥10天)", font: infoFont)
+            currentY = drawInfoRow(context: context, y: currentY, label: "NSAID类用药：", value: "\(nsaidDays)天 (参考上限: 15天)", font: infoFont)
+            currentY = drawInfoRow(context: context, y: currentY, label: "曲普坦类用药：", value: "\(triptanDays)天 (参考上限: 10天)", font: infoFont)
+            currentY = drawInfoRow(context: context, y: currentY, label: "阿片类用药：", value: "\(opioidDays)天 (参考上限: 10天)", font: infoFont)
             
-            // MOH风险判断
-            var riskLevel = "无风险"
+            // 频次提示
+            var riskLevel = "频次正常"
             var riskColor = UIColor.systemGreen
             
             if nsaidDays >= 15 || triptanDays >= 10 || opioidDays >= 10 {
-                riskLevel = "高风险 ⚠️"
+                riskLevel = "已达到参考上限"
                 riskColor = UIColor.systemRed
             } else if nsaidDays >= 12 || triptanDays >= 8 || opioidDays >= 8 {
-                riskLevel = "中风险 ⚠️"
+                riskLevel = "接近参考上限"
                 riskColor = UIColor.systemOrange
             } else if nsaidDays >= 10 || triptanDays >= 6 || opioidDays >= 6 {
-                riskLevel = "低风险"
+                riskLevel = "用药频次偏高"
                 riskColor = UIColor.systemYellow
             }
             
@@ -567,16 +567,16 @@ class MedicalReportGenerator {
                 .foregroundColor: riskColor
             ]
             
-            currentY = drawInfoRow(context: context, y: currentY, label: "MOH风险等级：", value: riskLevel, font: infoFont, valueAttrs: riskAttrs)
+            currentY = drawInfoRow(context: context, y: currentY, label: "频次提示：", value: riskLevel, font: infoFont, valueAttrs: riskAttrs)
             
-            if riskLevel != "无风险" {
+            if riskLevel != "频次正常" {
                 currentY += 5
                 let adviceFont = UIFont.systemFont(ofSize: 10)
                 let adviceAttrs: [NSAttributedString.Key: Any] = [
                     .font: adviceFont,
                     .foregroundColor: UIColor.secondaryLabel
                 ]
-                let advice = "建议：请咨询医生，考虑预防性治疗方案，避免急性用药过度使用。"
+                let advice = "提示：本摘要仅展示记录频次。具体用药请遵循医生或药品说明。"
                 let adviceRect = CGRect(x: marginLeft, y: currentY, width: contentWidth, height: 50)
                 advice.draw(in: adviceRect, withAttributes: adviceAttrs)
                 currentY += 30
@@ -586,7 +586,7 @@ class MedicalReportGenerator {
                 .font: UIFont.systemFont(ofSize: 10, weight: .regular),
                 .foregroundColor: UIColor.secondaryLabel
             ]
-            "注：MOH评估需要完整的月度数据（28-31天）".draw(at: CGPoint(x: marginLeft, y: currentY), withAttributes: noteAttrs)
+            "注：频次对照需要完整的月度数据（28-31天）".draw(at: CGPoint(x: marginLeft, y: currentY), withAttributes: noteAttrs)
             currentY += 20
         }
         
@@ -669,11 +669,11 @@ class MedicalReportGenerator {
         return currentY
     }
     
-    /// 绘制诱因分析
+    /// 绘制相关因素统计
     private func drawTriggerAnalysis(context: UIGraphicsPDFRendererContext, y: CGFloat, attacks: [AttackRecord]) -> CGFloat {
         var currentY = y
         
-        currentY = drawSectionTitle(context: context, y: currentY, title: "诱因分析 (Top 10)")
+        currentY = drawSectionTitle(context: context, y: currentY, title: "相关因素统计 (Top 10)")
         
         // 统计诱因频次
         var triggerCounts: [String: Int] = [:]
@@ -1131,7 +1131,7 @@ class MedicalReportGenerator {
         
         // 免责声明
         let disclaimerY = footerY + 15
-        let disclaimer = "本报告仅供参考，不构成医疗建议。请咨询专业医生进行诊断和治疗。"
+        let disclaimer = "本摘要仅整理用户记录，不提供诊断、治疗建议或用药建议。"
         let disclaimerAttrs: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: 8),
             .foregroundColor: UIColor.tertiaryLabel

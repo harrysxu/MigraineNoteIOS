@@ -110,7 +110,7 @@ struct PremiumGateView<Content: View>: View {
                 .padding(.horizontal, Spacing.md)
                 
                 // 价格提示
-                Text("低至 ¥3/月")
+                Text("价格以 App Store 显示为准")
                     .font(.caption)
                     .foregroundStyle(Color.textTertiary)
                 
@@ -137,7 +137,7 @@ struct PremiumGateView<Content: View>: View {
                     .foregroundStyle(Color.textPrimary)
             }
             
-            Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，分析月经周期与偏头痛发作的关联，帮助识别月经性偏头痛。")
+            Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，用于和头痛记录做时间对照。")
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(3)
@@ -146,7 +146,7 @@ struct PremiumGateView<Content: View>: View {
                 Image(systemName: "lock.shield.fill")
                     .font(.caption2)
                     .foregroundStyle(.green)
-                Text("仅读取经期数据 · 不写入 · 本地分析")
+                Text("仅读取经期数据 · 不写入 · 本地处理")
                     .font(.caption2)
                     .foregroundStyle(Color.textTertiary)
             }
@@ -209,6 +209,6 @@ struct PremiumBadge: View {
         PremiumGateView(feature: .advancedAnalytics) {
             Text("Premium Content")
         }
-        .navigationTitle("数据分析")
+        .navigationTitle("记录统计")
     }
 }

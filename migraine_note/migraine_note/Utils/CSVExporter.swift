@@ -92,9 +92,9 @@ class CSVExporter {
         return csvString.data(using: .utf8) ?? Data()
     }
     
-    // MARK: - 导出综合报告（统计数据 + 详细记录）
+    // MARK: - 导出综合记录摘要（统计数据 + 详细记录）
     
-    /// 导出综合报告为CSV格式，包含统计数据和详细记录
+    /// 导出综合记录摘要为CSV格式，包含统计数据和详细记录
     /// - Parameters:
     ///   - attacks: 发作记录
     ///   - analytics: 分析引擎
@@ -107,7 +107,7 @@ class CSVExporter {
         csvString += "\u{FEFF}"
         
         // 标题
-        csvString += "头痛管家综合数据报告\n"
+        csvString += "头痛管家综合记录摘要\n"
         csvString += "统计时间范围: \(formatDate(dateRange.0)) 至 \(formatDate(dateRange.1))\n"
         csvString += "生成时间: \(formatDateTime(Date()))\n"
         csvString += "\n"
@@ -190,8 +190,8 @@ class CSVExporter {
         }
         csvString += "\n"
         
-        // MOH风险评估
-        csvString += "MOH风险评估\n"
+        // 急性用药频次
+        csvString += "急性用药频次\n"
         csvString += "指标,数值\n"
         csvString += "总用药次数,\(medicationStats.totalMedicationUses)\n"
         csvString += "用药天数,\(medicationStats.medicationDays)\n"
@@ -303,7 +303,7 @@ class CSVExporter {
         csvString += "\u{FEFF}"
         
         // 标题
-        csvString += "头痛管家数据统计报告\n"
+        csvString += "头痛管家数据统计摘要\n"
         csvString += "统计时间范围: \(formatDate(dateRange.0)) 至 \(formatDate(dateRange.1))\n"
         csvString += "生成时间: \(formatDateTime(Date()))\n"
         csvString += "\n"
@@ -549,7 +549,7 @@ class CSVExporter {
         csvString += "\u{FEFF}"
         
         // 标题
-        csvString += "完整健康数据报告\n"
+        csvString += "完整健康记录摘要\n"
         csvString += "统计时间范围: \(formatDate(dateRange.0)) 至 \(formatDate(dateRange.1))\n"
         csvString += "生成时间: \(formatDateTime(Date()))\n"
         csvString += "\n"
@@ -591,7 +591,7 @@ class CSVExporter {
                 csvString += "偏头痛首发年龄,\(onsetAge)岁\n"
             }
             if let migraineType = profile.migraineType {
-                csvString += "诊断类型,\(migraineType.rawValue)\n"
+                csvString += "个人记录类型,\(migraineType.rawValue)\n"
             }
             csvString += "家族偏头痛史,\(profile.familyHistory ? "有" : "无")\n"
             if let allergies = profile.allergies, !allergies.isEmpty {

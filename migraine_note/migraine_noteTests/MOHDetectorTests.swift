@@ -158,10 +158,10 @@ final class MOHDetectorTests: XCTestCase {
     // MARK: - RiskLevel 枚举测试
     
     func testRiskLevel_DisplayNames() {
-        XCTAssertEqual(RiskLevel.none.displayName, "无风险")
-        XCTAssertEqual(RiskLevel.low.displayName, "低风险")
-        XCTAssertEqual(RiskLevel.medium.displayName, "中风险")
-        XCTAssertEqual(RiskLevel.high.displayName, "高风险")
+        XCTAssertEqual(RiskLevel.none.displayName, "频次正常")
+        XCTAssertEqual(RiskLevel.low.displayName, "稍高")
+        XCTAssertEqual(RiskLevel.medium.displayName, "偏高")
+        XCTAssertEqual(RiskLevel.high.displayName, "过高")
     }
     
     // MARK: - MOHRiskLevel 枚举测试

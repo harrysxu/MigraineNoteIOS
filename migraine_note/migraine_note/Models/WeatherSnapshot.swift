@@ -33,7 +33,7 @@ final class WeatherSnapshot {
         set { pressureTrendRawValue = newValue.rawValue }
     }
     
-    // 是否为高风险天气（可能触发偏头痛）
+    // 是否存在需要关注的天气条件
     var isHighRisk: Bool {
         // 气压骤降
         if pressureTrend == .falling && pressure < 1010 {
@@ -50,10 +50,10 @@ final class WeatherSnapshot {
         return false
     }
     
-    // 风险提示
+    // 天气提示
     var riskWarning: String? {
         if pressureTrend == .falling && pressure < 1010 {
-            return "气压骤降，可能触发头痛"
+            return "气压下降明显，建议留意身体感受"
         }
         if humidity > 80 {
             return "高湿度环境，注意防湿"
@@ -67,11 +67,11 @@ final class WeatherSnapshot {
         return nil
     }
     
-    // 风险警告数组（兼容）
+    // 天气提示数组（兼容）
     var warnings: [String] {
         var result: [String] = []
         if pressureTrend == .falling && pressure < 1010 {
-            result.append("气压骤降，可能触发头痛")
+            result.append("气压下降明显，建议留意身体感受")
         }
         if humidity > 80 {
             result.append("高湿度环境，注意防湿")

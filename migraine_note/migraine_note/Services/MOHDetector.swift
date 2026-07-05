@@ -163,13 +163,13 @@ enum RiskLevel {
     var displayName: String {
         switch self {
         case .none:
-            return "无风险"
+            return "频次正常"
         case .low:
-            return "低风险"
+            return "稍高"
         case .medium:
-            return "中风险"
+            return "偏高"
         case .high:
-            return "高风险"
+            return "过高"
         }
     }
     
@@ -191,11 +191,11 @@ enum RiskLevel {
         case .none:
             return "继续保持良好的用药习惯"
         case .low:
-            return "请注意记录每次用药，避免超过安全阈值"
+            return "请继续记录每次用药，关注本月频次"
         case .medium:
-            return "建议咨询神经内科医生，评估是否需要预防性治疗"
+            return "本月急性用药频次偏高，请按医嘱用药"
         case .high:
-            return "强烈建议立即就医，可能需要进行药物脱瘾治疗"
+            return "本月急性用药频次过高，如有疑问请咨询医生"
         }
     }
 }
@@ -213,9 +213,9 @@ enum MOHRiskLevel {
         case .low:
             return "注意控制用药频率"
         case .medium:
-            return "用药过于频繁，建议咨询医生"
+            return "本月用药频次偏高"
         case .high:
-            return "高风险！可能存在药物过度使用性头痛"
+            return "本月用药频次过高"
         }
     }
     
@@ -237,11 +237,11 @@ enum MOHRiskLevel {
         case .none:
             return "继续保持良好的用药习惯"
         case .low:
-            return "请注意记录每次用药，避免超过安全阈值"
+            return "请继续记录每次用药，关注本月频次"
         case .medium:
-            return "建议咨询神经内科医生，评估是否需要预防性治疗"
+            return "本月急性用药频次偏高，请按医嘱用药"
         case .high:
-            return "强烈建议立即就医，可能需要进行药物脱瘾治疗"
+            return "本月急性用药频次过高，如有疑问请咨询医生"
         }
     }
 }

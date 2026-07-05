@@ -46,7 +46,9 @@ final class AttackListViewModelTests: XCTestCase {
         let attack2 = createAttack(in: modelContext, startTime: dateAgo(days: 1), painIntensity: 7)
         let attack3 = createAttack(in: modelContext, startTime: dateAgo(days: 5), painIntensity: 5)
         
-        let result = viewModel.filteredAttacks([attack1, attack2, attack3])
+        viewModel.attacks = [attack1, attack2, attack3]
+        viewModel.updateTimelineItems()
+        let result = timelineAttacks()
         
         XCTAssertEqual(result.first?.id, attack2.id, "最新的应排在前面")
     }
@@ -58,7 +60,9 @@ final class AttackListViewModelTests: XCTestCase {
         let attack1 = createAttack(in: modelContext, startTime: dateAgo(days: 10), painIntensity: 3)
         let attack2 = createAttack(in: modelContext, startTime: dateAgo(days: 1), painIntensity: 7)
         
-        let result = viewModel.filteredAttacks([attack1, attack2])
+        viewModel.attacks = [attack1, attack2]
+        viewModel.updateTimelineItems()
+        let result = timelineAttacks()
         
         XCTAssertEqual(result.first?.id, attack1.id, "最早的应排在前面")
     }
@@ -71,7 +75,9 @@ final class AttackListViewModelTests: XCTestCase {
         let attack2 = createAttack(in: modelContext, startTime: dateAgo(days: 2), painIntensity: 9)
         let attack3 = createAttack(in: modelContext, startTime: dateAgo(days: 3), painIntensity: 5)
         
-        let result = viewModel.filteredAttacks([attack1, attack2, attack3])
+        viewModel.attacks = [attack1, attack2, attack3]
+        viewModel.updateTimelineItems()
+        let result = timelineAttacks()
         
         XCTAssertEqual(result.first?.painIntensity, 9, "最高强度应排在前面")
     }
@@ -88,7 +94,9 @@ final class AttackListViewModelTests: XCTestCase {
         let attack2 = createAttack(in: modelContext, startTime: dateAgo(days: 2), painIntensity: 6)
         createSymptom(in: modelContext, type: .photophobia, attack: attack2) // 畏光
         
-        let result = viewModel.filteredAttacks([attack1, attack2])
+        viewModel.attacks = [attack1, attack2]
+        viewModel.updateTimelineItems()
+        let result = timelineAttacks()
         
         XCTAssertEqual(result.count, 1, "应只返回包含'恶心'症状的记录")
         XCTAssertEqual(result.first?.id, attack1.id)
@@ -103,7 +111,9 @@ final class AttackListViewModelTests: XCTestCase {
         
         let attack2 = createAttack(in: modelContext, startTime: dateAgo(days: 2), painIntensity: 6)
         
-        let result = viewModel.filteredAttacks([attack1, attack2])
+        viewModel.attacks = [attack1, attack2]
+        viewModel.updateTimelineItems()
+        let result = timelineAttacks()
         
         XCTAssertEqual(result.count, 1)
     }
@@ -118,7 +128,9 @@ final class AttackListViewModelTests: XCTestCase {
         let tcm = createHealthEvent(in: modelContext, eventType: .tcmTreatment, eventDate: dateAgo(days: 2))
         let surgery = createHealthEvent(in: modelContext, eventType: .surgery, eventDate: dateAgo(days: 3))
         
-        let result = viewModel.filteredHealthEvents([med, tcm, surgery])
+        viewModel.healthEvents = [med, tcm, surgery]
+        viewModel.updateTimelineItems()
+        let result = timelineHealthEvents()
         
         XCTAssertEqual(result.count, 1)
         XCTAssertEqual(result.first?.eventType, .medication)
@@ -131,7 +143,9 @@ final class AttackListViewModelTests: XCTestCase {
         let med = createHealthEvent(in: modelContext, eventType: .medication, eventDate: dateAgo(days: 1))
         let tcm = createHealthEvent(in: modelContext, eventType: .tcmTreatment, eventDate: dateAgo(days: 2))
         
-        let result = viewModel.filteredHealthEvents([med, tcm])
+        viewModel.healthEvents = [med, tcm]
+        viewModel.updateTimelineItems()
+        let result = timelineHealthEvents()
         
         XCTAssertEqual(result.count, 1)
         XCTAssertEqual(result.first?.eventType, .tcmTreatment)
@@ -143,7 +157,9 @@ final class AttackListViewModelTests: XCTestCase {
         
         let event = createHealthEvent(in: modelContext, eventType: .medication, eventDate: dateAgo(days: 1))
         
-        let result = viewModel.filteredHealthEvents([event])
+        viewModel.healthEvents = [event]
+        viewModel.updateTimelineItems()
+        let result = timelineHealthEvents()
         
         XCTAssertTrue(result.isEmpty, "attacksOnly模式不应显示健康事件")
     }
@@ -180,7 +196,7 @@ final class AttackListViewModelTests: XCTestCase {
     func testDeleteMultipleAttacks() {
         let attack1 = createAttack(in: modelContext, painIntensity: 5)
         let attack2 = createAttack(in: modelContext, painIntensity: 6)
-        let attack3 = createAttack(in: modelContext, painIntensity: 7)
+        _ = createAttack(in: modelContext, painIntensity: 7)
         
         viewModel.deleteAttacks([attack1, attack2], from: modelContext)
         
@@ -201,5 +217,23 @@ final class AttackListViewModelTests: XCTestCase {
     
     func testRecordTypeFilter_AllCases() {
         XCTAssertEqual(AttackListViewModel.RecordTypeFilter.allCases.count, 6)
+    }
+
+    private func timelineAttacks() -> [AttackRecord] {
+        viewModel.cachedTimelineItems.compactMap { item in
+            if case .attack(let attack) = item {
+                return attack
+            }
+            return nil
+        }
+    }
+
+    private func timelineHealthEvents() -> [HealthEvent] {
+        viewModel.cachedTimelineItems.compactMap { item in
+            if case .healthEvent(let event) = item {
+                return event
+            }
+            return nil
+        }
     }
 }

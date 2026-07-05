@@ -152,14 +152,14 @@ class MedicationReminderManager {
         }
     }
     
-    // MARK: - MOH 风险提醒
+    // MARK: - 急性用药频次提醒
     
-    /// 检查并发送 MOH 风险通知
+    /// 检查并发送急性用药频次通知
     func checkAndNotifyMOHRisk(acuteMedicationDays: Int) {
         if acuteMedicationDays >= 10 {
             let content = UNMutableNotificationContent()
-            content.title = "用药频次警告"
-            content.body = "本月急性用药已达 \(acuteMedicationDays) 天，建议咨询医生是否需要调整用药方案。"
+            content.title = "急性用药频次提醒"
+            content.body = "本月急性用药已记录 \(acuteMedicationDays) 天，请按医嘱用药。"
             content.sound = .default
             content.categoryIdentifier = "MOH_WARNING"
             

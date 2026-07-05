@@ -8,6 +8,7 @@ xcuserdata/
 ## Xcode build files
 build/
 DerivedData/
+.codex-derivedData-*/
 
 ## File Backup
 *.pbxuser

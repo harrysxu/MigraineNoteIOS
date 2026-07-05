@@ -221,10 +221,10 @@ struct AddMedicationView: View {
                     }
                 }
                 
-                // MOH阈值（仅急性用药）
+                // 月度使用限制（仅急性用药）
                 if isAcute {
                     Section {
-                        Toggle("设置月度使用限制（MOH预防）", isOn: Binding(
+                        Toggle("设置月度使用频次提醒", isOn: Binding(
                             get: { monthlyLimit != nil },
                             set: { enabled in
                                 if enabled {
@@ -256,14 +256,14 @@ struct AddMedicationView: View {
                                 }
                             }
                             
-                            Text("超过此天数将触发MOH（药物过度使用头痛）风险警告")
+                            Text("达到此天数后会显示用药频次提醒")
                                 .appFont(.caption)
                                 .foregroundStyle(AppColors.textSecondary)
                         }
                     } header: {
-                        Text("MOH预防")
+                        Text("用药频次")
                     } footer: {
-                        Text("根据《中国偏头痛指南2024》，NSAID类药物使用≥15天/月，曲普坦类、麦角胺类、阿片类使用≥10天/月可能导致MOH")
+                        Text("这里仅用于记录提醒。具体用药频次请遵循医生或药品说明。")
                     }
                 }
                 
@@ -339,7 +339,7 @@ struct AddMedicationView: View {
         standardDosage = preset.dosage
         unit = preset.unit
         
-        // 设置默认MOH阈值
+        // 设置默认月度用药限制
         if isAcute {
             switch selectedCategory {
             case .nsaid:

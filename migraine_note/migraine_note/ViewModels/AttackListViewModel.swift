@@ -213,15 +213,41 @@ class AttackListViewModel {
             items.append(contentsOf: filteredEvents.map { .healthEvent($0) })
         }
         
-        // 按日期排序
+        // 按当前选项排序。强度/持续时间排序只适用于发作记录，健康事件放在发作记录之后。
         items.sort { item1, item2 in
             switch sortOption {
             case .dateDescending:
                 return item1.eventDate > item2.eventDate
             case .dateAscending:
                 return item1.eventDate < item2.eventDate
-            case .intensityDescending, .durationDescending:
-                return item1.eventDate > item2.eventDate
+            case .intensityDescending:
+                switch (item1, item2) {
+                case (.attack(let attack1), .attack(let attack2)):
+                    if attack1.painIntensity == attack2.painIntensity {
+                        return attack1.startTime > attack2.startTime
+                    }
+                    return attack1.painIntensity > attack2.painIntensity
+                case (.attack, .healthEvent):
+                    return true
+                case (.healthEvent, .attack):
+                    return false
+                case (.healthEvent, .healthEvent):
+                    return item1.eventDate > item2.eventDate
+                }
+            case .durationDescending:
+                switch (item1, item2) {
+                case (.attack(let attack1), .attack(let attack2)):
+                    if attack1.durationOrElapsed == attack2.durationOrElapsed {
+                        return attack1.startTime > attack2.startTime
+                    }
+                    return attack1.durationOrElapsed > attack2.durationOrElapsed
+                case (.attack, .healthEvent):
+                    return true
+                case (.healthEvent, .attack):
+                    return false
+                case (.healthEvent, .healthEvent):
+                    return item1.eventDate > item2.eventDate
+                }
             }
         }
         

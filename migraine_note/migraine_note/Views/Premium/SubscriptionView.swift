@@ -100,7 +100,7 @@ struct SubscriptionView: View {
                 .font(.largeTitle.bold())
                 .foregroundStyle(Color.textPrimary)
             
-            Text("解锁全部专业功能，让偏头痛管理更高效")
+            Text("解锁全部记录工具，让头痛记录更省心")
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)

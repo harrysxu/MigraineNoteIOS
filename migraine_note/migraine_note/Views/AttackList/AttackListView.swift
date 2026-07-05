@@ -126,7 +126,7 @@ struct AttackListView: View {
                     ForEach(groupedItems, id: \.key) { year, yearItems in
                         VStack(alignment: .leading, spacing: AppSpacing.small) {
                             // 年份标题
-                            Text("\(year)年")
+                            Text(String(format: "%d年", year))
                                 .appFont(.title3)
                                 .foregroundStyle(AppColors.textPrimary)
                                 .fontWeight(.semibold)

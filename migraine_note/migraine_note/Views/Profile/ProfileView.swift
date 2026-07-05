@@ -111,7 +111,7 @@ struct ProfileView: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(Color.textPrimary)
                         
-                        Text(premiumManager.isPremium ? premiumManager.statusDescription : "解锁全部专业功能")
+                        Text(premiumManager.isPremium ? premiumManager.statusDescription : "解锁全部记录工具")
                             .font(.caption)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -221,7 +221,7 @@ struct ProfileView: View {
                         .cornerRadius(12)
                     }
                     
-                    // MOH风险提示
+                    // 急性用药频次提示
                     if mohRisk != .none {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
@@ -425,7 +425,7 @@ struct ProfileView: View {
                             Image(systemName: "chart.line.uptrend.xyaxis")
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
-                            Text("分析月经周期与偏头痛发作的关联")
+                            Text("对照月经周期与头痛记录")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -433,7 +433,7 @@ struct ProfileView: View {
                             Image(systemName: "lock.shield.fill")
                                 .font(.caption)
                                 .foregroundStyle(Color.statusSuccess)
-                            Text("所有数据仅在本地分析，不上传")
+                            Text("所有数据仅在本地处理，不上传")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -756,7 +756,7 @@ struct ProfileView: View {
         cachedMonthlyMedDays = stats.acuteMedicationDays
     }
     
-    /// MOH风险等级
+    /// 急性用药频次等级
     private var mohRisk: MOHRiskLevel {
         let days = monthlyMedicationDays
         if days >= 15 {
@@ -769,7 +769,7 @@ struct ProfileView: View {
         return .none
     }
     
-    /// MOH风险颜色
+    /// 急性用药频次颜色
     private var mohRiskColor: Color {
         switch mohRisk {
         case .none:
@@ -783,7 +783,7 @@ struct ProfileView: View {
         }
     }
     
-    /// MOH风险提示文字
+    /// 急性用药频次提示文字
     private var mohRiskMessage: String {
         switch mohRisk {
         case .none:
@@ -791,9 +791,9 @@ struct ProfileView: View {
         case .low:
             return "本月用药频次较高，请注意用药规律"
         case .medium:
-            return "用药天数接近MOH阈值，建议咨询医生"
+            return "用药天数接近月度限制，请按医嘱用药"
         case .high:
-            return "用药天数超过MOH阈值，强烈建议就医"
+            return "用药天数已达到月度限制，请按医嘱用药"
         }
     }
     

@@ -273,7 +273,7 @@ struct MedicationCardView: View {
                 }
             }
             
-            // MOH警告
+            // 用药频次提醒
             if let warning = mohWarning {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")

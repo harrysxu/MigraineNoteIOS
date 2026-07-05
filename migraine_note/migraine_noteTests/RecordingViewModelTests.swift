@@ -162,6 +162,28 @@ final class RecordingViewModelTests: XCTestCase {
         
         XCTAssertTrue(viewModel.isOngoing)
     }
+
+    @MainActor
+    func testSaveRecording_PreservesCustomAuraAndNonPharmLabels() async throws {
+        viewModel.selectedPainIntensity = 6
+        viewModel.selectedPainLocations = [.forehead]
+        viewModel.selectedAuraTypeNames = ["视觉闪光", "自定义先兆"]
+        viewModel.selectedNonPharmacological = ["休息", "自定义放松"]
+        viewModel.customNonPharmacological = ["自定义呼吸法"]
+
+        try await viewModel.saveRecording()
+
+        let descriptor = FetchDescriptor<AttackRecord>()
+        let attacks = try modelContext.fetch(descriptor)
+        let attack = try XCTUnwrap(attacks.first)
+
+        XCTAssertTrue(attack.hasAura)
+        XCTAssertTrue(attack.auraTypes.contains("视觉闪光"))
+        XCTAssertTrue(attack.auraTypes.contains("自定义先兆"))
+        XCTAssertTrue(attack.nonPharmInterventionNames.contains("休息"))
+        XCTAssertTrue(attack.nonPharmInterventionNames.contains("自定义放松"))
+        XCTAssertTrue(attack.nonPharmInterventionNames.contains("自定义呼吸法"))
+    }
     
     // MARK: - 药物管理测试
     

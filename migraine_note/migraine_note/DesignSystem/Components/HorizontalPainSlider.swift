@@ -14,9 +14,9 @@ struct HorizontalPainSlider: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     @Binding var isDragging: Bool
-    
+
     @State private var sliderWidth: CGFloat = 0
-    
+
     init(
         value: Binding<Int>,
         range: ClosedRange<Int> = 0...10,
@@ -26,7 +26,7 @@ struct HorizontalPainSlider: View {
         self.range = range
         self._isDragging = isDragging
     }
-    
+
     var body: some View {
         VStack(spacing: 24) {
             // 上半部分：表情 + 数字 + 描述
@@ -35,21 +35,21 @@ struct HorizontalPainSlider: View {
                 Text(painEmoji)
                     .font(.system(size: 80))
                     .animation(.spring(response: 0.3), value: value)
-                
+
                 // 数值
                 Text("\(value)")
                     .font(.system(size: 48, weight: .bold))
                     .foregroundStyle(painColor)
                     .contentTransition(.numericText(value: Double(value)))
                     .animation(.easeOut(duration: 0.3), value: value)
-                
+
                 // 描述文字
                 Text(painDescription)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)
             }
-            
+
             // 下半部分：横向滑块
             VStack(spacing: 12) {
                 // 滑块轨道和手柄
@@ -74,7 +74,7 @@ struct HorizontalPainSlider: View {
                                     )
                             )
                             .shadow(color: painColor.opacity(0.3), radius: 8, x: 0, y: 0)
-                        
+
                         // 刻度标记
                         HStack(spacing: 0) {
                             ForEach(range.lowerBound...range.upperBound, id: \.self) { tick in
@@ -85,7 +85,7 @@ struct HorizontalPainSlider: View {
                             }
                         }
                         .frame(height: 16)
-                        
+
                         // 拖动手柄（带渐变和发光）
                         Circle()
                             .fill(
@@ -104,27 +104,21 @@ struct HorizontalPainSlider: View {
                             .shadow(color: painColor.opacity(0.4), radius: 8, x: 0, y: 0)
                             .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
                             .offset(x: handleOffset(for: geometry.size.width))
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { gesture in
-                                        isDragging = true
-                                        let oldValue = value
-                                        updateValue(for: gesture.location.x, width: geometry.size.width)
-                                        
-                                        // 只在值改变时触发触觉反馈
-                                        if value != oldValue {
-                                            let impact = UIImpactFeedbackGenerator(style: .light)
-                                            impact.impactOccurred()
-                                        }
-                                    }
-                                    .onEnded { _ in
-                                        isDragging = false
-                                        
-                                        // 结束时的触觉反馈
-                                        let impact = UIImpactFeedbackGenerator(style: .medium)
-                                        impact.impactOccurred()
-                                    }
-                            )
+                    }
+                    .contentShape(Rectangle())
+                    .gesture(sliderDragGesture(width: geometry.size.width))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("疼痛强度")
+                    .accessibilityValue("\(value)")
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment:
+                            setValue(value + 1)
+                        case .decrement:
+                            setValue(value - 1)
+                        @unknown default:
+                            break
+                        }
                     }
                     .onAppear {
                         sliderWidth = geometry.size.width
@@ -134,15 +128,23 @@ struct HorizontalPainSlider: View {
                     }
                 }
                 .frame(height: 40)
-                
+
                 // 刻度数字
                 HStack(spacing: 0) {
                     ForEach(range.lowerBound...range.upperBound, id: \.self) { tick in
-                        Text("\(tick)")
-                            .font(.caption2)
-                            .foregroundStyle(value == tick ? painColor : Color.textTertiary)
-                            .fontWeight(value == tick ? .semibold : .regular)
-                            .frame(maxWidth: .infinity)
+                        Button {
+                            setValue(tick)
+                        } label: {
+                            Text("\(tick)")
+                                .font(.caption2)
+                                .foregroundStyle(value == tick ? painColor : Color.textTertiary)
+                                .fontWeight(value == tick ? .semibold : .regular)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 30)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("疼痛强度 \(tick)")
                     }
                 }
             }
@@ -150,17 +152,17 @@ struct HorizontalPainSlider: View {
         }
         .padding(.vertical, 20)
     }
-    
+
     // MARK: - 计算属性
-    
+
     private var progress: Double {
         Double(value - range.lowerBound) / Double(range.upperBound - range.lowerBound)
     }
-    
+
     private var painColor: Color {
         Color.painCategoryColor(for: value)
     }
-    
+
     private var trackGradient: LinearGradient {
         LinearGradient(
             colors: [
@@ -172,7 +174,7 @@ struct HorizontalPainSlider: View {
             endPoint: .trailing
         )
     }
-    
+
     private var painEmoji: String {
         switch value {
         case 0:
@@ -191,7 +193,7 @@ struct HorizontalPainSlider: View {
             return "😐"
         }
     }
-    
+
     private var painDescription: String {
         switch value {
         case 0:
@@ -210,18 +212,39 @@ struct HorizontalPainSlider: View {
             return ""
         }
     }
-    
+
     // MARK: - 手柄位置计算
-    
+
     private func handleOffset(for width: CGFloat) -> CGFloat {
         let progress = Double(value - range.lowerBound) / Double(range.upperBound - range.lowerBound)
         return CGFloat(progress) * width - 14 // 14 是新手柄半径
     }
-    
+
     private func updateValue(for xPosition: CGFloat, width: CGFloat) {
         let progress = max(0, min(1, xPosition / width))
         let newValue = Int(round(progress * Double(range.upperBound - range.lowerBound))) + range.lowerBound
-        value = min(max(newValue, range.lowerBound), range.upperBound)
+        setValue(newValue)
+    }
+
+    private func setValue(_ newValue: Int) {
+        let clampedValue = min(max(newValue, range.lowerBound), range.upperBound)
+        guard value != clampedValue else { return }
+        value = clampedValue
+        let impact = UIImpactFeedbackGenerator(style: .light)
+        impact.impactOccurred()
+    }
+
+    private func sliderDragGesture(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { gesture in
+                isDragging = true
+                updateValue(for: gesture.location.x, width: width)
+            }
+            .onEnded { _ in
+                isDragging = false
+                let impact = UIImpactFeedbackGenerator(style: .medium)
+                impact.impactOccurred()
+            }
     }
 }
 
@@ -230,18 +253,18 @@ struct HorizontalPainSlider: View {
 #Preview("Horizontal Pain Slider") {
     @Previewable @State var value = 5
     @Previewable @State var isDragging = false
-    
+
     VStack(spacing: 40) {
         Text("疼痛强度评估")
             .font(.title.bold())
-        
+
         HorizontalPainSlider(
             value: $value,
             range: 0...10,
             isDragging: $isDragging
         )
         .padding(.horizontal, 20)
-        
+
         Text("当前值: \(value)")
             .font(.headline)
             .foregroundStyle(Color.textSecondary)

@@ -184,6 +184,19 @@ final class AttackRecordTests: XCTestCase {
         XCTAssertTrue(locations.contains(.forehead))
         XCTAssertTrue(locations.contains(.occipital))
     }
+
+    // MARK: - 非药物干预兼容测试
+
+    func testNonPharmInterventionNames_PreservesCustomLabels() {
+        let attack = AttackRecord()
+        attack.nonPharmInterventionList = [
+            NonPharmIntervention.rest.rawValue,
+            "自定义放松方式"
+        ]
+
+        XCTAssertEqual(attack.nonPharmInterventionNames, ["休息", "自定义放松方式"])
+        XCTAssertEqual(attack.nonPharmInterventions, [.rest])
+    }
     
     // MARK: - 关系访问测试
     

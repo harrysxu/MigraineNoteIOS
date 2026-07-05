@@ -310,8 +310,8 @@ struct UserProfileEditView: View {
                 
                 Divider().padding(.leading, 44)
                 
-                // 偏头痛类型
-                ProfileFieldRow(icon: "brain.head.profile", iconColor: .purple, title: "诊断类型") {
+                // 头痛类型记录
+                ProfileFieldRow(icon: "brain.head.profile", iconColor: .purple, title: "头痛类型记录") {
                     Picker("", selection: $selectedMigraineType) {
                         Text("未设置").tag(nil as MigraineType?)
                         ForEach(MigraineType.allCases, id: \.self) { type in

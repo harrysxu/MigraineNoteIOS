@@ -518,7 +518,7 @@ struct MonthlyStatsCard: View {
                     }
                 }
                 
-                // MOH风险警告
+                // 急性用药频次提醒
                 if stats.mohRisk != .none {
                     mohRiskWarning
                 }
@@ -567,9 +567,9 @@ struct MonthlyStatsCard: View {
         case .low:
             return "用药提醒"
         case .medium:
-            return "MOH中度风险"
+            return "用药频次偏高"
         case .high:
-            return "MOH高度风险"
+            return "用药频次过高"
         }
     }
     
@@ -580,9 +580,9 @@ struct MonthlyStatsCard: View {
         case .low:
             return "本月用药频次较高，请注意用药规律"
         case .medium:
-            return "用药天数接近MOH阈值，建议咨询医生"
+            return "用药天数接近月度限制，请按医嘱用药"
         case .high:
-            return "用药天数超过MOH阈值，强烈建议就医"
+            return "用药天数已达到月度限制，请按医嘱用药"
         }
     }
 }

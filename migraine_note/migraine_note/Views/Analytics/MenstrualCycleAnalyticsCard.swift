@@ -4,7 +4,7 @@
 //
 //  Created by AI Assistant on 2026/2/6.
 //
-//  经期与偏头痛关联分析卡片
+//  经期与头痛记录对照卡片
 //
 
 import SwiftUI
@@ -26,7 +26,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     Image(systemName: "heart.circle.fill")
                         .foregroundStyle(Color.gentlePink)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("经期关联分析")
+                        Text("经期记录对照")
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
                         Text("来自 Apple 健康")
@@ -61,7 +61,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     // 加载中
                     HStack(spacing: 12) {
                         ProgressView()
-                        Text("正在分析经期数据...")
+                        Text("正在整理经期数据...")
                             .font(.subheadline)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -148,7 +148,7 @@ struct MenstrualCycleAnalyticsCard: View {
                 }
             }
             
-            Text("授权后将从「健康」App 自动读取您的经期数据，分析月经周期与偏头痛发作的关联，帮助识别月经性偏头痛。")
+            Text("授权后将从「健康」App 自动读取您的经期数据，用于和头痛记录做时间对照。")
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(4)
@@ -158,7 +158,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     .font(.caption2)
                     .foregroundStyle(Color.statusSuccess)
                 
-                Text("所有数据仅在本地分析，不会上传到任何服务器")
+                Text("所有数据仅在本地处理，不会上传到任何服务器")
                     .font(.caption2)
                     .foregroundStyle(Color.textTertiary)
             }
@@ -196,7 +196,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     .foregroundStyle(Color.textPrimary)
             }
             
-            Text("至少需要 2 个完整的月经周期才能进行关联分析。请在「健康」App 中继续记录经期数据。")
+            Text("至少需要 2 个完整的月经周期才能进行记录对照。请在「健康」App 中继续记录经期数据。")
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(4)
@@ -206,12 +206,12 @@ struct MenstrualCycleAnalyticsCard: View {
     @ViewBuilder
     private func analysisResultView(_ analysis: CycleAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            // 月经性偏头痛判定
+            // 经期前后记录集中提示
             if analysis.isMenstrualMigraine {
                 HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(systemName: "calendar.badge.clock")
                         .foregroundStyle(Color.statusWarning)
-                    Text("可能存在月经性偏头痛")
+                    Text("经期前后记录较集中")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.statusWarning)
                 }

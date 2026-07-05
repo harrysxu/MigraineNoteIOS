@@ -50,7 +50,7 @@ struct AttackDetailView: View {
                         }
                         
                         // 非药物干预
-                        if !attack.nonPharmInterventions.isEmpty {
+                        if !attack.nonPharmInterventionNames.isEmpty {
                             nonPharmInterventionsCard
                         }
                         
@@ -313,8 +313,8 @@ struct AttackDetailView: View {
     private var nonPharmInterventionsCard: some View {
         DetailCard(title: "非药物干预", icon: "leaf.fill") {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(attack.nonPharmInterventions, id: \.self) { intervention in
-                    Text(intervention.rawValue)
+                ForEach(attack.nonPharmInterventionNames, id: \.self) { intervention in
+                    Text(intervention)
                         .appFont(.body)
                         .foregroundStyle(AppColors.textPrimary)
                         .padding(.horizontal, 12)
@@ -404,20 +404,20 @@ struct AttackDetailView: View {
                         
                         WeatherDetailBox(
                             icon: weather.isHighRisk ? "exclamationmark.triangle.fill" : "checkmark.shield.fill",
-                            label: "风险",
-                            value: weather.isHighRisk ? "高" : "低",
+                            label: "关注",
+                            value: weather.isHighRisk ? "是" : "否",
                             unit: "",
                             isWarning: weather.isHighRisk
                         )
                     }
                 }
                 
-                // 风险警告（如果有）
+                // 天气提示（如果有）
                 if !weather.warnings.isEmpty {
                     Divider()
                     
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("⚠️ 环境风险提示")
+                        Text("天气关注提示")
                             .appFont(.subheadline)
                             .foregroundStyle(AppColors.warning)
                             .fontWeight(.semibold)

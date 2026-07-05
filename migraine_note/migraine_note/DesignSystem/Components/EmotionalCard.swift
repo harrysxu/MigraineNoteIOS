@@ -14,7 +14,7 @@ enum CardStyle {
     case `default`      // 标准卡片
     case elevated       // 浮起卡片（重要信息）
     case gentle         // 柔和卡片（提示信息）
-    case warning        // 预警卡片（MOH风险）
+    case warning        // 提醒卡片（用药频次等）
     case success        // 成功卡片（正向反馈）
     case liquidGlass    // Liquid Glass 玻璃材质卡片
     
@@ -400,7 +400,7 @@ struct ProgressCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("预警卡片")
                         .font(.headline)
-                    Text("用于MOH风险等警告")
+                    Text("用于用药频次等提醒")
                         .font(.subheadline)
                         .foregroundStyle(Color.textSecondary)
                 }

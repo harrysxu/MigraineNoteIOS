@@ -369,7 +369,7 @@ struct AnalyticsView: View {
                 // 用药频次提醒
                 mohRiskSection
                 
-                // 经期关联分析
+                // 经期记录对照
                 MenstrualCycleAnalyticsCard()
             }
             .padding(Spacing.md)
@@ -507,8 +507,8 @@ struct AnalyticsView: View {
         let rangeLabel = isMultiMonth ? "月均急性用药天数" : "本月急性用药天数"
         let thresholdText = isMultiMonth ? "建议不超过 10 天/月" : "建议不超过 10 天"
         let warningText = isMultiMonth
-            ? "月均用药天数已达到或超过10天，建议就医咨询专业医生"
-            : "当月用药天数已达到或超过10天，建议就医咨询专业医生"
+            ? "月均急性用药天数已达到或超过10天，请按医嘱用药"
+            : "当月急性用药天数已达到或超过10天，请按医嘱用药"
         
         return EmotionalCard(style: isWarning ? .warning : .default) {
             VStack(alignment: .leading, spacing: 16) {

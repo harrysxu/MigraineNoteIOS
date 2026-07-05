@@ -290,7 +290,7 @@ struct CloudSyncSettingsView: View {
             
             Section("同步说明") {
                 Label("自动跨设备同步", systemImage: "icloud.fill")
-                Label("端到端加密", systemImage: "lock.shield.fill")
+                Label("iCloud 私有数据库同步", systemImage: "lock.shield.fill")
                 Label("私有数据库存储", systemImage: "externaldrive.fill.badge.person.crop")
                 Label("离线优先设计", systemImage: "wifi.slash")
             }
@@ -303,7 +303,7 @@ struct CloudSyncSettingsView: View {
                         .font(.caption)
                     Text("✓ 未经授权的第三方无法访问")
                         .font(.caption)
-                    Text("✓ 符合医疗数据隐私要求")
+                    Text("✓ 重视健康数据隐私保护")
                         .font(.caption)
                 }
                 .foregroundColor(.secondary)
@@ -634,7 +634,7 @@ struct HealthDataSettingsView: View {
                     Text("用途")
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("分析月经周期与偏头痛关联")
+                    Text("对照月经周期与头痛记录")
                         .foregroundStyle(.secondary)
                         .font(.subheadline)
                 }
@@ -650,17 +650,17 @@ struct HealthDataSettingsView: View {
             } header: {
                 Text("读取的数据类型")
             } footer: {
-                Text("本应用仅从 Apple 健康读取经期数据，用于分析月经性偏头痛。不会向 Apple 健康写入任何数据。")
+                Text("本应用仅从 Apple 健康读取经期数据，用于和头痛记录做时间对照。不会向 Apple 健康写入任何数据。")
             }
             
             Section {
-                Label("所有数据仅在设备本地分析", systemImage: "iphone")
+                Label("所有数据仅在设备本地处理", systemImage: "iphone")
                 Label("不会上传至任何服务器", systemImage: "xmark.icloud")
                 Label("不包含任何广告和追踪代码", systemImage: "hand.raised.fill")
             } header: {
                 Text("隐私保护")
             } footer: {
-                Text("经期数据的分析完全在您的设备上进行，开发者和任何第三方都无法访问。")
+                Text("经期数据的处理完全在您的设备上进行，开发者和任何第三方都无法访问。")
             }
             
             if !premiumManager.isPremium {
@@ -669,7 +669,7 @@ struct HealthDataSettingsView: View {
                         showSubscription = true
                     } label: {
                         HStack {
-                            Label("升级高级版查看分析结果", systemImage: "crown.fill")
+                            Label("升级高级版查看记录对照", systemImage: "crown.fill")
                                 .foregroundStyle(.orange)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -678,7 +678,7 @@ struct HealthDataSettingsView: View {
                         }
                     }
                 } footer: {
-                    Text("经期关联分析功能需要高级版。升级后可在「数据」页面查看详细的经期与偏头痛关联分析。")
+                    Text("经期记录对照功能需要高级版。升级后可在「数据」页面查看经期与头痛记录的时间对照。")
                 }
             }
         }
@@ -744,7 +744,7 @@ struct AboutView: View {
             }
             
             Section("应用介绍") {
-                Text("一款专业的头痛管理工具，基于国际头痛学会（IHS）ICHD-3诊断标准和《中国偏头痛诊断与治疗指南2024版》开发。")
+                Text("一款头痛记录与健康数据整理工具，帮助您记录发作、用药、天气和就诊沟通所需信息。")
                     .font(.body)
                     .foregroundColor(.secondary)
             }
@@ -752,19 +752,19 @@ struct AboutView: View {
             Section("主要特性") {
                 Label("完整的发作记录流程", systemImage: "pencil.and.list.clipboard")
                 Label("WeatherKit天气追踪", systemImage: "cloud.sun.fill")
-                Label("MOH风险智能检测", systemImage: "exclamationmark.triangle.fill")
-                Label("Apple 健康经期数据关联分析", systemImage: "heart.circle.fill")
-                Label("专业的数据分析", systemImage: "chart.bar.fill")
+                Label("急性用药频次提醒", systemImage: "exclamationmark.triangle.fill")
+                Label("Apple 健康经期记录对照", systemImage: "heart.circle.fill")
+                Label("记录统计图表", systemImage: "chart.bar.fill")
                 Label("PDF 数据导出", systemImage: "doc.fill")
                 Label("iCloud跨设备同步", systemImage: "icloud.fill")
             }
             
             Section("Apple 健康集成") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，分析月经周期与偏头痛发作的关联，帮助识别月经性偏头痛。")
+                    Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，用于和头痛记录做时间对照。")
                         .font(.body)
                         .foregroundColor(.secondary)
-                    Text("仅读取经期流量数据，不向 Apple 健康写入任何数据。所有数据仅在设备本地分析。")
+                    Text("仅读取经期流量数据，不向 Apple 健康写入任何数据。所有数据仅在设备本地处理。")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

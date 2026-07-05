@@ -288,15 +288,15 @@ struct IllustrationCard: View {
         VStack(spacing: 16) {
             IllustrationCard(
                 illustration: .healthData,
-                title: "健康数据分析",
-                description: "查看您的偏头痛趋势和模式，获取个性化建议",
+                title: "健康记录统计",
+                description: "查看您的头痛记录趋势和时间分布",
                 action: {}
             )
             
             IllustrationCard(
                 illustration: .medicine,
                 title: "用药管理",
-                description: "记录用药时间和剂量，避免药物过度使用",
+                description: "记录用药时间、剂量和月度频次",
                 action: {}
             )
             

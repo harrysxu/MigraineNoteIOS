@@ -20,10 +20,10 @@ enum PremiumFeature: String, CaseIterable {
     
     var displayName: String {
         switch self {
-        case .advancedAnalytics: return "高级数据分析"
+        case .advancedAnalytics: return "记录统计"
         case .dataExport: return "数据导出"
         case .iCloudSync: return "iCloud 同步"
-        case .menstrualAnalysis: return "经期关联分析"
+        case .menstrualAnalysis: return "经期记录对照"
         case .customLabels: return "自定义标签"
         case .medicationReminder: return "用药提醒"
         case .weatherTracking: return "天气追踪"
@@ -44,10 +44,10 @@ enum PremiumFeature: String, CaseIterable {
     
     var description: String {
         switch self {
-        case .advancedAnalytics: return "月趋势、昼夜节律、诱因分析等专业图表"
+        case .advancedAnalytics: return "月趋势、昼夜节律、常见记录因素等图表"
         case .dataExport: return "CSV/PDF 数据导出，方便就诊使用"
         case .iCloudSync: return "多设备自动同步数据"
-        case .menstrualAnalysis: return "从 Apple 健康读取经期数据进行关联分析"
+        case .menstrualAnalysis: return "从 Apple 健康读取经期数据进行记录对照"
         case .customLabels: return "自定义症状、诱因、疼痛性质标签"
         case .medicationReminder: return "定时推送用药提醒通知"
         case .weatherTracking: return "自动记录发作时的天气状况"

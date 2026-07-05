@@ -125,26 +125,26 @@ class MedicationViewModel {
         return uniqueDays.count
     }
     
-    /// 检查是否接近MOH阈值
+    /// 检查是否接近月度使用限制
     func isApproachingMOHLimit(medication: Medication, usageDays: Int) -> Bool {
         guard let limit = medication.monthlyLimit else { return false }
         return usageDays >= limit - 3 // 提前3天警告
     }
     
-    /// 检查是否超过MOH阈值
+    /// 检查是否超过月度使用限制
     func isExceedingMOHLimit(medication: Medication, usageDays: Int) -> Bool {
         guard let limit = medication.monthlyLimit else { return false }
         return usageDays >= limit
     }
     
-    /// 获取MOH警告文本
+    /// 获取月度使用频次提醒文本
     func mohWarningText(for medication: Medication, usageDays: Int) -> String? {
         guard let limit = medication.monthlyLimit else { return nil }
         
         if usageDays >= limit {
-            return "已超过MOH阈值(\(limit)天)"
+            return "已达到月度限制(\(limit)天)"
         } else if usageDays >= limit - 3 {
-            return "接近MOH阈值(还剩\(limit - usageDays)天)"
+            return "接近月度限制(还剩\(limit - usageDays)天)"
         }
         return nil
     }

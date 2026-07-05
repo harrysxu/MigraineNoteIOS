@@ -21,7 +21,7 @@ struct HomeView: View {
     @State private var showAddHealthEventSheet = false
     @State private var itemToDelete: TimelineItemType?
     @State private var showDeleteConfirmation = false
-    
+
     var body: some View {
         NavigationStack {
                 ScrollView {
@@ -32,7 +32,7 @@ struct HomeView: View {
                                 .fadeIn(delay: 0.1)
                                 .padding(.horizontal, 20)
                                 .padding(.top, 8)
-                            
+
                             // 状态卡片 - 全宽
                             CompactStatusCard(
                                 streakDays: vm.streakDays,
@@ -40,7 +40,7 @@ struct HomeView: View {
                             )
                             .fadeIn(delay: 0.2)
                             .padding(.horizontal, 20)
-                            
+
                             // 主操作按钮
                             MainActionButton(
                                 ongoingAttack: vm.ongoingAttack,
@@ -54,7 +54,7 @@ struct HomeView: View {
                             )
                             .fadeIn(delay: 0.3)
                             .padding(.horizontal, 20)
-                            
+
                             // 快速开始/结束 + 健康事件按钮（横排）
                             HStack(spacing: 12) {
                                 SecondaryActionButton(
@@ -70,7 +70,7 @@ struct HomeView: View {
                                         }
                                     }
                                 )
-                                
+
                                 SecondaryActionButton(
                                     title: "健康事件",
                                     icon: "calendar.badge.plus",
@@ -81,7 +81,7 @@ struct HomeView: View {
                             }
                             .fadeIn(delay: 0.35)
                             .padding(.horizontal, 20)
-                            
+
                             // 天气卡片 + 月度概况 - 网格布局
                             VStack(spacing: 16) {
                                 WeatherInsightCard(
@@ -94,7 +94,7 @@ struct HomeView: View {
                                     }
                                 )
                                     .fadeIn(delay: 0.4)
-                                
+
                                 MonthlyOverviewCard(
                                     attackDays: vm.monthlyAttackDays,
                                     averageIntensity: vm.monthlyAverageIntensity,
@@ -103,7 +103,7 @@ struct HomeView: View {
                                     .fadeIn(delay: 0.5)
                             }
                             .padding(.horizontal, 20)
-                            
+
                             // 最近记录 - 列表布局（包括偏头痛发作和健康事件）
                             if !vm.recentTimelineItems.isEmpty {
                                 VStack(alignment: .leading, spacing: 12) {
@@ -111,9 +111,9 @@ struct HomeView: View {
                                         Text("最近记录")
                                             .font(.title3.weight(.semibold))
                                             .foregroundStyle(Color.textPrimary)
-                                        
+
                                         Spacer()
-                                        
+
                                         Button {
                                             NotificationCenter.default.post(
                                                 name: NSNotification.Name("SwitchToRecordListTab"),
@@ -125,7 +125,7 @@ struct HomeView: View {
                                                 .foregroundStyle(Color.accentPrimary)
                                         }
                                     }
-                                    
+
                                     VStack(spacing: 12) {
                                         ForEach(vm.recentTimelineItems.prefix(5), id: \.id) { item in
                                             CompactTimelineRow(item: item)
@@ -156,7 +156,7 @@ struct HomeView: View {
                                 .tint(Color.accentPrimary)
                                 .frame(maxWidth: .infinity, maxHeight: 300)
                         }
-                        
+
                         Spacer(minLength: 80)
                     }
                     .padding(.vertical, 12)
@@ -259,9 +259,9 @@ struct HomeView: View {
                 viewModel?.refreshData()
             }
     }
-    
+
     // MARK: - Helper Methods
-    
+
     private func deleteAttack(_ attack: AttackRecord) {
         modelContext.delete(attack)
         do {
@@ -272,7 +272,7 @@ struct HomeView: View {
             AppToastManager.shared.showError("删除失败，请重试")
         }
     }
-    
+
     private func deleteTimelineItem(_ item: TimelineItemType) {
         switch item {
         case .attack(let attack):
@@ -280,7 +280,7 @@ struct HomeView: View {
         case .healthEvent(let event):
             modelContext.delete(event)
         }
-        
+
         do {
             try modelContext.save()
             viewModel?.refreshData()
@@ -295,7 +295,7 @@ struct HomeView: View {
 
 struct DynamicGreeting: View {
     @State private var currentHour = Calendar.current.component(.hour, from: Date())
-    
+
     var greeting: String {
         switch currentHour {
         case 6..<11:
@@ -310,7 +310,7 @@ struct DynamicGreeting: View {
             return "夜深了"
         }
     }
-    
+
     var greetingColor: LinearGradient {
         switch currentHour {
         case 6..<11:
@@ -335,13 +335,13 @@ struct DynamicGreeting: View {
             )
         }
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(greeting)
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(greetingColor)
-            
+
             Text("今天感觉如何？")
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
@@ -355,7 +355,7 @@ struct DynamicGreeting: View {
 struct CompactStatusCard: View {
     let streakDays: Int
     let ongoingAttack: AttackRecord?
-    
+
     var streakEmoji: String {
         switch streakDays {
         case 0:
@@ -374,10 +374,10 @@ struct CompactStatusCard: View {
             return "🌱"
         }
     }
-    
+
     // 统一卡片内容高度，避免状态切换时闪烁
     private let cardContentHeight: CGFloat = 48
-    
+
     var body: some View {
         EmotionalCard(style: .elevated) {
             if let attack = ongoingAttack {
@@ -387,7 +387,7 @@ struct CompactStatusCard: View {
                         .font(.system(size: 36))
                         .foregroundStyle(Color.statusWarning)
                         .frame(width: 48, height: cardContentHeight)
-                    
+
                     VStack(alignment: .leading, spacing: 4) {
                         Text("发作进行中")
                             .font(.headline)
@@ -396,7 +396,7 @@ struct CompactStatusCard: View {
                             .font(.subheadline)
                             .foregroundStyle(Color.textSecondary)
                     }
-                    
+
                     Spacer()
                 }
                 .frame(minHeight: cardContentHeight)
@@ -406,7 +406,7 @@ struct CompactStatusCard: View {
                     Text(streakEmoji)
                         .font(.system(size: 36))
                         .frame(width: 48, height: cardContentHeight)
-                    
+
                     VStack(alignment: .leading, spacing: 4) {
                         if streakDays > 0 {
                             Text("\(streakDays) 天")
@@ -424,19 +424,19 @@ struct CompactStatusCard: View {
                                 .foregroundStyle(Color.textSecondary)
                         }
                     }
-                    
+
                     Spacer()
                 }
                 .frame(minHeight: cardContentHeight)
             }
         }
     }
-    
+
     private func formatDuration(_ startTime: Date) -> String {
         let duration = Date().timeIntervalSince(startTime)
         let hours = Int(duration) / 3600
         let minutes = (Int(duration) % 3600) / 60
-        
+
         if hours > 0 {
             return "\(hours)小时\(minutes)分钟"
         } else {
@@ -450,7 +450,7 @@ struct CompactStatusCard: View {
 struct MainActionButton: View {
     let ongoingAttack: AttackRecord?
     let onTap: () -> Void
-    
+
     var body: some View {
         Button(action: {
             let generator = UIImpactFeedbackGenerator(style: .medium)
@@ -460,13 +460,26 @@ struct MainActionButton: View {
             HStack(spacing: 12) {
                 Image(systemName: ongoingAttack == nil ? "plus.circle.fill" : "square.and.pencil")
                     .font(.system(size: 24))
-                
-                Text(ongoingAttack == nil ? "开始记录" : "编辑记录")
-                    .font(.headline)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ongoingAttack == nil ? "记录头痛" : "补充记录")
+                        .font(.headline)
+                    Text(ongoingAttack == nil ? "先填关键项，之后可补充" : "完善本次发作信息")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.82))
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.leading)
             .padding(.vertical, 16)
+            .padding(.horizontal, 18)
             .background(Color.primaryGradient)
             .cornerRadius(16)
             .shadow(color: Color.accentPrimary.opacity(0.3), radius: 8, x: 0, y: 4)
@@ -481,7 +494,7 @@ struct SecondaryActionButton: View {
     let title: String
     let icon: String
     let onTap: () -> Void
-    
+
     var body: some View {
         Button(action: {
             let generator = UIImpactFeedbackGenerator(style: .light)
@@ -491,7 +504,7 @@ struct SecondaryActionButton: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 20))
-                
+
                 Text(title)
                     .font(.subheadline.weight(.medium))
             }
@@ -517,7 +530,7 @@ struct WeatherInsightCard: View {
     var isRefreshing: Bool = false
     var isLocationDenied: Bool = false
     var onRefresh: (() -> Void)?
-    
+
     var body: some View {
         EmotionalCard(style: .default) {
             if let weather = weather {
@@ -530,26 +543,26 @@ struct WeatherInsightCard: View {
                             .frame(width: 48, height: 48)
                             .background(Color.accentPrimary.opacity(0.15))
                             .clipShape(Circle())
-                        
+
                         VStack(alignment: .leading, spacing: 4) {
                             Text("当前天气")
                                 .font(.headline)
                                 .foregroundStyle(Color.textPrimary)
-                            
+
                             if !weather.location.isEmpty {
                                 Text(weather.location)
                                     .font(.caption)
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
-                        
+
                         Spacer()
-                        
+
                         // 温度显示
                         Text("\(Int(weather.temperature))°C")
                             .font(.system(size: 32, weight: .bold))
                             .foregroundStyle(Color.accentPrimary)
-                        
+
                         // 刷新按钮
                         if let onRefresh = onRefresh {
                             Button(action: onRefresh) {
@@ -568,7 +581,7 @@ struct WeatherInsightCard: View {
                             .disabled(isRefreshing)
                         }
                     }
-                    
+
                     // 详细信息网格
                     VStack(spacing: 8) {
                         HStack(spacing: 12) {
@@ -578,18 +591,18 @@ struct WeatherInsightCard: View {
                                 value: String(format: "%.0f hPa", weather.pressure),
                                 trend: weather.pressureTrend
                             )
-                            
+
                             WeatherDetailItem(
                                 icon: "humidity",
                                 label: "湿度",
                                 value: String(format: "%.0f%%", weather.humidity)
                             )
                         }
-                        
-                        // 风险警告
+
+                        // 天气关注提示
                         if !weather.warnings.isEmpty {
                             Divider()
-                            
+
                             VStack(alignment: .leading, spacing: 6) {
                                 ForEach(weather.warnings, id: \.self) { warning in
                                     HStack(spacing: 8) {
@@ -603,7 +616,7 @@ struct WeatherInsightCard: View {
                                 }
                             }
                         }
-                        
+
                         // Apple Weather 归属信息
                         if !weather.warnings.isEmpty {
                             Divider()
@@ -621,7 +634,7 @@ struct WeatherInsightCard: View {
                             .frame(width: 48, height: 48)
                             .background(Color.statusWarning.opacity(0.15))
                             .clipShape(Circle())
-                        
+
                         VStack(alignment: .leading, spacing: 6) {
                             Text("无法获取位置")
                                 .font(.headline)
@@ -630,10 +643,10 @@ struct WeatherInsightCard: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
-                        
+
                         Spacer()
                     }
-                    
+
                     // 开启定位按钮
                     Button(action: {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -662,7 +675,7 @@ struct WeatherInsightCard: View {
                         .frame(width: 48, height: 48)
                         .background(Color.statusWarning.opacity(0.15))
                         .clipShape(Circle())
-                    
+
                     VStack(alignment: .leading, spacing: 6) {
                         Text("天气数据不可用")
                             .font(.headline)
@@ -672,9 +685,9 @@ struct WeatherInsightCard: View {
                             .foregroundStyle(Color.textSecondary)
                             .lineLimit(2)
                     }
-                    
+
                     Spacer()
-                    
+
                     // 刷新按钮
                     if let onRefresh = onRefresh {
                         Button(action: onRefresh) {
@@ -692,7 +705,7 @@ struct WeatherInsightCard: View {
                 HStack(spacing: 16) {
                     ProgressView()
                         .frame(width: 48, height: 48)
-                    
+
                     VStack(alignment: .leading, spacing: 4) {
                         Text("正在获取天气数据...")
                             .font(.headline)
@@ -701,13 +714,13 @@ struct WeatherInsightCard: View {
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
-                    
+
                     Spacer()
                 }
             }
         }
     }
-    
+
     private func weatherIcon(for condition: String) -> String {
         // 根据天气状况返回对应图标
         let lowercased = condition.lowercased()
@@ -732,24 +745,24 @@ struct WeatherDetailItem: View {
     let label: String
     let value: String
     var trend: PressureTrend?
-    
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.title3)
                 .foregroundStyle(Color.accentPrimary)
                 .frame(width: 28)
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.caption)
                     .foregroundStyle(Color.textTertiary)
-                
+
                 HStack(spacing: 4) {
                     Text(value)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.textPrimary)
-                    
+
                     if let trend = trend {
                         Image(systemName: trend.icon)
                             .font(.caption2)
@@ -757,14 +770,14 @@ struct WeatherDetailItem: View {
                     }
                 }
             }
-            
+
             Spacer()
         }
         .padding(10)
         .background(Color.backgroundPrimary)
         .cornerRadius(8)
     }
-    
+
     private func trendColor(for trend: PressureTrend) -> Color {
         switch trend {
         case .rising:
@@ -784,10 +797,10 @@ struct MonthlyOverviewCard: View {
     let attackDays: Int
     let averageIntensity: Double
     let medicationStats: DetailedMedicationStatistics?
-    
+
     var body: some View {
         let stats = medicationStats ?? DetailedMedicationStatistics.empty
-        
+
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 16) {
                 // 标题行
@@ -799,9 +812,9 @@ struct MonthlyOverviewCard: View {
                         Text("本月概况")
                             .font(.headline)
                     }
-                    
+
                     Spacer()
-                    
+
                     Button {
                         // 先切换到数据标签页
                         NotificationCenter.default.post(
@@ -829,7 +842,7 @@ struct MonthlyOverviewCard: View {
                         .cornerRadius(12)
                     }
                 }
-                
+
                 // 统计数据网格
                 VStack(spacing: 12) {
                     // 第一行：发作统计
@@ -840,7 +853,7 @@ struct MonthlyOverviewCard: View {
                             icon: "exclamationmark.circle.fill",
                             color: attackDays >= 15 ? .statusError : .accentPrimary
                         )
-                        
+
                         CompactStatCard(
                             value: String(format: "%.1f", averageIntensity),
                             label: "平均强度",
@@ -848,7 +861,7 @@ struct MonthlyOverviewCard: View {
                             color: Color.painCategoryColor(for: Int(averageIntensity))
                         )
                     }
-                    
+
                     // 第二行：急性用药（始终显示）
                     HStack(spacing: 12) {
                         CompactStatCard(
@@ -857,7 +870,7 @@ struct MonthlyOverviewCard: View {
                             icon: "pills.fill",
                             color: stats.acuteMedicationCount >= 10 ? .statusWarning : .accentPrimary
                         )
-                        
+
                         CompactStatCard(
                             value: "\(stats.acuteMedicationDays)",
                             label: "急性用药天数",
@@ -865,7 +878,7 @@ struct MonthlyOverviewCard: View {
                             color: stats.acuteMedicationDays >= 10 ? .statusWarning : .accentPrimary
                         )
                     }
-                    
+
                     // 第三行：预防性用药（有数据时显示）
                     if stats.hasPreventiveMedication {
                         HStack(spacing: 12) {
@@ -875,7 +888,7 @@ struct MonthlyOverviewCard: View {
                                 icon: "shield.fill",
                                 color: Color.statusSuccess
                             )
-                            
+
                             CompactStatCard(
                                 value: "\(stats.preventiveMedicationDays)",
                                 label: "预防性用药天数",
@@ -884,7 +897,7 @@ struct MonthlyOverviewCard: View {
                             )
                         }
                     }
-                    
+
                     // 第四行：中医治疗和手术（有数据时显示）
                     if stats.hasTCMTreatment || stats.hasSurgery {
                         HStack(spacing: 12) {
@@ -896,7 +909,7 @@ struct MonthlyOverviewCard: View {
                                     color: Color.statusSuccess
                                 )
                             }
-                            
+
                             if stats.hasSurgery {
                                 CompactStatCard(
                                     value: "\(stats.surgeryCount)",
@@ -905,7 +918,7 @@ struct MonthlyOverviewCard: View {
                                     color: Color.statusInfo
                                 )
                             }
-                            
+
                             // 如果只有一个统计项，添加占位符保持对齐
                             if stats.hasTCMTreatment && !stats.hasSurgery {
                                 Spacer()
@@ -929,7 +942,7 @@ struct CompactStatCard: View {
     let label: String
     let icon: String
     let color: Color
-    
+
     var body: some View {
         HStack(spacing: 12) {
             // 图标
@@ -939,18 +952,18 @@ struct CompactStatCard: View {
                 .frame(width: 36, height: 36)
                 .background(color.opacity(0.15))
                 .clipShape(Circle())
-            
+
             // 数值和标签
             VStack(alignment: .leading, spacing: 2) {
                 Text(value)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.textPrimary)
-                
+
                 Text(label)
                     .font(.caption)
                     .foregroundStyle(Color.textSecondary)
             }
-            
+
             Spacer()
         }
         .padding(12)
@@ -964,23 +977,23 @@ struct CompactStatCard: View {
 
 struct MiniCalendarHeatmap: View {
     let attacks: [AttackRecord]
-    
+
     var body: some View {
         let calendar = Calendar.current
         let now = Date()
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now))!
         let daysInMonth = calendar.range(of: .day, in: .month, for: now)!.count
-        
+
         GeometryReader { geometry in
             let cellWidth = geometry.size.width / CGFloat(daysInMonth)
-            
+
             HStack(spacing: 2) {
                 ForEach(1...daysInMonth, id: \.self) { day in
                     let date = calendar.date(byAdding: .day, value: day - 1, to: startOfMonth)!
                     let dayAttacks = attacks.filter {
                         calendar.isDate($0.startTime, inSameDayAs: date)
                     }
-                    
+
                     Rectangle()
                         .fill(cellColor(for: dayAttacks))
                         .frame(width: max(2, cellWidth - 2))
@@ -990,12 +1003,12 @@ struct MiniCalendarHeatmap: View {
             .frame(height: 60)
         }
     }
-    
+
     private func cellColor(for attacks: [AttackRecord]) -> Color {
         guard !attacks.isEmpty else {
             return Color.backgroundSecondary
         }
-        
+
         let maxIntensity = attacks.map(\.painIntensity).max() ?? 0
         return Color.painCategoryColor(for: maxIntensity).opacity(0.8)
     }
@@ -1005,25 +1018,25 @@ struct MiniCalendarHeatmap: View {
 
 struct CompactTimelineRow: View {
     let item: TimelineItemType
-    
+
     var body: some View {
         HStack(spacing: 16) {
             // 左侧图标指示器
             leftIndicator
-            
+
             // 中间内容
             VStack(alignment: .leading, spacing: 4) {
                 Text(titleText)
                     .font(.body.weight(.medium))
                     .foregroundStyle(Color.textPrimary)
-                
+
                 HStack(spacing: 8) {
                     detailsView
                 }
             }
-            
+
             Spacer()
-            
+
             // 右侧箭头
             Image(systemName: "chevron.right")
                 .font(.caption)
@@ -1033,7 +1046,7 @@ struct CompactTimelineRow: View {
         .background(Color.backgroundSecondary)
         .cornerRadius(12)
     }
-    
+
     @ViewBuilder
     private var leftIndicator: some View {
         switch item {
@@ -1042,7 +1055,7 @@ struct CompactTimelineRow: View {
                 Text("\(attack.painIntensity)")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(Color.painCategoryColor(for: attack.painIntensity))
-                
+
                 Text("强度")
                     .font(.caption2)
                     .foregroundStyle(Color.textTertiary)
@@ -1050,7 +1063,7 @@ struct CompactTimelineRow: View {
             .frame(width: 56, height: 56)
             .background(Color.painCategoryColor(for: attack.painIntensity).opacity(0.15))
             .cornerRadius(12)
-            
+
         case .healthEvent(let event):
             Image(systemName: event.eventType.icon)
                 .font(.system(size: 24))
@@ -1060,7 +1073,7 @@ struct CompactTimelineRow: View {
                 .cornerRadius(12)
         }
     }
-    
+
     private var titleText: String {
         switch item {
         case .attack(let attack):
@@ -1069,7 +1082,7 @@ struct CompactTimelineRow: View {
             return event.displayTitle
         }
     }
-    
+
     @ViewBuilder
     private var detailsView: some View {
         switch item {
@@ -1083,7 +1096,7 @@ struct CompactTimelineRow: View {
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
             }
-            
+
             if !attack.medications.isEmpty {
                 HStack(spacing: 4) {
                     Image(systemName: "pills")
@@ -1093,7 +1106,7 @@ struct CompactTimelineRow: View {
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
             }
-            
+
         case .healthEvent(let event):
             HStack(spacing: 4) {
                 Image(systemName: "calendar")
@@ -1102,7 +1115,7 @@ struct CompactTimelineRow: View {
             }
             .font(.caption)
             .foregroundStyle(Color.textSecondary)
-            
+
             if let detail = event.displayDetail {
                 HStack(spacing: 4) {
                     Image(systemName: "info.circle")
@@ -1114,14 +1127,14 @@ struct CompactTimelineRow: View {
             }
         }
     }
-    
+
     private func calculateDuration(_ attack: AttackRecord) -> String? {
         guard let endTime = attack.endTime else { return nil }
         let duration = endTime.timeIntervalSince(attack.startTime)
-        
+
         let hours = Int(duration) / 3600
         let minutes = (Int(duration) % 3600) / 60
-        
+
         if hours > 0 {
             return "\(hours)h\(minutes)m"
         } else if minutes > 0 {
@@ -1130,7 +1143,7 @@ struct CompactTimelineRow: View {
             return nil
         }
     }
-    
+
     private func iconColor(for eventType: HealthEventType) -> Color {
         switch eventType {
         case .medication:
@@ -1150,10 +1163,10 @@ struct RecordingSheetView: View {
     let weatherManager: WeatherManager
     @Binding var isPresented: Bool
     let onDismiss: () -> Void
-    
+
     @State private var viewModel: RecordingViewModel
     @State private var showCancelAlert = false
-    
+
     init(modelContext: ModelContext, weatherManager: WeatherManager, isPresented: Binding<Bool>, onDismiss: @escaping () -> Void) {
         self.modelContext = modelContext
         self.weatherManager = weatherManager
@@ -1161,7 +1174,7 @@ struct RecordingSheetView: View {
         self.onDismiss = onDismiss
         self._viewModel = State(initialValue: RecordingViewModel(modelContext: modelContext, weatherManager: weatherManager))
     }
-    
+
     var body: some View {
         NavigationStack {
             SimplifiedRecordingViewWrapper(
@@ -1188,7 +1201,7 @@ struct RecordingSheetView: View {
             onDismiss()
         }
     }
-    
+
     private func handleCancel() {
         viewModel.cancelRecording()
         isPresented = false
@@ -1201,63 +1214,70 @@ struct SimplifiedRecordingViewWrapper: View {
     @Bindable var viewModel: RecordingViewModel
     let modelContext: ModelContext
     @Environment(\.dismiss) private var dismiss
-    
+    @AppStorage("recording_comfort_mode") private var isComfortMode = false
+
     // 展开/收起状态
     @State private var isPainExpanded = true
     @State private var isSymptomsExpanded = false
     @State private var isTriggersExpanded = false
     @State private var isMedicationsExpanded = false
     @State private var isNotesExpanded = false
-    
+
     // 标签管理 Sheet 状态
     @State private var showPainQualityManager = false
     @State private var showSymptomManager = false
-    
+
     // 天气管理状态
     @State private var showWeatherEditor = false
-    
+
     // 查询症状标签和诱因标签
-    @Query(filter: #Predicate<CustomLabelConfig> { 
-        $0.category == "symptom" && $0.isHidden == false 
+    @Query(filter: #Predicate<CustomLabelConfig> {
+        $0.category == "symptom" && $0.isHidden == false
     }, sort: \CustomLabelConfig.sortOrder)
     private var symptomLabels: [CustomLabelConfig]
-    
-    @Query(filter: #Predicate<CustomLabelConfig> { 
-        $0.category == "trigger" && $0.isHidden == false 
+
+    @Query(filter: #Predicate<CustomLabelConfig> {
+        $0.category == "trigger" && $0.isHidden == false
     }, sort: \CustomLabelConfig.sortOrder)
     private var triggerLabels: [CustomLabelConfig]
-    
-    @Query(filter: #Predicate<CustomLabelConfig> { 
-        $0.category == "intervention" && $0.isHidden == false 
+
+    @Query(filter: #Predicate<CustomLabelConfig> {
+        $0.category == "intervention" && $0.isHidden == false
     }, sort: \CustomLabelConfig.sortOrder)
     private var interventionLabels: [CustomLabelConfig]
-    
-    @Query(filter: #Predicate<CustomLabelConfig> { 
-        $0.category == "aura" && $0.isHidden == false 
+
+    @Query(filter: #Predicate<CustomLabelConfig> {
+        $0.category == "aura" && $0.isHidden == false
     }, sort: \CustomLabelConfig.sortOrder)
     private var auraLabels: [CustomLabelConfig]
-    
-    @Query(filter: #Predicate<CustomLabelConfig> { 
-        $0.category == "painQuality" && $0.isHidden == false 
+
+    @Query(filter: #Predicate<CustomLabelConfig> {
+        $0.category == "painQuality" && $0.isHidden == false
     }, sort: \CustomLabelConfig.sortOrder)
     private var painQualityLabels: [CustomLabelConfig]
-    
+
     private var westernSymptoms: [CustomLabelConfig] {
         symptomLabels.filter { $0.subcategory == SymptomSubcategory.western.rawValue }
     }
-    
+
     private var tcmSymptoms: [CustomLabelConfig] {
         symptomLabels.filter { $0.subcategory == SymptomSubcategory.tcm.rawValue }
     }
-    
+
     var body: some View {
         VStack(spacing: 0) {
             // 内容区域
             ScrollView {
                 VStack(spacing: 16) {
+                    RecordingComfortHeader(
+                        isComfortMode: $isComfortMode,
+                        isEditMode: false,
+                        completedKeyItems: completedKeyItems
+                    )
+
                     // 时间信息（始终显示）
                     timeSection
-                    
+
                     // 天气信息卡片
                     WeatherCard(
                         weather: viewModel.currentWeatherSnapshot,
@@ -1277,7 +1297,7 @@ struct SimplifiedRecordingViewWrapper: View {
                             }
                         }
                     )
-                    
+
                     // 疼痛评估（默认展开）
                     CollapsibleSection(
                         title: "疼痛评估",
@@ -1286,7 +1306,7 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         painAssessmentContent
                     }
-                    
+
                     // 症状记录（可折叠，默认收起）
                     CollapsibleSection(
                         title: symptomsSectionTitle,
@@ -1295,8 +1315,8 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         symptomsContent
                     }
-                    
-                    // 诱因分析（可折叠，默认收起）
+
+                    // 相关因素（可折叠，默认收起）
                     CollapsibleSection(
                         title: triggersSectionTitle,
                         icon: "sparkles",
@@ -1304,7 +1324,7 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         triggersContent
                     }
-                    
+
                     // 用药记录（可折叠，默认收起）
                     CollapsibleSection(
                         title: medicationsSectionTitle,
@@ -1313,7 +1333,7 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         medicationsContent
                     }
-                    
+
                     // 非药物干预（可折叠，默认收起）
                     CollapsibleSection(
                         title: nonPharmSectionTitle,
@@ -1322,7 +1342,7 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         nonPharmContent
                     }
-                    
+
                     // 备注（可折叠，默认收起）
                     CollapsibleSection(
                         title: notesSectionTitle,
@@ -1331,26 +1351,27 @@ struct SimplifiedRecordingViewWrapper: View {
                     ) {
                         notesContent
                     }
-                    
+
                     // 保存提示
                     if !viewModel.canSave {
                         warningBanner
                     }
-                    
+
                     Spacer(minLength: 100)
                 }
                 .padding(16)
             }
-            
+
             // 底部保存按钮
             footerView
         }
         .background(Color.backgroundPrimary.ignoresSafeArea())
+        .preferredColorScheme(isComfortMode ? .dark : nil)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             viewModel.startRecording()
-            
+
             // 自动获取天气（如果还没有天气数据）
             if viewModel.currentWeatherSnapshot == nil {
                 Task {
@@ -1384,59 +1405,63 @@ struct SimplifiedRecordingViewWrapper: View {
             )
         }
     }
-    
+
     // MARK: - Section Titles with Summary
-    
+
     private var symptomsSectionTitle: String {
         let count = viewModel.selectedSymptomNames.count + (viewModel.hasAura ? viewModel.selectedAuraTypeNames.count : 0)
         return count > 0 ? "症状记录 (\(count)项)" : "症状记录"
     }
-    
+
     private var triggersSectionTitle: String {
         let count = viewModel.selectedTriggers.count
-        return count > 0 ? "诱因分析 (\(count)项)" : "诱因分析"
+        return count > 0 ? "相关因素 (\(count)项)" : "相关因素"
     }
-    
+
     private var medicationsSectionTitle: String {
         let count = viewModel.selectedMedications.count
         return count > 0 ? "用药记录 (\(count)项)" : "用药记录"
     }
-    
+
     private var nonPharmSectionTitle: String {
         let count = viewModel.selectedNonPharmacological.count
         return count > 0 ? "非药物干预 (\(count)项)" : "非药物干预"
     }
-    
+
     private var notesSectionTitle: String {
         return viewModel.notes.isEmpty ? "备注" : "备注 (已填写)"
     }
-    
+
+    private var completedKeyItems: Int {
+        1 + (viewModel.selectedPainIntensity > 0 ? 1 : 0) + (!viewModel.selectedPainLocations.isEmpty ? 1 : 0)
+    }
+
     // MARK: - Header
-    
+
     private var headerView: some View {
         HStack(spacing: 12) {
             Image(systemName: "heart.text.square.fill")
                 .font(.title3)
                 .foregroundStyle(Color.accentPrimary)
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 Text("记录偏头痛发作")
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
-                
+
                 Text("所有字段均可选，随时保存")
                     .font(.caption)
                     .foregroundStyle(Color.textSecondary)
             }
-            
+
             Spacer()
         }
         .padding(16)
         .background(Color.backgroundSecondary)
     }
-    
+
     // MARK: - Time Section
-    
+
     private var timeSection: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 16) {
@@ -1454,9 +1479,9 @@ struct SimplifiedRecordingViewWrapper: View {
                     )
                     .labelsHidden()
                 }
-                
+
                 Divider()
-                
+
                 // 状态切换
                 HStack(spacing: 12) {
                     Button {
@@ -1475,7 +1500,7 @@ struct SimplifiedRecordingViewWrapper: View {
                         .cornerRadius(8)
                     }
                     .buttonStyle(.plain)
-                    
+
                     Button {
                         viewModel.isOngoing = false
                         if viewModel.endTime == nil {
@@ -1495,11 +1520,11 @@ struct SimplifiedRecordingViewWrapper: View {
                     }
                     .buttonStyle(.plain)
                 }
-                
+
                 // 结束时间（仅在已结束时显示）
                 if !viewModel.isOngoing {
                     Divider()
-                    
+
                     HStack(spacing: 12) {
                         Image(systemName: "flag.checkered.circle.fill")
                             .foregroundStyle(Color.statusSuccess)
@@ -1521,9 +1546,9 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
     // MARK: - Pain Assessment Content
-    
+
     private var painAssessmentContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             // 疼痛强度
@@ -1534,26 +1559,26 @@ struct SimplifiedRecordingViewWrapper: View {
                     isDragging: .constant(false)
                 )
             }
-            
+
             Divider()
-            
+
             // 疼痛部位
             VStack(alignment: .leading, spacing: 12) {
                 Text("疼痛部位")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
-                
+
                 HeadMapView(selectedLocations: $viewModel.selectedPainLocations)
             }
-            
+
             Divider()
-            
+
             // 疼痛性质
             VStack(alignment: .leading, spacing: 12) {
                 Text("疼痛性质")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
-                
+
                 FlowLayout(spacing: 8) {
                     ForEach(painQualityLabels, id: \.id) { label in
                         SelectableChip(
@@ -1570,7 +1595,7 @@ struct SimplifiedRecordingViewWrapper: View {
                             )
                         )
                     }
-                    
+
                     // 添加自定义疼痛性质
                     AddCustomLabelChip(
                         category: .painQuality,
@@ -1582,9 +1607,9 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
     // MARK: - Symptoms Content
-    
+
     private var symptomsContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             // 先兆
@@ -1592,13 +1617,13 @@ struct SimplifiedRecordingViewWrapper: View {
                 HStack {
                     Text("是否有先兆？")
                         .font(.subheadline.weight(.medium))
-                    
+
                     Spacer()
-                    
+
                     Toggle("", isOn: $viewModel.hasAura)
                         .labelsHidden()
                 }
-                
+
                 if viewModel.hasAura {
                     FlowLayout(spacing: 8) {
                         ForEach(auraLabels, id: \.id) { label in
@@ -1616,7 +1641,7 @@ struct SimplifiedRecordingViewWrapper: View {
                                 )
                             )
                         }
-                        
+
                         // 添加自定义先兆类型
                         AddCustomLabelChip(
                             category: .aura,
@@ -1627,15 +1652,15 @@ struct SimplifiedRecordingViewWrapper: View {
                     }
                 }
             }
-            
+
             Divider()
-            
+
             // 西医症状
             VStack(alignment: .leading, spacing: 12) {
                 Text("伴随症状")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
-                
+
                 FlowLayout(spacing: 8) {
                     ForEach(westernSymptoms, id: \.id) { label in
                         SelectableChip(
@@ -1652,7 +1677,7 @@ struct SimplifiedRecordingViewWrapper: View {
                             )
                         )
                     }
-                    
+
                     // 添加自定义症状
                     AddCustomLabelChip(
                         category: .symptom,
@@ -1662,9 +1687,9 @@ struct SimplifiedRecordingViewWrapper: View {
                     }
                 }
             }
-            
+
             Divider()
-            
+
             // 中医症状
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -1676,7 +1701,7 @@ struct SimplifiedRecordingViewWrapper: View {
                         .font(.caption)
                         .foregroundStyle(Color.statusSuccess)
                 }
-                
+
                 FlowLayout(spacing: 8) {
                     ForEach(tcmSymptoms, id: \.id) { label in
                         SelectableChip(
@@ -1693,7 +1718,7 @@ struct SimplifiedRecordingViewWrapper: View {
                             )
                         )
                     }
-                    
+
                     // 添加自定义中医症状
                     AddCustomLabelChip(
                         category: .symptom,
@@ -1705,14 +1730,14 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
     // MARK: - Triggers Content
-    
+
     private var triggersContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(TriggerCategory.allCases, id: \.self) { category in
                 let categoryTriggers = triggerLabels.filter { $0.subcategory == category.rawValue }
-                
+
                 // 始终显示该区块，即使没有标签（用户可以添加自定义标签）
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
@@ -1722,7 +1747,7 @@ struct SimplifiedRecordingViewWrapper: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.textSecondary)
                     }
-                    
+
                     FlowLayout(spacing: 8) {
                         ForEach(categoryTriggers, id: \.id) { label in
                             SelectableChip(
@@ -1739,7 +1764,7 @@ struct SimplifiedRecordingViewWrapper: View {
                                 )
                             )
                         }
-                        
+
                         // 添加自定义诱因
                         AddCustomLabelChip(
                             category: .trigger,
@@ -1749,18 +1774,18 @@ struct SimplifiedRecordingViewWrapper: View {
                         }
                     }
                 }
-                
+
                 if category != TriggerCategory.allCases.last {
                     Divider()
                 }
             }
         }
     }
-    
+
     // MARK: - Medications Content
-    
+
     @State private var showAddMedicationSheet = false
-    
+
     private var medicationsContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             // 添加按钮
@@ -1783,11 +1808,11 @@ struct SimplifiedRecordingViewWrapper: View {
             .sheet(isPresented: $showAddMedicationSheet) {
                 UnifiedMedicationInputSheet(viewModel: viewModel, isPresented: $showAddMedicationSheet)
             }
-            
+
             // 已添加的药物
             if !viewModel.selectedMedications.isEmpty {
                 Divider()
-                
+
                 ForEach(Array(viewModel.selectedMedications.enumerated()), id: \.offset) { index, medInfo in
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -1807,7 +1832,7 @@ struct SimplifiedRecordingViewWrapper: View {
                         }
                     }
                     .padding(.vertical, 8)
-                    
+
                     if index < viewModel.selectedMedications.count - 1 {
                         Divider()
                     }
@@ -1819,9 +1844,9 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
     // MARK: - Non-Pharm Content
-    
+
     private var nonPharmContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             FlowLayout(spacing: 8) {
@@ -1840,7 +1865,7 @@ struct SimplifiedRecordingViewWrapper: View {
                         )
                     )
                 }
-                
+
                 // 添加自定义非药物干预
                 AddCustomLabelChip(
                     category: .intervention,
@@ -1851,9 +1876,9 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
     // MARK: - Notes Content
-    
+
     private var notesContent: some View {
         TextEditor(text: $viewModel.notes)
             .frame(height: 100)
@@ -1865,14 +1890,14 @@ struct SimplifiedRecordingViewWrapper: View {
                     .stroke(Color.divider, lineWidth: 1)
             )
     }
-    
+
     // MARK: - Warning Banner
-    
+
     private var warningBanner: some View {
         HStack(spacing: 10) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(Color.statusInfo)
-            Text("建议填写疼痛强度和部位以获得更准确的分析")
+            Text("请先填写疼痛强度和部位，方便之后回顾")
                 .font(.subheadline)
                 .foregroundStyle(Color.textPrimary)
         }
@@ -1881,27 +1906,27 @@ struct SimplifiedRecordingViewWrapper: View {
         .background(Color.statusInfo.opacity(0.1))
         .cornerRadius(12)
     }
-    
+
     // MARK: - Footer
-    
+
     private var footerView: some View {
         VStack(spacing: 0) {
             Divider()
-            
+
             PrimaryButton(
-                title: "完成记录",
+                title: viewModel.canSave ? "保存记录" : "填写关键项后保存",
                 action: {
                     saveAndDismiss()
                 },
-                isEnabled: true  // 总是可以保存
+                isEnabled: viewModel.canSave
             )
             .padding(16)
         }
         .background(Color.backgroundSecondary)
     }
-    
+
     // MARK: - Helpers
-    
+
     private func categoryEmoji(for category: TriggerCategory) -> String {
         switch category {
         case .food: return "🍜"
@@ -1913,7 +1938,7 @@ struct SimplifiedRecordingViewWrapper: View {
         case .tcm: return "🌿"
         }
     }
-    
+
     // 带标签管理按钮的章节标题
     private func sectionTitleWithManageButton(
         title: String,
@@ -1923,9 +1948,9 @@ struct SimplifiedRecordingViewWrapper: View {
             Text(title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.textSecondary)
-            
+
             Spacer()
-            
+
             Button {
                 showSheet.wrappedValue = true
             } label: {
@@ -1939,9 +1964,11 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
-    
+
+
     private func saveAndDismiss() {
+        guard viewModel.canSave else { return }
+
         Task {
             do {
                 try await viewModel.saveRecording()
@@ -1960,11 +1987,10 @@ struct SimplifiedRecordingViewWrapper: View {
             }
         }
     }
-    
+
 }
 
 #Preview {
     HomeView()
         .modelContainer(for: [AttackRecord.self], inMemory: true)
 }
-

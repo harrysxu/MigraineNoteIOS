@@ -134,7 +134,7 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.pressureTrend = .falling
         
         XCTAssertNotNil(snapshot.riskWarning)
-        XCTAssertTrue(snapshot.riskWarning!.contains("气压骤降"))
+        XCTAssertTrue(snapshot.riskWarning!.contains("气压下降明显"))
     }
     
     func testRiskWarning_HighHumidity_ReturnsWarning() {

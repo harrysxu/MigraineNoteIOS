@@ -1,7 +1,7 @@
 # 头痛管家 App Store 提交内容
 
-> 生成日期：2026-02-12
-> 版本：1.0 (Build 1)
+> 生成日期：2026-07-05
+> 版本：1.9 (Build 2)
 > Bundle ID：`com.xxl.migraine-note`
 
 ---
@@ -32,39 +32,39 @@
 ### Promotional Text（推广文本，170 字符以内）
 
 ```
-专业偏头痛管理工具：记录发作、分析诱因、追踪天气、通过 Apple 健康读取经期数据分析关联，支持 CSV/PDF 数据导出。
+头痛记录与健康数据整理工具：记录发作、用药、天气和经期数据对照，支持 CSV/PDF 数据导出。
 ```
 
 ### Description（描述，4000 字符以内）
 
 ```
-头痛管家是一款专为偏头痛患者设计的专业健康管理工具。基于国际头痛学会（IHS）ICHD-3 诊断标准和《中国偏头痛诊断与治疗指南2024版》开发，帮助您科学记录每次发作，发现诱因规律，与医生更好地沟通。
+头痛管家是一款头痛记录与健康数据整理工具，帮助您记录每次头痛、用药、天气、经期数据和健康事件，便于回顾个人记录并在就诊时沟通。
 
 【核心功能】
 
-◆ 全面发作记录
+◆ 全面头痛记录
 • 0-10 级疼痛强度评估（VAS/NRS 评分法）
 • 可视化头部疼痛部位选择
 • 疼痛性质记录（搏动性、压迫性、刺痛等）
 • 先兆症状追踪（视觉先兆、感觉先兆等）
 • 伴随症状记录（西医 + 中医症状）
-• 诱因分析（饮食、环境、睡眠、压力、激素、生活习惯、中医诱因 7 大类）
+• 相关因素记录（饮食、环境、睡眠、压力、激素、生活习惯、中医相关因素 7 大类）
 • 用药记录（药物、剂量、时间、疗效评估）
 • 非药物干预措施记录
 
 ◆ 智能天气追踪
 • 自动记录发作时的天气状况
 • 气压、温度、湿度变化追踪
-• 气压骤降等高风险天气预警
-• 帮助发现天气相关诱因
+• 气压、湿度、温度等天气关注提示
+• 便于回顾天气与记录发生时间
 
-◆ 数据分析与洞察
+◆ 记录统计与回顾
 • 月度发作频次、平均强度统计
-• 用药频率分析与 MOH（药物过度使用性头痛）风险预警
+• 急性用药频次统计与提醒
 • 日历热力图直观展示发作规律
-• 通过 Apple 健康（HealthKit）读取经期数据，分析月经周期与偏头痛关联
-• 昼夜节律分析
-• 多维度诱因统计
+• 通过 Apple 健康（HealthKit）读取经期数据，和头痛记录做时间对照
+• 昼夜时间分布统计
+• 多维度相关因素统计
 
 ◆ 数据导出
 • 支持 PDF 格式数据导出
@@ -76,7 +76,7 @@
 • 药物库存追踪
 • 急性用药 / 预防性用药分类
 • 用药提醒设置
-• MOH 风险实时监测
+• 急性用药频次提醒
 
 ◆ 健康事件记录
 • 日常用药事件
@@ -91,25 +91,25 @@
 
 ◆ Apple 健康集成
 • 通过 HealthKit 读取 Apple 健康中的经期数据（仅读取，不写入）
-• 自动分析月经周期与偏头痛发作的关联，帮助识别月经性偏头痛
-• 所有健康数据仅在设备本地分析，不会上传至任何服务器
+• 与头痛记录做时间对照，便于回顾个人记录
+• 所有健康数据仅在设备本地处理，不会上传至任何服务器
 
 【高级版功能】
-本应用提供免费基础功能。升级高级版可解锁：高级数据分析、数据导出、iCloud 同步、通过 Apple 健康（HealthKit）进行经期关联分析、自定义标签、用药提醒、天气追踪。支持月度订阅（¥3/月）、年度订阅（¥8/年）和终身买断（¥18）。
+本应用提供免费基础功能。升级高级版可解锁：记录统计、数据导出、iCloud 同步、通过 Apple 健康（HealthKit）进行经期记录对照、自定义标签、用药提醒、天气追踪。支持月度订阅（¥3/月）、年度订阅（¥8/年）和终身买断（¥18）。
 
 【数据安全】
 • 所有数据仅存储在您的设备和私人 iCloud 中
-• Apple 健康（HealthKit）经期数据仅在本地读取和分析
+• Apple 健康（HealthKit）经期数据仅在本地读取和处理
 • 开发者无法访问您的任何数据
 • 支持 iCloud 多设备同步
 • 离线优先设计，无网络也可使用
 • 不含任何广告和追踪代码
 
 【适用人群】
-• 偏头痛患者
-• 需要向医生提供详细头痛日志的患者
-• 关注头痛与天气、月经周期等因素关联的用户
-• 希望科学管理用药的患者
+• 有头痛记录需求的用户
+• 需要整理头痛日志用于就诊沟通的用户
+• 关注头痛与天气、经期等时间对照的用户
+• 希望记录用药和健康事件的用户
 
 隐私政策：https://harrysxu.github.io/MigraineNoteIOS/pages/privacy-policy.html
 用户协议：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -118,22 +118,20 @@
 ### Keywords（关键词，100 字符以内，逗号分隔）
 
 ```
-偏头痛,头痛,头痛日记,头痛管家,用药记录,天气头痛,头痛分析,数据导出,健康记录,migraine
+偏头痛,头痛,头痛日记,头痛管家,用药记录,天气记录,记录统计,数据导出,健康记录,migraine
 ```
 
 ### What's New（更新说明）
 
 ```
-1.0 版本正式上线！
+1.9 版本更新：
 
-• 全面的偏头痛发作记录功能
-• 智能天气追踪与诱因分析
-• CSV/PDF 数据导出
-• 药箱管理与 MOH 风险预警
-• 健康事件记录（用药、中医治疗、手术）
-• iCloud 多设备同步
-• 中西医结合的症状追踪体系
-• 高级版订阅与终身买断
+• 优化首页和记录流程，记录头痛更清晰顺手
+• 新增关键项提示，填写疼痛强度和部位后再保存
+• 改进低刺激记录体验，适合不舒服时快速补充信息
+• 优化 CSV/PDF 数据导出，预览和分享流程更稳定
+• 调整部分健康提示文案，表达更温和清晰
+• 修复若干页面细节与交互问题，提升整体稳定性
 ```
 
 ### URLs
@@ -171,7 +169,7 @@
 > **注意：** 虽然应用读取 HealthKit 经期数据和位置信息，但这些数据仅在用户设备本地使用，不上传至开发者服务器，因此符合"不收集数据"的定义。
 > 
 > 如果 Apple 审核团队要求进一步说明，可以声明以下数据类型为"不与用户身份关联"且"不用于追踪"：
-> - **Health & Fitness（健康）** → 用于月经周期分析（仅本地处理）
+> - **Health & Fitness（健康）** → 用于经期记录与头痛记录的时间对照（仅本地处理）
 > - **Location（位置）** → 用于获取天气数据（仅本地处理）
 
 ---
@@ -218,10 +216,10 @@
 Thank you for reviewing our app! Below is supplementary information about this application.
 
 【App Overview】
-头痛管家 (Headache Butler) is a professional health management tool for migraine patients. Users can record detailed information about each migraine attack (time, pain intensity, symptoms, triggers, medication, etc.) and discover patterns through data analytics.
+头痛管家 (Headache Butler) is a headache log and health record organization tool. Users can record headache episodes, pain intensity, locations, symptoms, medication logs, weather context, and related health events for personal review and communication with healthcare professionals.
 
 【HealthKit Integration - Guideline 2.5.1 Compliance】
-This app integrates with Apple Health (HealthKit) to read menstrual cycle data for analyzing the correlation between menstrual cycles and migraine attacks. Here is how HealthKit functionality is clearly identified in the UI:
+This app integrates with Apple Health (HealthKit) to read menstrual cycle data and compare it with headache records by date. Here is how HealthKit functionality is clearly identified in the UI:
 
 1. "我的" (Profile) Tab → "Apple 健康" Card:
    - Always visible (no Premium required)
@@ -235,18 +233,18 @@ This app integrates with Apple Health (HealthKit) to read menstrual cycle data f
 3. "关于应用" (About) → "Apple 健康集成" Section:
    - Explains HealthKit integration purpose and data handling
 
-4. "数据" (Data) Tab → "经期关联分析" (Menstrual Cycle Analysis) Card:
+4. "数据" (Data) Tab → "经期记录对照" Card:
    - Shows "来自 Apple 健康" (From Apple Health) subtitle
-   - Displays HealthKit authorization flow and analysis results
-   - Note: Full analysis requires Premium (sandbox purchases will succeed automatically)
+   - Displays HealthKit authorization flow and record comparison results
+   - Note: Full record comparison requires Premium (sandbox purchases will succeed automatically)
 
 5. Onboarding → Privacy Page:
-   - Lists "Apple 健康 - 读取经期数据分析关联" as an optional permission
+   - Lists "Apple 健康 - 读取经期数据做记录对照" as an optional permission
 
 HealthKit Data Usage:
 - READ ONLY: Menstrual flow data (HKCategoryTypeIdentifier.menstrualFlow)
 - DOES NOT write any data to Apple Health
-- All data is analyzed locally on the device, never uploaded to any server
+- All data is processed locally on the device, never uploaded to any server
 
 Navigation Path for Testing HealthKit UI:
 Step 1: Launch app → Complete onboarding (or skip)
@@ -261,13 +259,13 @@ This app uses a Freemium model. Basic recording features are free; advanced feat
 2. Yearly (com.migrainenote.pro.yearly) — Auto-renewable, ¥8/year
 3. Lifetime (com.migrainenote.pro.lifetime) — Non-consumable, ¥18
 
-Note: In sandbox environment, subscriptions will complete successfully for testing advanced features including the detailed menstrual cycle analysis.
+Note: In sandbox environment, subscriptions will complete successfully for testing advanced features including menstrual cycle record comparison.
 
 The purchase page (SubscriptionView) includes "Terms of Use" (Apple Standard EULA) and "Privacy Policy" links at the bottom.
 
 【Permissions】
-1. Location Services: Records weather data (temperature, pressure, humidity) to analyze weather-related migraine triggers. Data processed locally only.
-2. HealthKit: Reads menstrual cycle data to analyze correlation with migraine attacks. Read-only, local analysis only.
+1. Location Services: Records local weather context (temperature, pressure, humidity) alongside headache records. Data processed locally only.
+2. HealthKit: Reads menstrual cycle data for date-based comparison with headache records. Read-only, local processing only.
 
 【Legal Links】
 - Privacy Policy: https://harrysxu.github.io/MigraineNoteIOS/pages/privacy-policy.html
@@ -293,7 +291,7 @@ The purchase page (SubscriptionView) includes "Terms of Use" (Apple Standard EUL
 | **Price（价格等级）** | ¥3（Tier 对应 $0.99 USD） |
 | **Subscription Group** | Headache Butler Pro |
 | **Display Name（本地化显示名）** | 月度订阅 |
-| **Description（本地化描述）** | 按月订阅头痛管家高级版，解锁全部专业功能，包括数据分析、报告导出、iCloud 同步等。 |
+| **Description（本地化描述）** | 按月订阅头痛管家高级版，解锁记录统计、数据导出、iCloud 同步等工具。 |
 
 ### 产品 2：年度订阅
 
@@ -305,7 +303,7 @@ The purchase page (SubscriptionView) includes "Terms of Use" (Apple Standard EUL
 | **Price（价格等级）** | ¥8（Tier 对应 $1.99 USD） |
 | **Subscription Group** | Headache Butler Pro |
 | **Display Name（本地化显示名）** | 年度订阅 |
-| **Description（本地化描述）** | 按年订阅头痛管家高级版，最划算的选择，解锁全部专业功能。 |
+| **Description（本地化描述）** | 按年订阅头痛管家高级版，解锁全部记录工具。 |
 
 ### 产品 3：终身买断
 
@@ -350,8 +348,8 @@ The purchase page (SubscriptionView) includes "Terms of Use" (Apple Standard EUL
 
 ### 注意事项
 
-- 确保 `MARKETING_VERSION` 为 `1.0`
-- 确保 `CURRENT_PROJECT_VERSION` 为 `1`（每次提交递增）
+- 确保 `MARKETING_VERSION` 为 `1.9`
+- 确保 `CURRENT_PROJECT_VERSION` 为 `2`（每次提交递增）
 - 部署目标：iOS 17.6
 - 支持设备：iPhone + iPad
 - 开发团队 ID：3LSP26D33P
@@ -422,8 +420,8 @@ The purchase page (SubscriptionView) includes "Terms of Use" (Apple Standard EUL
 |---|---|---|
 | 1 | 首页概览 | 动态问候、状态卡片、天气洞察 |
 | 2 | 发作记录页 | 疼痛评估、头部位图、症状选择 |
-| 3 | 数据分析页 | 图表统计、日历热力图 |
-| 4 | 药箱管理 | 药物列表、MOH 风险警告 |
+| 3 | 记录统计页 | 图表统计、日历热力图 |
+| 4 | 药箱管理 | 药物列表、用药频次提醒 |
 | 5 | 数据导出 | CSV/PDF 导出分享 |
 | 6（可选） | 健康事件记录 | 中医治疗、手术记录 |
 | 7（可选） | 订阅页面 | 高级版功能展示 |

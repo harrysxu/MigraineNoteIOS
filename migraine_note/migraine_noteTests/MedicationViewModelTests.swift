@@ -171,7 +171,7 @@ final class MedicationViewModelTests: XCTestCase {
         let text = viewModel.mohWarningText(for: med, usageDays: 16)
         
         XCTAssertNotNil(text)
-        XCTAssertTrue(text!.contains("超过"))
+        XCTAssertTrue(text!.contains("已达到"))
     }
     
     func testMOHWarningText_Safe_ReturnsNil() {
