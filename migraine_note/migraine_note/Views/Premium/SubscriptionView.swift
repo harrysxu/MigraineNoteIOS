@@ -11,39 +11,33 @@ import StoreKit
 /// 订阅购买页面
 struct SubscriptionView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var premiumManager = PremiumManager.shared
     @State private var storeManager = StoreKitManager.shared
-    @State private var selectedPlan: PurchaseType = .yearly
+    @State private var selectedPlan = PurchaseType.defaultPlan
     @State private var showSuccessAlert = false
     @State private var showRestoreAlert = false
     
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 0) {
-                    // 顶部标题区
-                    headerSection
-                    
-                    // 功能亮点
-                    featuresSection
-                        .padding(.top, Spacing.lg)
-                    
-                    // 价格方案
+                VStack(spacing: Spacing.md) {
+                    Text(Copy.text("premium.intro"))
+                        .font(.body)
+                        .foregroundStyle(Color.textPrimary.opacity(0.75))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
                     pricingSection
-                        .padding(.top, Spacing.xl)
-                    
-                    // 购买按钮
                     purchaseButton
-                        .padding(.top, Spacing.lg)
-                    
-                    // 恢复购买 & 法律文字
                     footerSection
-                        .padding(.top, Spacing.lg)
-                        .padding(.bottom, Spacing.xl)
+                    featuresSection
                 }
-                .padding(.horizontal, Spacing.md)
+                .padding(Spacing.md)
+                .frame(maxWidth: 620)
+                .frame(maxWidth: .infinity)
             }
-            .background(Color.backgroundPrimary.ignoresSafeArea())
+            .navigationTitle(Copy.text("premium.title"))
+            .background(Color.journalCanvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -52,24 +46,29 @@ struct SubscriptionView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
-                            .foregroundStyle(Color.textTertiary)
+                            .foregroundStyle(Color.textPrimary.opacity(0.75))
                     }
+                    .accessibilityLabel(Copy.text("a11y.closePlans"))
+                    .accessibilityIdentifier("subscription.close")
                 }
             }
         }
-        .alert("购买成功", isPresented: $showSuccessAlert) {
-            Button("好的") {
-                dismiss()
-            }
-        } message: {
-            Text("恭喜！您已成功升级为高级版，所有功能已解锁。")
+        .task {
+            await storeManager.loadProducts()
         }
-        .alert("恢复成功", isPresented: $showRestoreAlert) {
-            Button("好的") {
+        .alert(Copy.text("premium.success"), isPresented: $showSuccessAlert) {
+            Button(Copy.text("common.ok")) {
                 dismiss()
             }
         } message: {
-            Text("已恢复您的高级版权益，所有功能已解锁。")
+            Text(Copy.text("premium.opened"))
+        }
+        .alert(Copy.text("premium.restored"), isPresented: $showRestoreAlert) {
+            Button(Copy.text("common.ok")) {
+                dismiss()
+            }
+        } message: {
+            Text(Copy.text("premium.restoreInfo"))
         }
         .onChange(of: storeManager.purchaseState) { _, newValue in
             if newValue == .purchased {
@@ -80,43 +79,18 @@ struct SubscriptionView: View {
         }
     }
     
-    // MARK: - 顶部标题区
-    
-    private var headerSection: some View {
-        VStack(spacing: Spacing.md) {
-            // 图标
-            Image(systemName: "crown.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Color.orange, Color.yellow],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .padding(.top, Spacing.xl)
-            
-            Text("升级高级版")
-                .font(.largeTitle.bold())
-                .foregroundStyle(Color.textPrimary)
-            
-            Text("解锁全部记录工具，让头痛记录更省心")
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-    }
-    
     // MARK: - 功能亮点
     
     private var featuresSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            ForEach(PremiumFeature.allCases, id: \.rawValue) { feature in
+            ForEach(PremiumFeature.advertisedFeatures, id: \.rawValue) { feature in
                 HStack(spacing: 12) {
-                    Image(systemName: feature.icon)
-                        .font(.body)
-                        .foregroundStyle(Color.accentPrimary)
-                        .frame(width: 28)
+                    if !typeSize.isAccessibilitySize {
+                        Image(systemName: feature.icon)
+                            .font(.body)
+                            .foregroundStyle(Color.journalTint)
+                            .frame(width: 28)
+                    }
                     
                     VStack(alignment: .leading, spacing: 2) {
                         Text(feature.displayName)
@@ -125,25 +99,28 @@ struct SubscriptionView: View {
                         
                         Text(feature.description)
                             .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
+                            .foregroundStyle(Color.textPrimary.opacity(0.75))
                     }
                     
-                    Spacer()
-                    
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.body)
-                        .foregroundStyle(Color.accentPrimary)
+                    if !typeSize.isAccessibilitySize {
+                        Spacer()
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.body)
+                            .foregroundStyle(Color.journalTint)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
+                .accessibilityElement(children: .combine)
                 
-                if feature != PremiumFeature.allCases.last {
+                if feature != PremiumFeature.advertisedFeatures.last {
                     Divider()
-                        .padding(.leading, 40)
+                        .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
                 }
             }
         }
         .padding(Spacing.md)
-        .background(Color.backgroundSecondary)
+        .background(Color.journalSurface)
         .cornerRadius(Spacing.cornerRadiusMedium)
     }
     
@@ -151,7 +128,7 @@ struct SubscriptionView: View {
     
     private var pricingSection: some View {
         VStack(spacing: Spacing.sm) {
-            Text("选择方案")
+            Text(Copy.text("premium.choose"))
                 .font(.headline)
                 .foregroundStyle(Color.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,195 +141,164 @@ struct SubscriptionView: View {
     
     private func pricingCard(_ plan: PurchaseType) -> some View {
         let isSelected = selectedPlan == plan
-        let localPrice = storeManager.localizedPrice(for: plan)
-        
+        let price = storeManager.product(for: plan)?.displayPrice
+        let amount = price.map { $0 + plan.period } ?? (storeManager.isLoadingProducts ? Copy.text("premium.loading") : Copy.text("premium.unavailable"))
+
         return Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                selectedPlan = plan
-            }
+            selectedPlan = plan
         } label: {
-            HStack(spacing: 12) {
-                // 选中指示器
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            layout {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isSelected ? Color.accentPrimary : Color.textTertiary)
-                
-                // 方案信息
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(plan.displayName)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.textPrimary)
-                        
-                        if plan.isBestValue {
-                            Text("最划算")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color.accentPrimary)
-                                .cornerRadius(4)
-                        }
+                    .foregroundStyle(isSelected ? Color.journalTint : Color.textPrimary.opacity(0.75))
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) {
+                        planLabel(plan).fixedSize()
+                        Spacer(minLength: 0)
+                        Text(amount).font(.headline).fixedSize()
                     }
-                    
-                    Text(plan.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Color.textTertiary)
-                }
-                
-                Spacer()
-                
-                // 价格
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(localPrice)
-                        .font(.title2.bold())
-                        .foregroundStyle(Color.textPrimary)
-                    
-                    if !plan.period.isEmpty {
-                        Text(plan.period)
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        planLabel(plan)
+                        Text(amount).font(.headline)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            .foregroundStyle(Color.textPrimary)
+            .multilineTextAlignment(.leading)
             .padding(Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: Spacing.cornerRadiusMedium)
-                    .fill(isSelected ? Color.accentPrimary.opacity(0.08) : Color.backgroundSecondary)
+                    .fill(isSelected ? Color.journalTint.opacity(0.08) : Color.journalSurface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: Spacing.cornerRadiusMedium)
-                    .stroke(isSelected ? Color.accentPrimary : Color.clear, lineWidth: 2)
+                    .stroke(isSelected ? Color.journalTint : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
+        .disabled(storeManager.purchaseState == .purchasing)
+        .accessibilityLabel(plan.displayName)
+        .accessibilityValue(Copy.format("a11y.plan", amount, plan.subtitle))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("subscription.\(plan.rawValue)")
     }
-    
-    // MARK: - 购买按钮
-    
-    @ViewBuilder
+
+    private func planLabel(_ plan: PurchaseType) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(plan.displayName).font(.body.weight(.semibold))
+            Text(plan.subtitle)
+                .font(.footnote)
+                .foregroundStyle(Color.textPrimary.opacity(0.75))
+        }
+    }
+
     private var purchaseButton: some View {
-        Button {
-            Task {
-                await storeManager.purchase(type: selectedPlan)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                if storeManager.purchaseState == .purchasing {
-                    ProgressView()
-                        .tint(.white)
-                } else {
-                    Image(systemName: "crown.fill")
-                        .font(.headline)
-                }
-                
+        VStack(spacing: Spacing.sm) {
+            Button {
+                let plan = selectedPlan
+                Task { await storeManager.purchase(type: plan) }
+            } label: {
                 Text(purchaseButtonTitle)
                     .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 32)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(Spacing.md)
-            .background(
-                LinearGradient(
-                    colors: [Color.accentPrimary, Color.accentPrimary.opacity(0.8)],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .cornerRadius(Spacing.cornerRadiusMedium)
-        }
-        .disabled(!canPurchaseSelectedPlan)
-        .opacity(canPurchaseSelectedPlan ? 1 : 0.6)
-        
-        // 错误信息
-        if let error = storeManager.errorMessage {
-            Text(error)
-                .font(.caption)
-                .foregroundStyle(Color.statusError)
-                .padding(.top, Spacing.xs)
-        } else if storeManager.isLoadingProducts {
-            Text("正在加载商品信息...")
-                .font(.caption)
-                .foregroundStyle(Color.textTertiary)
-                .padding(.top, Spacing.xs)
-        } else if storeManager.product(for: selectedPlan) == nil {
-            Text("该商品暂不可用，请稍后重试。")
-                .font(.caption)
-                .foregroundStyle(Color.statusError)
-                .padding(.top, Spacing.xs)
+            .buttonStyle(.borderedProminent)
+            .tint(Color.actionTeal)
+            .controlSize(.large)
+            .disabled(!canPurchaseSelectedPlan)
+            .accessibilityIdentifier("subscription.purchase")
+
+            if let error = storeManager.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(Color.statusError)
+                    .accessibilityIdentifier("subscription.error")
+            }
+            if storeManager.purchaseState == .pending {
+                Text(Copy.text("premium.pendingInfo"))
+                    .font(.footnote)
+                    .foregroundStyle(Color.textPrimary.opacity(0.75))
+                    .accessibilityIdentifier("subscription.pending")
+                Button(Copy.text("premium.declined")) {
+                    storeManager.acknowledgeDeclinedRequest()
+                }
+                .frame(minHeight: 44)
+                .foregroundStyle(Color.textPrimary)
+                .underline()
+                .accessibilityIdentifier("subscription.declined")
+            }
+
+            if !storeManager.isLoadingProducts && storeManager.product(for: selectedPlan) == nil {
+                Button(Copy.text("premium.retry")) {
+                    Task { await storeManager.loadProducts() }
+                }
+                .frame(minHeight: 44)
+                .disabled(storeManager.purchaseState == .purchasing)
+                .foregroundStyle(Color.textPrimary)
+                .underline()
+                .accessibilityIdentifier("subscription.retry")
+                Text("premium.otherPlans").font(.footnote)
+            }
         }
     }
-    
+
     private var purchaseButtonTitle: String {
-        if storeManager.purchaseState == .purchasing {
-            return "处理中..."
+        if storeManager.purchaseState == .purchasing { return Copy.text("premium.busy") }
+        if premiumManager.isPremium { return Copy.text("premium.active") }
+        if storeManager.purchaseState == .pending { return Copy.text("premium.pending") }
+        if storeManager.isLoadingProducts { return Copy.text("premium.loadingPrice") }
+        guard let price = storeManager.product(for: selectedPlan)?.displayPrice else {
+            return Copy.text("premium.missing")
         }
 
-        if storeManager.isLoadingProducts {
-            return "正在加载商品信息..."
-        }
-
-        guard storeManager.product(for: selectedPlan) != nil else {
-            return "商品暂不可用"
-        }
-        
-        let price = storeManager.localizedPrice(for: selectedPlan)
-        switch selectedPlan {
-        case .monthly:
-            return "以 \(price)/月 订阅"
-        case .yearly:
-            return "以 \(price)/年 订阅"
-        case .lifetime:
-            return "以 \(price) 买断"
-        }
+        return selectedPlan.purchaseTitle(displayPrice: price)
     }
 
     private var canPurchaseSelectedPlan: Bool {
+        !premiumManager.isPremium &&
         storeManager.purchaseState != .purchasing &&
+        storeManager.purchaseState != .pending &&
         !storeManager.isLoadingProducts &&
         storeManager.product(for: selectedPlan) != nil
     }
-    
-    // MARK: - 底部区域
-    
+
     private var footerSection: some View {
-        VStack(spacing: Spacing.md) {
-            // 恢复购买
+        VStack(spacing: Spacing.sm) {
             Button {
-                Task {
-                    await storeManager.restorePurchases()
-                }
+                Task { await storeManager.restorePurchases() }
             } label: {
-                Text("恢复购买")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.accentPrimary)
+                Text(Copy.text("premium.restore"))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Color.textPrimary)
+                    .underline()
+                    .frame(minHeight: 44)
             }
-            
-            // 法律文字
-            VStack(spacing: 6) {
-                Text("订阅将自动续订，除非在当前订阅期结束前至少24小时关闭自动续订。")
-                    .font(.caption2)
-                    .foregroundStyle(Color.textTertiary)
-                
-                Text("续订费用将在当前订阅期结束前24小时内从您的 Apple ID 账户中扣取。")
-                    .font(.caption2)
-                    .foregroundStyle(Color.textTertiary)
-                
-                HStack(spacing: 12) {
-                    Link("使用条款", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                        .font(.caption2)
-                    
-                    Text("·")
-                        .font(.caption2)
-                        .foregroundStyle(Color.textTertiary)
-                    
-                    Link("隐私政策", destination: URL(string: "https://harrysxu.github.io/MigraineNoteIOS/pages/privacy-policy.html")!)
-                        .font(.caption2)
-                }
+            .disabled(storeManager.purchaseState == .purchasing)
+            .accessibilityIdentifier("subscription.restore")
+
+            Text(Copy.text("premium.billing"))
+            Text(Copy.text("premium.cancel"))
+
+            let links = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                : AnyLayout(HStackLayout(spacing: Spacing.md))
+            links {
+                Link(Copy.text("settings.terms"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                    .frame(minHeight: 44)
+                Link(Copy.text("settings.privacy"), destination: URL(string: "https://harrysxu.github.io/MigraineNoteIOS/pages/privacy-policy.html")!)
+                    .frame(minHeight: 44)
             }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.md)
+            .font(.subheadline)
+            .underline()
         }
+        .font(.footnote)
+        .foregroundStyle(Color.textPrimary.opacity(0.75))
+        .multilineTextAlignment(.leading)
     }
 }
 

@@ -19,7 +19,8 @@ struct MedicationPickerSheet: View {
     @State private var selectedCategory: MedicationCategoryFilter = .all
     @State private var selectedMedication: Medication?
     @State private var showDosageInput: Bool = false
-    @State private var dosage: Double = 0
+    @State private var doseInput = ""
+    private var dosage: Double { DoseText.parse(doseInput) ?? 0 }
     @State private var timeTaken: Date = Date()
     
     enum MedicationCategoryFilter: String, CaseIterable {
@@ -53,7 +54,8 @@ struct MedicationPickerSheet: View {
         if !searchText.isEmpty {
             filtered = filtered.filter { medication in
                 medication.name.localizedCaseInsensitiveContains(searchText) ||
-                medication.category.rawValue.localizedCaseInsensitiveContains(searchText)
+                medication.category.rawValue.localizedCaseInsensitiveContains(searchText) ||
+                medication.category.localizedName.localizedCaseInsensitiveContains(searchText)
             }
         }
         
@@ -73,16 +75,16 @@ struct MedicationPickerSheet: View {
                     medicationListView
                 }
             }
-            .navigationTitle("选择药物")
+            .navigationTitle(Copy.text("med.pick"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
             }
-            .searchable(text: $searchText, prompt: "搜索药物名称")
+            .searchable(text: $searchText, prompt: Copy.text("med.search"))
         }
     }
     
@@ -94,11 +96,11 @@ struct MedicationPickerSheet: View {
                 .font(.system(size: 80))
                 .foregroundStyle(Color.textSecondary.opacity(0.5))
             
-            Text("药箱是空的")
+            Text(Copy.text("med.empty"))
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Color.textPrimary)
             
-            Text("请先在药箱中添加常用药物")
+            Text(Copy.text("med.emptyHint"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
@@ -122,7 +124,7 @@ struct MedicationPickerSheet: View {
                             HStack(spacing: 6) {
                                 Image(systemName: category.systemImage)
                                     .font(.caption)
-                                Text(category.rawValue)
+                                Text(Copy.text(category == .all ? "med.all" : category == .acute ? "med.acuteLong" : "med.preventLong"))
                                     .font(.subheadline.weight(.medium))
                             }
                             .foregroundStyle(selectedCategory == category ? .white : Color.textPrimary)
@@ -169,11 +171,11 @@ struct MedicationPickerSheet: View {
                 .font(.system(size: 50))
                 .foregroundStyle(Color.textSecondary.opacity(0.5))
             
-            Text("未找到匹配的药物")
+            Text(Copy.text("med.none"))
                 .font(.headline)
                 .foregroundStyle(Color.textPrimary)
             
-            Text("尝试调整搜索或筛选条件")
+            Text(Copy.text("med.searchHint"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
         }
@@ -194,14 +196,14 @@ struct MedicationPickerSheet: View {
                                     .font(.title3.weight(.bold))
                                     .foregroundStyle(Color.textPrimary)
                                 
-                                Text(medication.category.rawValue)
+                                Text(medication.category.localizedName)
                                     .font(.subheadline)
                                     .foregroundStyle(Color.textSecondary)
                             }
                             
                             Spacer()
                             
-                            Text(medication.isAcute ? "急性" : "预防")
+                            Text(medication.isAcute ? Copy.text("med.acute") : Copy.text("med.prevent"))
                                 .font(.caption)
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 10)
@@ -225,12 +227,12 @@ struct MedicationPickerSheet: View {
                         HStack {
                             Image(systemName: "pills.fill")
                                 .foregroundStyle(Color.accentPrimary)
-                            Text("剂量")
+                            Text(Copy.text("med.dose"))
                                 .font(.headline)
                         }
                         
                         HStack(spacing: 12) {
-                            TextField("剂量", value: $dosage, format: .number)
+                            TextField(Copy.text("med.dose"), text: $doseInput)
                                 .keyboardType(.decimalPad)
                                 .font(.title2.weight(.medium))
                                 .foregroundStyle(Color.textPrimary)
@@ -247,12 +249,12 @@ struct MedicationPickerSheet: View {
                         // 标准剂量提示
                         if medication.standardDosage > 0 {
                             Button {
-                                dosage = medication.standardDosage
+                                doseInput = DoseText.string(medication.standardDosage)
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: "wand.and.stars")
                                         .font(.caption)
-                                    Text("使用标准剂量：\(medication.standardDosage, specifier: "%.1f") \(medication.unit)")
+                                    Text("\(Copy.text("med.fill")) · \(DoseText.string(medication.standardDosage)) \(medication.unit)")
                                         .font(.subheadline)
                                 }
                                 .foregroundStyle(Color.accentPrimary)
@@ -272,12 +274,12 @@ struct MedicationPickerSheet: View {
                         HStack {
                             Image(systemName: "clock.fill")
                                 .foregroundStyle(Color.accentPrimary)
-                            Text("服用时间")
+                            Text(Copy.text("med.when"))
                                 .font(.headline)
                         }
                         
                         DatePicker(
-                            "时间",
+                            Copy.text("common.time"),
                             selection: $timeTaken,
                             displayedComponents: [.date, .hourAndMinute]
                         )
@@ -288,7 +290,7 @@ struct MedicationPickerSheet: View {
                 
                 // 确认按钮
                 PrimaryButton(
-                    title: "添加用药记录",
+                    title: Copy.text("med.addLog"),
                     action: {
                         onSelect(medication, dosage, timeTaken)
                         dismiss()
@@ -309,7 +311,7 @@ struct MedicationPickerSheet: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                        Text("返回")
+                        Text(Copy.text("common.back"))
                     }
                 }
             }
@@ -320,7 +322,7 @@ struct MedicationPickerSheet: View {
     
     private func selectMedication(_ medication: Medication) {
         selectedMedication = medication
-        dosage = medication.standardDosage
+        doseInput = DoseText.string(medication.standardDosage)
         timeTaken = Date()
         
         withAnimation(.spring(response: 0.3)) {
@@ -353,14 +355,14 @@ struct MedicationPickerRow: View {
                         .foregroundStyle(Color.textPrimary)
                     
                     HStack(spacing: 8) {
-                        Text(medication.category.rawValue)
+                        Text(medication.category.localizedName)
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                         
                         if medication.standardDosage > 0 {
                             Text("•")
                                 .foregroundStyle(Color.textTertiary)
-                            Text("\(medication.standardDosage, specifier: "%.1f")\(medication.unit)")
+                            Text("\(DoseText.string(medication.standardDosage))\(medication.unit)")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -423,7 +425,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("药物选择") {
+                Section(Copy.text("med.choose")) {
                     // 从药箱选择按钮（始终显示）
                     if !allMedications.isEmpty {
                         Button {
@@ -432,7 +434,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                             HStack {
                                 Image(systemName: "list.bullet.rectangle")
                                     .foregroundStyle(Color.accentPrimary)
-                                Text("从药箱选择")
+                                Text(Copy.text("med.fromList"))
                                     .foregroundStyle(Color.textPrimary)
                                 Spacer()
                                 if selectedMedication != nil {
@@ -440,7 +442,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                                         .font(.subheadline)
                                         .foregroundStyle(Color.textSecondary)
                                 } else {
-                                    Text("共\(allMedications.count)个药品")
+                                    Text(Copy.format("med.total", Int64(allMedications.count)))
                                         .font(.caption)
                                         .foregroundStyle(Color.textTertiary)
                                 }
@@ -454,7 +456,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                     // 或手动输入
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            TextField("或手动输入药物名称", text: $searchText)
+                            TextField(Copy.text("med.enter"), text: $searchText)
                                 .textInputAutocapitalization(.never)
                                 .onChange(of: searchText) {
                                     if isSelectingFromCabinet {
@@ -479,22 +481,22 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                         
                         // 提示信息
                         if medicationExists && isManualInput {
-                            Label("药箱中已有此药品，可点击上方【从药箱选择】", systemImage: "info.circle")
+                            Label(Copy.text("med.inBox"), systemImage: "info.circle")
                                 .font(.caption)
                                 .foregroundStyle(Color.accentPrimary)
                         }
                     }
                 }
                 
-                Section("剂量信息") {
+                Section(Copy.text("med.doseDetails")) {
                     HStack {
-                        TextField("剂量", text: $dosage)
+                        TextField(Copy.text("med.dose"), text: $dosage)
                             .keyboardType(.decimalPad)
                         
-                        Picker("单位", selection: $unit) {
+                        Picker(Copy.text("med.unit"), selection: $unit) {
                             Text("mg").tag("mg")
-                            Text("片").tag("片")
-                            Text("粒").tag("粒")
+                            Text(Copy.text("med.tablet")).tag("片")
+                            Text(Copy.text("med.capsule")).tag("粒")
                             Text("g").tag("g")
                             Text("ml").tag("ml")
                         }
@@ -502,33 +504,33 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                     }
                     
                     if let med = selectedMedication, med.standardDosage > 0 {
-                        Button("使用标准剂量 (\(String(format: "%.0f", med.standardDosage))\(med.unit))") {
-                            dosage = String(format: "%.0f", med.standardDosage)
+                        Button("\(Copy.text("med.fill")) (\(DoseText.string(med.standardDosage))\(med.unit))") {
+                            dosage = DoseText.string(med.standardDosage)
                             unit = med.unit
                         }
                         .font(.caption)
                     }
                 }
                 
-                Section("服用时间") {
-                    DatePicker("时间", selection: $timeTaken, displayedComponents: [.date, .hourAndMinute])
+                Section(Copy.text("med.when")) {
+                    DatePicker(Copy.text("common.time"), selection: $timeTaken, displayedComponents: [.date, .hourAndMinute])
                 }
                 
                 if shouldShowSyncOption {
                     Section {
-                        Toggle("同步到药箱", isOn: $saveToMedicineBox)
+                        Toggle(Copy.text("med.sync"), isOn: $saveToMedicineBox)
                         
                         if saveToMedicineBox {
                             VStack(alignment: .leading, spacing: 8) {
-                                Label("将使用以下默认设置:", systemImage: "info.circle")
+                                Label(Copy.text("med.defaults"), systemImage: "info.circle")
                                     .font(.caption)
                                     .foregroundStyle(Color.textSecondary)
                                 
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("• 药物类型: 其他")
-                                    Text("• 用药类型: 急需用药")
-                                    Text("• 标准剂量: 1")
-                                    Text("• 库存: 6")
+                                    Text(Copy.text("med.defaultCategory"))
+                                    Text(Copy.text("med.defaultUse"))
+                                    Text(Copy.text("med.defaultDose"))
+                                    Text(Copy.text("med.defaultStock"))
                                 }
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
@@ -536,24 +538,24 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                             .padding(.top, 4)
                         }
                     } header: {
-                        Text("药箱管理")
+                        Text(Copy.text("med.manage"))
                     } footer: {
                         if saveToMedicineBox {
-                            Text("保存后可在药箱中修改详细信息")
+                            Text(Copy.text("med.editLater"))
                         }
                     }
                 }
             }
-            .navigationTitle("添加用药记录")
+            .navigationTitle(Copy.text("med.addLog"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         isPresented = false
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("添加") {
+                    Button(Copy.text("common.add")) {
                         addMedication()
                     }
                     .disabled(!canSubmit)
@@ -567,7 +569,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
                         selectedMedication = medication
                         isSelectingFromCabinet = true
                         searchText = medication.name
-                        dosage = String(format: "%.0f", medication.standardDosage > 0 ? medication.standardDosage : 1.0)
+                        dosage = DoseText.string(medication.standardDosage > 0 ? medication.standardDosage : 1.0)
                         unit = medication.unit
                         showMedicationList = false
                     }
@@ -579,12 +581,12 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
     
     private var canSubmit: Bool {
         let hasValidInput = selectedMedication != nil || !searchText.trimmingCharacters(in: .whitespaces).isEmpty
-        let hasValidDosage = !dosage.isEmpty && Double(dosage) != nil
+        let hasValidDosage = DoseText.parse(dosage) != nil
         return hasValidInput && hasValidDosage
     }
     
     private func addMedication() {
-        guard let dosageValue = Double(dosage) else { return }
+        guard let dosageValue = DoseText.parse(dosage) else { return }
         
         var medication: Medication? = selectedMedication
         let medicationName = searchText.trimmingCharacters(in: .whitespaces)
@@ -593,7 +595,7 @@ struct UnifiedMedicationInputSheet<ViewModel: MedicationManaging>: View {
         if shouldShowSyncOption && saveToMedicineBox {
             medication = viewModel.syncMedicationToCabinet(
                 name: medicationName,
-                dosage: 1.0,  // 默认标准剂量为1
+                dosage: dosageValue,
                 unit: unit
             )
         }
@@ -632,14 +634,14 @@ struct MedicationSelectionList: View {
                             .foregroundStyle(Color.textPrimary)
                         
                         HStack {
-                            Text(medication.category.rawValue)
+                            Text(medication.category.localizedName)
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                             
                             if medication.standardDosage > 0 {
                                 Text("•")
                                     .foregroundStyle(Color.textTertiary)
-                                Text("\(String(format: "%.0f", medication.standardDosage))\(medication.unit)")
+                                Text("\(DoseText.string(medication.standardDosage))\(medication.unit)")
                                     .font(.caption)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -648,11 +650,11 @@ struct MedicationSelectionList: View {
                     .padding(.vertical, 4)
                 }
             }
-            .navigationTitle("选择药物")
+            .navigationTitle(Copy.text("med.pick"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }

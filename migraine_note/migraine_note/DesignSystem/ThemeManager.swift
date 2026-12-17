@@ -16,6 +16,14 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case dark = "深色模式"
     
     var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .system: Copy.text("theme.system")
+        case .light: Copy.text("theme.light")
+        case .dark: Copy.text("theme.dark")
+        }
+    }
     
     /// 对应的 ColorScheme
     var colorScheme: ColorScheme? {
@@ -45,11 +53,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var description: String {
         switch self {
         case .system:
-            return "自动跟随系统设置"
+            return Copy.text("appearance.system")
         case .light:
-            return "始终使用浅色主题"
+            return Copy.text("appearance.light")
         case .dark:
-            return "始终使用深色主题"
+            return Copy.text("appearance.dark")
         }
     }
 }

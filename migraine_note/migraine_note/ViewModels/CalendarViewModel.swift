@@ -25,9 +25,10 @@ class CalendarViewModel {
     var showSurgery: Bool = true        // 手术
     
     private let modelContext: ModelContext
-    private let calendar = Calendar.current
+    let calendar: Calendar
     
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, calendar: Calendar = .current) {
+        self.calendar = calendar
         self.modelContext = modelContext
         loadData()
     }
@@ -136,7 +137,7 @@ class CalendarViewModel {
         // 计算基本统计数据
         let attackDays = Set(attacks.map { calendar.startOfDay(for: $0.startTime) }).count
         let totalAttacks = attacks.count
-        let averageIntensity = attacks.isEmpty ? 0 : attacks.reduce(0.0) { $0 + Double($1.painIntensity) } / Double(attacks.count)
+        let averageIntensity = ReportSummary.averageIntensity(attacks.lazy.map(\.painIntensity)) ?? 0
         
         // 计算平均持续时长（只统计已结束的发作）
         let completedAttacks = attacks.filter { $0.duration != nil }
@@ -178,8 +179,7 @@ class CalendarViewModel {
         
         // 获取月份第一天是星期几
         let firstWeekday = calendar.component(.weekday, from: monthStart)
-        // 星期日是1，我们需要转换为0-6（星期日为0）
-        let startOffset = (firstWeekday - 1)
+        let startOffset = WeekLayout.offset(weekday: firstWeekday, first: calendar.firstWeekday)
         
         // 获取该月份的天数
         let range = calendar.range(of: .day, in: .month, for: monthStart)!
@@ -322,10 +322,13 @@ struct MonthlyStatistics {
     }
     
     var averageIntensityFormatted: String {
-        String(format: "%.1f", averagePainIntensity)
+        averagePainIntensity > 0 ? String(format: "%.1f", averagePainIntensity) : "—"
     }
     
     var averageDurationFormatted: String {
+        guard averageDuration > 0 else { return "—" }
+        if averageDuration < 60 { return Copy.text("home.lessThanMinute") }
+        if averageDuration < 3600 { return Copy.counted("unit.minutes", Int(averageDuration / 60)) }
         let hours = averageDuration / 3600
         return String(format: "%.1fh", hours)
     }

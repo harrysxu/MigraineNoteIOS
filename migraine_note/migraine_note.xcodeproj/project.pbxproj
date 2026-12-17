@@ -200,10 +200,13 @@
 				};
 			};
 			buildConfigurationList = AEB01FE22F2F4627007D87A7 /* Build configuration list for PBXProject "migraine_note" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				"zh-Hans",
 				en,
+				"zh-Hant",
+				ja,
 				Base,
 			);
 			mainGroup = AEB01FDE2F2F4627007D87A7;

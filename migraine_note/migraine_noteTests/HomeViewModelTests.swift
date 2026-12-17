@@ -148,6 +148,7 @@ final class HomeViewModelTests: XCTestCase {
     
     // MARK: - 快速结束记录测试
     
+    @MainActor
     func testQuickEndRecording() {
         let attack = createAttack(in: modelContext, startTime: Date(), painIntensity: 5)
         XCTAssertNil(attack.endTime)

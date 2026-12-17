@@ -21,18 +21,15 @@ enum ExportTimeRange: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .lastMonth: return "近1个月"
-        case .last3Months: return "近3个月"
-        case .last6Months: return "近6个月"
-        case .lastYear: return "近1年"
-        case .custom: return "自定义"
+        case .lastMonth: return Copy.text("export.lastMonth")
+        case .last3Months: return Copy.text("history.last3Months")
+        case .last6Months: return Copy.text("history.last6Months")
+        case .lastYear: return Copy.text("history.lastYear")
+        case .custom: return Copy.text("history.custom")
         }
     }
 
-    func dateInterval(customStart: Date, customEnd: Date) -> DateInterval {
-        let now = Date()
-        let calendar = Calendar.current
-
+    func dateInterval(customStart: Date, customEnd: Date, now: Date = Date(), calendar: Calendar = .current) -> DateInterval {
         let startDate: Date
         let endDate: Date
 
@@ -50,53 +47,65 @@ enum ExportTimeRange: String, CaseIterable, Identifiable {
             startDate = calendar.date(byAdding: .year, value: -1, to: now)!
             endDate = now
         case .custom:
-            let normalized = Date.normalizedDateRange(start: customStart, end: customEnd)
-            return DateInterval(start: normalized.start, end: normalized.end)
+            let first = min(customStart, customEnd)
+            let last = max(customStart, customEnd)
+            return DateInterval(start: calendar.startOfDay(for: first), end: last.endOfDay(calendar: calendar))
         }
 
         return DateInterval(start: startDate, end: endDate)
     }
 }
 
+/// 同一时间范围和记录快照用于个人预览与实际导出。
+struct PersonalReportSelection {
+    let dateRange: DateInterval
+    let attacks: [AttackRecord]
+    let healthEvents: [HealthEvent]
+
+    init(dateRange: DateInterval, attacks: [AttackRecord], healthEvents: [HealthEvent]) {
+        self.dateRange = dateRange
+        self.attacks = attacks.filter { dateRange.contains($0.startTime) }
+        self.healthEvents = healthEvents.filter { dateRange.contains($0.eventDate) }
+    }
+
+    var hasExportableData: Bool {
+        !attacks.isEmpty || !healthEvents.isEmpty
+    }
+}
+
 /// 数据导出视图 - 统一的数据和记录导出功能
 struct DataExportView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
 
     @Query(sort: \AttackRecord.startTime, order: .reverse) private var allAttacks: [AttackRecord]
     @Query(sort: \HealthEvent.eventDate, order: .reverse) private var allHealthEvents: [HealthEvent]
+    @Query private var labels: [CustomLabelConfig]
     @Query private var profiles: [UserProfile]
 
     @State private var selectedTimeRange: ExportTimeRange = .last3Months
-    @State private var customStartDate = Date().addingTimeInterval(-30 * 24 * 3600)
+    @State private var customStartDate = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
     @State private var customEndDate = Date()
     @State private var selectedExportType: ExportType = .csv
-    @State private var isGenerating = false
+    @State private var pdfLanguage = ReportLanguage.followApp
+    @State private var csvLanguage: AppLanguage?
+    @State private var activeExport: UUID?
+    private var isGenerating: Bool { activeExport != nil }
     @State private var showShareSheet = false
     @State private var exportFileURL: URL?
-    @State private var exportData: Data?
     @State private var errorMessage: String?
 
     private var userProfile: UserProfile? {
         profiles.first
     }
 
-    private var filteredAttacks: [AttackRecord] {
-        let dateRange = selectedTimeRange.dateInterval(customStart: customStartDate, customEnd: customEndDate)
-        return allAttacks.filter { attack in
-            attack.startTime >= dateRange.start && attack.startTime <= dateRange.end
-        }
-    }
-
-    private var filteredHealthEvents: [HealthEvent] {
-        let dateRange = selectedTimeRange.dateInterval(customStart: customStartDate, customEnd: customEndDate)
-        return allHealthEvents.filter { event in
-            event.eventDate >= dateRange.start && event.eventDate <= dateRange.end
-        }
-    }
-
     var body: some View {
-        NavigationStack {
+        let selection = PersonalReportSelection(
+            dateRange: selectedTimeRange.dateInterval(customStart: customStartDate, customEnd: customEndDate),
+            attacks: allAttacks,
+            healthEvents: allHealthEvents
+        )
+        let summary = ReportSummary(attacks: selection.attacks.map { ReportAttack(record: $0) })
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
 
@@ -106,37 +115,37 @@ struct DataExportView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "info.circle.fill")
                                     .font(.title3)
-                                    .foregroundStyle(Color.accentPrimary)
-                                Text("数据导出")
+                                    .foregroundStyle(Color.journalTint)
+                                Text(Copy.text("export.mine"))
                                     .font(.headline)
                                     .foregroundStyle(Color.textPrimary)
                             }
 
-                            Text("导出您的头痛记录摘要，包含统计图表和详细记录。CSV格式适合表格整理，PDF格式适合打印或就诊沟通。")
+                            Text(Copy.text("export.info"))
                                 .font(.body)
-                                .foregroundStyle(Color.textSecondary)
+                                .foregroundStyle(Color.textPrimary.opacity(0.75))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     // 时间范围选择
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("时间范围")
-                            .font(.headline)
-                            .foregroundStyle(Color.textPrimary)
-
-                        Picker("时间范围", selection: $selectedTimeRange) {
+                        ReportOptionMenu(
+                            title: Copy.text("export.range"),
+                            value: selectedTimeRange.displayName,
+                            selection: $selectedTimeRange
+                        ) {
                             ForEach(ExportTimeRange.allCases) { range in
                                 Text(range.displayName).tag(range)
                             }
                         }
-                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("personalExport.range")
 
                         if selectedTimeRange == .custom {
                             VStack(spacing: Spacing.sm) {
-                                DatePicker("开始日期", selection: $customStartDate, displayedComponents: .date)
+                                DatePicker(Copy.text("history.from"), selection: $customStartDate, in: ...customEndDate.endOfDay(), displayedComponents: .date)
                                     .datePickerStyle(.compact)
-                                DatePicker("结束日期", selection: $customEndDate, displayedComponents: .date)
+                                DatePicker(Copy.text("history.to"), selection: $customEndDate, in: customStartDate.startOfDay()..., displayedComponents: .date)
                                     .datePickerStyle(.compact)
                             }
                             .padding(Spacing.md)
@@ -147,52 +156,90 @@ struct DataExportView: View {
 
                     // 文件类型选择
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("文件类型")
+                        Text(Copy.text("export.type"))
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
 
-                        Picker("文件类型", selection: $selectedExportType) {
+                        Picker(Copy.text("export.type"), selection: $selectedExportType) {
                             ForEach(ExportType.allCases) { type in
                                 Label(type.displayName, systemImage: type.icon).tag(type)
                             }
                         }
                         .pickerStyle(.segmented)
 
+                        if selectedExportType == .csv {
+                            ReportOptionMenu(
+                                title: Copy.text("export.csvLanguage"),
+                                value: csvLanguage?.menuName ?? Copy.text("export.legacy"),
+                                selection: $csvLanguage
+                            ) {
+                                Text(Copy.text("export.legacy")).tag(nil as AppLanguage?)
+                                ForEach(AppLanguage.allCases, id: \.self) { language in
+                                    Text(language.menuName).tag(Optional(language))
+                                }
+                            }
+                            .accessibilityIdentifier("personalExport.csvLanguage")
+                        } else {
+                            ReportOptionMenu(
+                                title: Copy.text("report.language"),
+                                value: pdfLanguage.menuName,
+                                selection: $pdfLanguage
+                            ) {
+                                ForEach(ReportLanguage.allCases, id: \.self) { language in
+                                    Text(language.menuName).tag(language)
+                                }
+                            }
+                            .accessibilityIdentifier("personalExport.pdfLanguage")
+                        }
+
+                        Text(Copy.text("report.original"))
+                            .font(.footnote)
+                            .foregroundStyle(Color.journalMuted)
+
                         // 文件类型说明
                         HStack(spacing: 8) {
                             Image(systemName: selectedExportType.icon)
                                 .font(.caption)
-                                .foregroundStyle(Color.accentPrimary)
+                                .foregroundStyle(Color.journalTint)
                             Text(selectedExportType.description)
                                 .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
+                                .foregroundStyle(Color.textPrimary.opacity(0.75))
                         }
                         .padding(Spacing.sm)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.accentPrimary.opacity(0.1))
+                        .background(Color.journalTint.opacity(0.1))
                         .cornerRadius(Spacing.cornerRadiusSmall)
                     }
 
                     // 数据预览
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("数据预览")
+                        Text(Copy.text("export.preview"))
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
 
                         EmotionalCard(style: .elevated) {
                             VStack(spacing: Spacing.sm) {
-                                DataPreviewRow(label: "发作次数", value: "\(filteredAttacks.count)次")
+                                ReportMetricRow(label: Copy.text("report.attacks"), value: Copy.format("export.attacksValue", Int64(summary.attackCount)))
                                 Divider()
-                                DataPreviewRow(label: "发作天数", value: "\(attackDaysCount)天")
+                                ReportMetricRow(label: Copy.text("report.days"), value: Copy.format("export.daysValue", Int64(summary.attackDayCount)))
                                 Divider()
-                                DataPreviewRow(label: "健康事件", value: "\(filteredHealthEvents.count)条")
+                                ReportMetricRow(label: Copy.text("history.healthEventsOnly"), value: Copy.format("export.eventsValue", Int64(selection.healthEvents.count)))
                                 Divider()
-                                DataPreviewRow(label: "平均强度", value: String(format: "%.1f/10", averagePainIntensity))
+                                ReportMetricRow(label: Copy.text("home.averageIntensity"), value: summary.intensityText())
                                 Divider()
-                                DataPreviewRow(label: "用药天数", value: "\(medicationDaysCount)天")
+                                ReportMetricRow(label: Copy.text("report.medicationDays"), value: Copy.format("export.daysValue", Int64(summary.medicationDayCount)))
                             }
                         }
                     }
+
+                    if summary.ratedCount < summary.attackCount {
+                        Text(Copy.format("export.ratings", Int64(summary.ratedCount)))
+                            .font(.footnote)
+                            .foregroundStyle(Color.journalMuted)
+                    }
+                    Text(Copy.text("report.method"))
+                        .font(.footnote)
+                        .foregroundStyle(Color.textPrimary.opacity(0.75))
 
                     // 错误提示
                     if let errorMessage = errorMessage {
@@ -202,19 +249,21 @@ struct DataExportView: View {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .font(.headline)
                                         .foregroundStyle(Color.statusError)
-                                    Text("导出失败")
+                                    Text(Copy.text("export.failed"))
                                         .font(.headline)
                                         .foregroundStyle(Color.textPrimary)
                                 }
                                 Text(errorMessage)
                                     .font(.body)
-                                    .foregroundStyle(Color.textSecondary)
+                                    .foregroundStyle(Color.textPrimary.opacity(0.75))
                             }
                         }
                     }
 
                     // 导出按钮
-                    Button(action: handleExport) {
+                    Button {
+                        handleExport(selection)
+                    } label: {
                         HStack(spacing: 12) {
                             if isGenerating {
                                 ProgressView()
@@ -223,179 +272,117 @@ struct DataExportView: View {
                                 Image(systemName: "square.and.arrow.up.fill")
                                     .font(.title3)
                             }
-                            Text(isGenerating ? "生成中..." : "导出数据")
+                            Text(isGenerating ? Copy.text("export.progress") : Copy.text("export.action"))
                                 .font(.headline)
                         }
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(Spacing.md)
                         .background(
-                            (!isGenerating && hasExportableData) ?
-                            Color.accentPrimary : Color.gray
+                            (!isGenerating && selection.hasExportableData) ?
+                            Color.actionTeal : Color.gray
                         )
                         .cornerRadius(Spacing.cornerRadiusMedium)
                     }
-                    .disabled(isGenerating || !hasExportableData)
+                    .disabled(isGenerating || !selection.hasExportableData)
+                    .accessibilityIdentifier("personalExport.share")
 
-                    if filteredAttacks.isEmpty && filteredHealthEvents.isEmpty {
-                        Text("所选时间范围内无记录数据")
-                            .font(.caption)
-                            .foregroundStyle(Color.textSecondary)
+                    if !selection.hasExportableData {
+                        Text(Copy.text("export.none"))
+                            .font(.subheadline)
+                            .foregroundStyle(Color.journalMuted)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
                 }
                 .padding(Spacing.md)
-                .padding(.bottom, 88)
+                .padding(.bottom, Spacing.md)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
             .background(Color.backgroundPrimary.ignoresSafeArea())
-            .navigationTitle("数据导出")
+            .navigationTitle(Copy.text("premium.exports"))
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: selectedExportType) { cancelPendingExport() }
+            .onChange(of: selectedTimeRange) { cancelPendingExport() }
+            .onChange(of: customStartDate) { cancelPendingExport() }
+            .onChange(of: customEndDate) { cancelPendingExport() }
+            .onChange(of: pdfLanguage) { cancelPendingExport() }
+            .onChange(of: csvLanguage) { cancelPendingExport() }
+            .onDisappear { cancelPendingExport() }
             .sheet(isPresented: $showShareSheet, onDismiss: cleanupExportState) {
                 if let fileURL = exportFileURL {
                     ShareSheet(activityItems: [fileURL]) {
                         showShareSheet = false
                     }
-                } else if let data = exportData {
-                    ShareSheet(activityItems: [data]) {
-                        showShareSheet = false
-                    }
                 }
             }
         }
-    }
-
-    // MARK: - 计算属性
-
-    private var attackDaysCount: Int {
-        Set(filteredAttacks.map { Calendar.current.startOfDay(for: $0.startTime) }).count
-    }
-
-    private var averagePainIntensity: Double {
-        guard !filteredAttacks.isEmpty else { return 0 }
-        return Double(filteredAttacks.map(\.painIntensity).reduce(0, +)) / Double(filteredAttacks.count)
-    }
-
-    private var medicationDaysCount: Int {
-        var medicationDays = Set<Date>()
-        for attack in filteredAttacks {
-            if !attack.medications.isEmpty {
-                let day = Calendar.current.startOfDay(for: attack.startTime)
-                medicationDays.insert(day)
-            }
-        }
-        return medicationDays.count
-    }
-
-    private var hasExportableData: Bool {
-        !filteredAttacks.isEmpty || !filteredHealthEvents.isEmpty
     }
 
     // MARK: - 导出处理
 
-    private func handleExport() {
-        isGenerating = true
+    private func handleExport(_ selection: PersonalReportSelection) {
+        guard selection.hasExportableData, !isGenerating,
+              PremiumManager.shared.isFeatureAvailable(.dataExport) else { return }
+        let request = UUID()
+        let format = selectedExportType
+        let languages = pdfLanguage.sections()
+        let csv = csvLanguage
+        let marker = format == .csv ? (csv?.rawValue ?? "legacy") : languages.map(\.rawValue).joined(separator: "_")
+        let prefix = format == .csv ? "headache_butler_health_data" : "headache_butler_data_export"
+        let range = selection.dateRange
+        let filename = "\(prefix)_\(marker)_\(formatDate(range.start))_to_\(formatDate(range.end))_\(request.uuidString).\(format.rawValue)"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+        activeExport = request
         errorMessage = nil
 
-        Task {
+        Task { @MainActor in
+            defer { if activeExport == request { activeExport = nil } }
             do {
-                let dateRange = selectedTimeRange.dateInterval(customStart: customStartDate, customEnd: customEndDate)
-
-                switch selectedExportType {
+                guard activeExport == request, PremiumManager.shared.isFeatureAvailable(.dataExport) else { return }
+                let data: Data
+                switch format {
                 case .csv:
-                    try await exportCSV(dateRange: dateRange)
+                    data = CSVExporter().exportCompleteHealthData(
+                        selection.attacks, healthEvents: selection.healthEvents,
+                        analytics: AnalyticsEngine(modelContext: modelContext),
+                        dateRange: (range.start, range.end), userProfile: userProfile,
+                        format: csv.map(CSVFormat.localized) ?? .legacySimplifiedChinese, labels: labels
+                    )
                 case .pdf:
-                    try await exportPDF(dateRange: dateRange)
+                    let snapshot = ReportSnapshot(attacks: selection.attacks, userProfile: userProfile,
+                                                  dateRange: range, healthEvents: selection.healthEvents, labels: labels)
+                    data = try MedicalReportGenerator(modelContext: modelContext)
+                        .generateReport(snapshot: snapshot, languages: languages)
                 }
-
-                await MainActor.run {
-                    isGenerating = false
-                    showShareSheet = true
+                guard !data.isEmpty else { throw CocoaError(.fileWriteUnknown) }
+                try await Task.detached(priority: .userInitiated) {
+                    try data.write(to: url, options: [.atomic, .completeFileProtection])
+                }.value
+                guard activeExport == request, PremiumManager.shared.isFeatureAvailable(.dataExport) else {
+                    try? FileManager.default.removeItem(at: url)
+                    return
                 }
+                exportFileURL = url
+                showShareSheet = true
             } catch {
-                await MainActor.run {
-                    errorMessage = "导出失败：\(error.localizedDescription)"
-                    isGenerating = false
-                }
+                try? FileManager.default.removeItem(at: url)
+                if activeExport == request { errorMessage = Copy.text("export.retry") }
             }
         }
     }
 
-    private func exportCSV(dateRange: DateInterval) async throws {
-        let exporter = CSVExporter()
-        let analytics = AnalyticsEngine(modelContext: modelContext)
-
-        // 导出完整健康数据（包括发作记录、健康事件和用户档案）
-        let csvData = exporter.exportCompleteHealthData(
-            filteredAttacks,
-            healthEvents: filteredHealthEvents,
-            analytics: analytics,
-            dateRange: (dateRange.start, dateRange.end),
-            userProfile: userProfile
-        )
-
-        // 创建临时文件 - 使用 ASCII 安全的文件名避免分享扩展编码问题
-        let tempDirectory = FileManager.default.temporaryDirectory
-        let startStr = formatDate(dateRange.start)
-        let endStr = formatDate(dateRange.end)
-        let filename = "headache_butler_health_data_\(startStr)_to_\(endStr).csv"
-        let fileURL = tempDirectory.appendingPathComponent(filename)
-
-        // 如果旧文件存在，先删除
-        if FileManager.default.fileExists(atPath: fileURL.path) {
-            try FileManager.default.removeItem(at: fileURL)
-        }
-
-        try csvData.write(to: fileURL, options: .atomic)
-
-        // 验证文件确实已写入
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            throw NSError(domain: "DataExport", code: -1, userInfo: [NSLocalizedDescriptionKey: "文件创建失败"])
-        }
-
-        await MainActor.run {
-            exportFileURL = fileURL
-        }
-    }
-
-    private func exportPDF(dateRange: DateInterval) async throws {
-        let generator = MedicalReportGenerator(modelContext: modelContext)
-
-        let pdfData = try generator.generateReport(
-            attacks: filteredAttacks,
-            userProfile: userProfile,
-            dateRange: dateRange,
-            healthEvents: filteredHealthEvents
-        )
-
-        // 创建临时文件 - 使用 ASCII 安全的文件名避免分享扩展编码问题
-        let tempDirectory = FileManager.default.temporaryDirectory
-        let startStr = formatDate(dateRange.start)
-        let endStr = formatDate(dateRange.end)
-        let filename = "headache_butler_data_export_\(startStr)_to_\(endStr).pdf"
-        let fileURL = tempDirectory.appendingPathComponent(filename)
-
-        // 如果旧文件存在，先删除
-        if FileManager.default.fileExists(atPath: fileURL.path) {
-            try FileManager.default.removeItem(at: fileURL)
-        }
-
-        try pdfData.write(to: fileURL)
-
-        // 验证文件确实已写入
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            throw NSError(domain: "DataExport", code: -1, userInfo: [NSLocalizedDescriptionKey: "文件创建失败"])
-        }
-
-        await MainActor.run {
-            exportFileURL = fileURL
-        }
+    private func cancelPendingExport() {
+        activeExport = nil
+        errorMessage = nil
+        if !showShareSheet { cleanupExportState() }
     }
 
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        formatter.locale = Locale(identifier: "zh_CN")
-        return formatter.string(from: date)
+        return formatter.string(from: date.displaySecond)
     }
 
     /// 清理导出状态，删除临时文件
@@ -404,7 +391,6 @@ struct DataExportView: View {
             try? FileManager.default.removeItem(at: fileURL)
         }
         exportFileURL = nil
-        exportData = nil
     }
 }
 
@@ -433,27 +419,8 @@ enum ExportType: String, CaseIterable, Identifiable {
 
     var description: String {
         switch self {
-        case .csv: return "包含统计数据和详细记录，适合Excel分析"
-        case .pdf: return "PDF 格式数据，适合打印和就诊沟通"
-        }
-    }
-}
-
-// MARK: - 数据预览行
-
-private struct DataPreviewRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        HStack {
-            Text(label)
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
-            Spacer()
-            Text(value)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.textPrimary)
+        case .csv: return Copy.text("export.csv")
+        case .pdf: return Copy.text("export.pdf")
         }
     }
 }
@@ -478,6 +445,6 @@ struct ShareSheet: UIViewControllerRepresentable {
 // MARK: - Preview
 
 #Preview("数据导出") {
-    DataExportView()
+    NavigationStack { DataExportView() }
         .modelContainer(for: [AttackRecord.self, HealthEvent.self, UserProfile.self], inMemory: true)
 }

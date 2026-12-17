@@ -13,6 +13,7 @@ struct PremiumGateView<Content: View>: View {
     let content: () -> Content
     
     @State private var premiumManager = PremiumManager.shared
+    @State private var showSample = false
     @State private var showSubscription = false
     
     init(feature: PremiumFeature, @ViewBuilder content: @escaping () -> Content) {
@@ -30,141 +31,82 @@ struct PremiumGateView<Content: View>: View {
     
     private var premiumLockedView: some View {
         ScrollView {
-            VStack(spacing: Spacing.xl) {
-                Spacer()
-                    .frame(height: 40)
-                
-                // 锁定图标
-                ZStack {
-                    Circle()
-                        .fill(Color.accentPrimary.opacity(0.1))
-                        .frame(width: 120, height: 120)
-                    
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(Color.accentPrimary)
+            VStack(alignment: .leading, spacing: 22) {
+                if feature == .advancedAnalytics {
+                    JournalHeading(title: Copy.text("nav.insights"))
                 }
-                
-                // 功能名称
-                VStack(spacing: Spacing.sm) {
-                    Text(feature.displayName)
-                        .font(.title2.bold())
-                        .foregroundStyle(Color.textPrimary)
-                    
-                    Text(feature.description)
-                        .font(.body)
-                        .foregroundStyle(Color.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Spacing.lg)
+                VStack(alignment: .leading, spacing: 14) {
+                    Image(systemName: feature.icon)
+                        .font(.title.weight(.medium))
+                        .foregroundStyle(Color.journalTint)
+                        .frame(width: 60, height: 60)
+                        .background(Color.journalTint.opacity(0.1), in: RoundedRectangle(cornerRadius: 18))
+                        .accessibilityHidden(true)
+                    Text(feature.displayName).font(.title2.bold())
+                    Text(feature == .advancedAnalytics
+                         ? Copy.text("premium.gateInfo")
+                         : feature.description)
+                        .foregroundStyle(Color.journalMuted)
+                    Label(Copy.text("premium.lock"), systemImage: "lock")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.journalMuted)
+                    Button {
+                        showSubscription = true
+                    } label: {
+                        Text(Copy.text("premium.view"))
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Color.actionTeal, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .accessibilityIdentifier("gate.plans")
                 }
-                
-                // 高级版功能亮点
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("升级高级版，解锁更多功能")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.textPrimary)
-                        .padding(.bottom, 4)
-                    
-                    ForEach(highlightFeatures, id: \.rawValue) { f in
-                        HStack(spacing: 10) {
-                            Image(systemName: f.icon)
-                                .font(.caption)
-                                .foregroundStyle(Color.accentPrimary)
-                                .frame(width: 24)
-                            
-                            Text(f.displayName)
-                                .font(.subheadline)
-                                .foregroundStyle(Color.textSecondary)
-                            
-                            Spacer()
+                .journalPanel()
+                if feature == .advancedAnalytics {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(Copy.text("premium.preview")).font(.headline)
+                        Button { showSample = true } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "doc.text.magnifyingglass").font(.title2)
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(Copy.text("sample.open")).font(.body.weight(.medium)).foregroundStyle(Color.textPrimary)
+                                    Text(Copy.text("sample.privacy")).font(.subheadline).foregroundStyle(Color.journalMuted)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").font(.footnote)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .journalPanel()
+                        }
+                        .accessibilityIdentifier("gate.sample")
+                    }
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(Copy.text("premium.more")).font(.headline)
+                    Text(PremiumFeature.advertisedFeatures.filter { $0 != feature }.prefix(3)
+                        .map(\.displayName).joined(separator: "、"))
+                        .foregroundStyle(Color.journalMuted)
+                        .font(.subheadline)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.journalCanvas.ignoresSafeArea())
+        .sheet(isPresented: $showSubscription) { SubscriptionView() }
+        .sheet(isPresented: $showSample) {
+            NavigationStack {
+                SampleReportView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(Copy.text("common.done")) { showSample = false }
                         }
                     }
-                }
-                .padding(Spacing.md)
-                .background(Color.backgroundSecondary)
-                .cornerRadius(Spacing.cornerRadiusMedium)
-                .padding(.horizontal, Spacing.md)
-                
-                // 升级按钮
-                Button {
-                    showSubscription = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "crown.fill")
-                            .font(.headline)
-                        Text("升级高级版")
-                            .font(.headline)
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(Spacing.md)
-                    .background(
-                        LinearGradient(
-                            colors: [Color.accentPrimary, Color.accentPrimary.opacity(0.8)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .cornerRadius(Spacing.cornerRadiusMedium)
-                }
-                .padding(.horizontal, Spacing.md)
-                
-                // 价格提示
-                Text("价格以 App Store 显示为准")
-                    .font(.caption)
-                    .foregroundStyle(Color.textTertiary)
-                
-                if feature == .advancedAnalytics {
-                    healthKitInfoCard
-                }
-                
-                Spacer()
             }
         }
-        .background(Color.backgroundPrimary.ignoresSafeArea())
-        .sheet(isPresented: $showSubscription) {
-            SubscriptionView()
-        }
     }
-    
-    private var healthKitInfoCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "heart.circle.fill")
-                    .foregroundStyle(.pink)
-                Text("Apple 健康集成")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
-            }
-            
-            Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，用于和头痛记录做时间对照。")
-                .font(.caption)
-                .foregroundStyle(Color.textSecondary)
-                .lineSpacing(3)
-            
-            HStack(spacing: 6) {
-                Image(systemName: "lock.shield.fill")
-                    .font(.caption2)
-                    .foregroundStyle(.green)
-                Text("仅读取经期数据 · 不写入 · 本地处理")
-                    .font(.caption2)
-                    .foregroundStyle(Color.textTertiary)
-            }
-        }
-        .padding(Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.backgroundSecondary)
-        .cornerRadius(Spacing.cornerRadiusMedium)
-        .padding(.horizontal, Spacing.md)
-    }
-    
-    /// 展示 3-4 个亮点功能（包含当前被锁的功能）
-    private var highlightFeatures: [PremiumFeature] {
-        var features: [PremiumFeature] = [feature]
-        let others = PremiumFeature.allCases.filter { $0 != feature }
-        features.append(contentsOf: others.prefix(3))
-        return features
-    }
+
 }
 
 // MARK: - 便捷修饰符
@@ -185,7 +127,7 @@ struct PremiumBadge: View {
     
     var body: some View {
         if !premiumManager.isPremium {
-            Text("Pro")
+            Text(Copy.text("premium.paid"))
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
@@ -209,6 +151,6 @@ struct PremiumBadge: View {
         PremiumGateView(feature: .advancedAnalytics) {
             Text("Premium Content")
         }
-        .navigationTitle("记录统计")
+        .navigationTitle(Copy.text("premium.insights"))
     }
 }

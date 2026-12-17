@@ -100,7 +100,7 @@ struct MedicationDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("关闭") {
+                    Button(Copy.text("common.close")) {
                         dismiss()
                     }
                 }
@@ -110,35 +110,35 @@ struct MedicationDetailView: View {
                         Button {
                             showingInventorySheet = true
                         } label: {
-                            Label("调整库存", systemImage: "shippingbox")
+                            Label(Copy.text("med.stockAdjust"), systemImage: "shippingbox")
                         }
                         
                         Button {
                             showingEditSheet = true
                         } label: {
-                            Label("编辑", systemImage: "pencil")
+                            Label(Copy.text("detail.edit"), systemImage: "pencil")
                         }
                         
                         Button(role: .destructive) {
                             showingDeleteAlert = true
                         } label: {
-                            Label("删除", systemImage: "trash")
+                            Label(Copy.text("common.delete"), systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
                 }
             }
-            .alert("删除药物", isPresented: $showingDeleteAlert) {
-                Button("取消", role: .cancel) { }
-                Button("删除", role: .destructive) {
+            .alert(Copy.text("med.remove"), isPresented: $showingDeleteAlert) {
+                Button(Copy.text("record.cancel"), role: .cancel) { }
+                Button(Copy.text("common.delete"), role: .destructive) {
                     deleteMedication()
                 }
             } message: {
-                Text("确定要删除这个药物吗？相关的用药记录不会被删除。")
+                Text(Copy.text("med.deleteBody"))
             }
             .sheet(isPresented: $showingEditSheet) {
-                Text("编辑功能即将推出")
+                Text(Copy.text("med.soon"))
                     .padding()
             }
             .sheet(isPresented: $showingInventorySheet) {
@@ -153,20 +153,20 @@ struct MedicationDetailView: View {
     // MARK: - Basic Info Card
     
     private var basicInfoCard: some View {
-        DetailCard(title: "基本信息", icon: "info.circle") {
+        DetailCard(title: Copy.text("common.basic"), icon: "info.circle") {
             VStack(spacing: AppSpacing.medium) {
                 // 药物类别和类型
                 HStack(spacing: AppSpacing.medium) {
                     InfoPill(
-                        label: "药物类别",
-                        value: medication.category.rawValue,
+                        label: Copy.text("med.category"),
+                        value: medication.category.localizedName,
                         icon: "pills",
                         color: Color.accentPrimary
                     )
                     
                     InfoPill(
-                        label: "用药类型",
-                        value: medication.isAcute ? "急性用药" : "预防性用药",
+                        label: Copy.text("med.use"),
+                        value: medication.isAcute ? Copy.text("med.acuteLong") : Copy.text("med.preventLong"),
                         icon: medication.isAcute ? "bolt.fill" : "shield.fill",
                         color: medication.isAcute ? AppColors.warning : AppColors.info
                     )
@@ -177,26 +177,26 @@ struct MedicationDetailView: View {
                 // 剂量和限制
                 VStack(spacing: AppSpacing.small) {
                     HStack {
-                        Label("标准剂量", systemImage: "scalemass")
+                        Label(Copy.text("med.standard"), systemImage: "scalemass")
                             .appFont(.subheadline)
                             .foregroundStyle(AppColors.textSecondary)
                         
                         Spacer()
                         
-                        Text(String(format: "%.1f %@", medication.standardDosage, medication.unit))
+                        Text(DoseText.string(medication.standardDosage) + " " + medication.unit)
                             .appFont(.headline)
                             .foregroundStyle(AppColors.textPrimary)
                     }
                     
                     if let limit = medication.monthlyLimit {
                         HStack {
-                            Label("月度限制", systemImage: "calendar.badge.exclamationmark")
+                            Label(Copy.text("med.limit"), systemImage: "calendar.badge.exclamationmark")
                                 .appFont(.subheadline)
                                 .foregroundStyle(AppColors.textSecondary)
                             
                             Spacer()
                             
-                            Text("\(limit) 天")
+                            Text("\(Copy.format("export.daysValue", Int64(limit)))")
                                 .appFont(.headline)
                                 .foregroundStyle(AppColors.textPrimary)
                         }
@@ -209,24 +209,24 @@ struct MedicationDetailView: View {
     // MARK: - Usage Stats Card
     
     private var usageStatsCard: some View {
-        DetailCard(title: "使用统计", icon: "chart.bar") {
+        DetailCard(title: Copy.text("med.summary"), icon: "chart.bar") {
             VStack(spacing: AppSpacing.medium) {
                 // 本月使用和总使用
                 HStack(spacing: AppSpacing.medium) {
                     EnhancedStatItem(
-                        title: "本月使用",
+                        title: Copy.text("med.month"),
                         value: "\(monthlyUsageDays)",
                         icon: "calendar",
                         color: monthlyUsageDays >= (medication.monthlyLimit ?? 100) ? AppColors.error : Color.accentPrimary,
-                        subtitle: "天"
+                        subtitle: Copy.text("unit.days.one")
                     )
                     
                     EnhancedStatItem(
-                        title: "总使用",
+                        title: Copy.text("med.totalUsage"),
                         value: "\(totalUsageCount)",
                         icon: "number",
                         color: Color.accentPrimary,
-                        subtitle: "次"
+                        subtitle: Copy.text("unit.times.one")
                     )
                 }
                 
@@ -249,7 +249,7 @@ struct MedicationDetailView: View {
         let isApproaching = monthlyUsageDays >= limit - 3 && !isExceeding
         
         return DetailCard(
-            title: "用药频次提醒",
+            title: Copy.text("stats.frequency"),
             icon: "exclamationmark.triangle.fill"
         ) {
             VStack(alignment: .leading, spacing: AppSpacing.medium) {
@@ -259,7 +259,7 @@ struct MedicationDetailView: View {
                         .font(.system(size: 36, weight: .bold, design: .rounded))
                         .foregroundStyle(mohRiskColor(progress))
                     
-                    Text("/ \(limit) 天")
+                    Text("/ \(Copy.format("export.daysValue", Int64(limit)))")
                         .appFont(.title3)
                         .foregroundStyle(AppColors.textSecondary)
                     
@@ -270,7 +270,7 @@ struct MedicationDetailView: View {
                             .font(.system(size: 24, weight: .semibold, design: .rounded))
                             .foregroundStyle(mohRiskColor(progress))
                         
-                        Text("使用率")
+                        Text(Copy.text("med.rate"))
                             .appFont(.caption)
                             .foregroundStyle(AppColors.textSecondary)
                     }
@@ -340,24 +340,24 @@ struct MedicationDetailView: View {
     
     private func mohRiskMessage(isExceeding: Bool, isApproaching: Bool) -> String {
         if isExceeding {
-            return "已达到月度限制，请按医嘱用药"
+            return Copy.text("med.limitReached")
         } else if isApproaching {
-            return "接近月度限制，请留意用药频率"
+            return Copy.text("med.closeLimit")
         } else {
-            return "用药频率正常"
+            return Copy.text("med.below")
         }
     }
     
     // MARK: - Inventory Card
     
     private var inventoryCard: some View {
-        DetailCard(title: "库存管理", icon: "shippingbox") {
+        DetailCard(title: Copy.text("med.manageStock"), icon: "shippingbox") {
             VStack(spacing: AppSpacing.medium) {
                 // 库存显示
                 HStack(spacing: AppSpacing.large) {
                     // 左侧库存信息
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("当前库存")
+                        Text(Copy.text("med.stockNow"))
                             .appFont(.subheadline)
                             .foregroundStyle(AppColors.textSecondary)
                         
@@ -366,7 +366,7 @@ struct MedicationDetailView: View {
                                 .font(.system(size: 48, weight: .bold, design: .rounded))
                                 .foregroundStyle(inventoryColor)
                             
-                            Text("片")
+                            Text(Copy.text("med.tablet"))
                                 .appFont(.title3)
                                 .foregroundStyle(AppColors.textSecondary)
                         }
@@ -398,7 +398,7 @@ struct MedicationDetailView: View {
                         Image(systemName: medication.inventory == 0 ? "xmark.circle.fill" : "exclamationmark.triangle.fill")
                             .foregroundStyle(medication.inventory == 0 ? AppColors.error : AppColors.warning)
                         
-                        Text(medication.inventory == 0 ? "库存已用完，请及时补充" : "库存不足，建议补充")
+                        Text(medication.inventory == 0 ? Copy.text("med.stockGone") : Copy.text("med.stockLow"))
                             .appFont(.subheadline)
                             .foregroundStyle(medication.inventory == 0 ? AppColors.error : AppColors.warning)
                         
@@ -415,7 +415,7 @@ struct MedicationDetailView: View {
                 } label: {
                     HStack {
                         Image(systemName: "slider.horizontal.3")
-                        Text("调整库存")
+                        Text(Copy.text("med.stockAdjust"))
                             .appFont(.body)
                             .fontWeight(.medium)
                     }
@@ -432,14 +432,14 @@ struct MedicationDetailView: View {
     // MARK: - Usage History Card
     
     private var usageHistoryCard: some View {
-        DetailCard(title: "使用历史", icon: "clock.arrow.circlepath") {
+        DetailCard(title: Copy.text("med.history"), icon: "clock.arrow.circlepath") {
             VStack(spacing: AppSpacing.small) {
                 ForEach(medicationLogs.prefix(10)) { log in
                     UsageHistoryRow(log: log)
                 }
                 
                 if medicationLogs.count > 10 {
-                    Text("显示最近10条记录，共\(medicationLogs.count)条")
+                    Text(Copy.format("med.recent", Int64(medicationLogs.count)))
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -452,7 +452,7 @@ struct MedicationDetailView: View {
     // MARK: - Notes Card
     
     private func notesCard(_ notes: String) -> some View {
-        DetailCard(title: "备注", icon: "note.text") {
+        DetailCard(title: Copy.text("detail.notes"), icon: "note.text") {
             HStack(alignment: .top, spacing: AppSpacing.small) {
                 Image(systemName: "quote.opening")
                     .font(.caption)
@@ -521,11 +521,11 @@ struct UsageHistoryRow: View {
         HStack(spacing: AppSpacing.medium) {
             // 左侧时间标记
             VStack(spacing: 4) {
-                Text(log.takenAt.formatted(.dateTime.month(.abbreviated).day()))
+                Text(log.takenAt.formatted(.dateTime.month(.abbreviated).day().locale(AppLanguage.dateLocale)))
                     .appFont(.caption)
                     .foregroundStyle(AppColors.textSecondary)
                 
-                Text(log.takenAt.formatted(.dateTime.hour().minute()))
+                Text(log.takenAt.shortTime())
                     .appFont(.caption)
                     .fontWeight(.semibold)
                     .foregroundStyle(AppColors.textPrimary)
@@ -540,7 +540,7 @@ struct UsageHistoryRow: View {
             // 中间信息
             VStack(alignment: .leading, spacing: 6) {
                 // 剂量
-                Text(log.dosageString)
+                Text(log.localizedDosageString)
                     .appFont(.body)
                     .fontWeight(.medium)
                     .foregroundStyle(AppColors.textPrimary)
@@ -554,7 +554,7 @@ struct UsageHistoryRow: View {
                                 .foregroundStyle(effectivenessColor(effectiveness))
                         }
                         
-                        Text(effectiveness.rawValue)
+                        Text(effectiveness.localizedName)
                             .appFont(.caption)
                             .foregroundStyle(effectivenessColor(effectiveness))
                     }
@@ -618,17 +618,17 @@ struct InventoryAdjustmentSheet: View {
             Form {
                 Section {
                     HStack {
-                        Text("当前库存")
+                        Text(Copy.text("med.stockNow"))
                         Spacer()
                         Text("\(currentInventory)")
                             .foregroundStyle(AppColors.textSecondary)
                     }
                 }
                 
-                Section("调整库存") {
+                Section(Copy.text("med.stockAdjust")) {
                     Stepper(value: $newInventory, in: 0...999) {
                         HStack {
-                            Text("新库存")
+                            Text(Copy.text("med.stockNew"))
                         Spacer()
                         Text("\(newInventory)")
                             .foregroundStyle(Color.accentPrimary)
@@ -637,7 +637,7 @@ struct InventoryAdjustmentSheet: View {
                     }
                     
                     HStack {
-                        Text("变化")
+                        Text(Copy.text("med.change"))
                         Spacer()
                         let diff = newInventory - currentInventory
                         Text(diff >= 0 ? "+\(diff)" : "\(diff)")
@@ -646,17 +646,17 @@ struct InventoryAdjustmentSheet: View {
                     }
                 }
             }
-            .navigationTitle("调整库存")
+            .navigationTitle(Copy.text("med.stockAdjust"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveInventory()
                     }
                     .disabled(newInventory == currentInventory)
@@ -761,7 +761,7 @@ struct EffectivenessCard: View {
             
             // 疗效信息
             VStack(alignment: .leading, spacing: 4) {
-                Text("平均疗效")
+                Text(Copy.text("med.efficacy"))
                     .appFont(.subheadline)
                     .foregroundStyle(AppColors.textSecondary)
                 
@@ -800,13 +800,13 @@ struct EffectivenessCard: View {
     
     private var effectivenessLabel: String {
         if value >= 4.5 {
-            return "非常有效"
+            return Copy.text("med.veryEffective")
         } else if value >= 3.5 {
-            return "较为有效"
+            return Copy.text("med.effective")
         } else if value >= 2.5 {
-            return "一般"
+            return Copy.text("med.ok")
         } else {
-            return "效果不佳"
+            return Copy.text("med.low")
         }
     }
 }

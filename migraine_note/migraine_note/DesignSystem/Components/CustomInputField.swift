@@ -183,7 +183,7 @@ struct LabeledCustomInputField: View {
                 Button {
                     addCustomItem()
                 } label: {
-                    Text("添加")
+                    Text(Copy.text("common.add"))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
@@ -277,7 +277,7 @@ struct CompactCustomInputField: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "plus.circle")
-                    Text("自定义")
+                    Text(Copy.text("history.custom"))
                 }
                 .font(.subheadline)
                 .foregroundStyle(Color.accentPrimary)

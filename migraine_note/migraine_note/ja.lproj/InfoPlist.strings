@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "頭痛ノート";
+"NSLocationWhenInUseUsageDescription" = "許可すると、頭痛ノートは位置情報を使って Apple に現地の天気と地名を問い合わせ、発作時の状況を振り返れるようにします。見本の閲覧に位置情報は不要です。";
+"NSHealthShareUsageDescription" = "許可した場合にのみ、頭痛ノートはヘルスケアの月経データを読み取り、この端末で頭痛の記録と日付を照合します。見本の閲覧に許可は不要です。";
+"NSHealthUpdateUsageDescription" = "頭痛ノートはこの端末で月経と頭痛の日付を照合します。ヘルスケアにデータを書き込みません。";

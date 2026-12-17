@@ -29,7 +29,8 @@ struct AddMedicationView: View {
     @State private var name: String = ""
     @State private var selectedCategory: MedicationCategory = .nsaid
     @State private var isAcute: Bool = true
-    @State private var standardDosage: Double = 0
+    @State private var standardDoseInput = ""
+    private var standardDosage: Double { DoseText.parse(standardDoseInput) ?? 0 }
     @State private var unit: String = "mg"
     @State private var inventory: Int = 0
     @State private var monthlyLimit: Int?
@@ -84,7 +85,7 @@ struct AddMedicationView: View {
     private var medicationNameSearchField: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                TextField("药物名称", text: $name)
+                TextField(Copy.text("med.name"), text: $name)
                     .textInputAutocapitalization(.never)
                 
                 if !name.isEmpty {
@@ -115,7 +116,7 @@ struct AddMedicationView: View {
                             Text(preset.name)
                                 .appFont(.subheadline)
                                 .foregroundStyle(AppColors.textPrimary)
-                            Text("\(preset.dosage, specifier: "%.1f")\(preset.unit) - \(preset.category.rawValue)")
+                            Text("\(DoseText.string(preset.dosage))\(preset.unit) - \(preset.category.localizedName)")
                                 .appFont(.caption)
                                 .foregroundStyle(AppColors.textSecondary)
                         }
@@ -142,7 +143,7 @@ struct AddMedicationView: View {
                     showingPresets = true
                 } label: {
                     HStack {
-                        Text("查看全部 \(filteredPresets.count) 个预设...")
+                        Text(Copy.format("med.browseCount", Int64(filteredPresets.count)))
                             .appFont(.caption)
                             .foregroundStyle(Color.accentPrimary)
                         Spacer()
@@ -169,19 +170,19 @@ struct AddMedicationView: View {
         NavigationStack {
             Form {
                 // 基本信息
-                Section("基本信息") {
+                Section(Copy.text("common.basic")) {
                     // 药物名称搜索框
                     medicationNameSearchField
                     
-                    Picker("药物类别", selection: $selectedCategory) {
+                    Picker(Copy.text("med.category"), selection: $selectedCategory) {
                         ForEach(MedicationCategory.allCases, id: \.self) { category in
-                            Text(category.rawValue).tag(category)
+                            Text(category.localizedName).tag(category)
                         }
                     }
                     
-                    Picker("用药类型", selection: $isAcute) {
-                        Text("急性用药").tag(true)
-                        Text("预防性用药").tag(false)
+                    Picker(Copy.text("med.use"), selection: $isAcute) {
+                        Text(Copy.text("med.acuteLong")).tag(true)
+                        Text(Copy.text("med.preventLong")).tag(false)
                     }
                     .onChange(of: selectedCategory) { _, newValue in
                         // 根据类别自动设置用药类型
@@ -190,30 +191,30 @@ struct AddMedicationView: View {
                 }
                 
                 // 剂量信息
-                Section("剂量信息") {
+                Section(Copy.text("med.doseDetails")) {
                     HStack {
-                        Text("标准剂量")
+                        Text(Copy.text("med.standard"))
                         Spacer()
-                        TextField("剂量", value: $standardDosage, format: .number)
+                        TextField(Copy.text("med.dose"), text: $standardDoseInput)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
                     }
                     
-                    Picker("单位", selection: $unit) {
+                    Picker(Copy.text("med.unit"), selection: $unit) {
                         Text("mg").tag("mg")
-                        Text("片").tag("片")
-                        Text("粒").tag("粒")
+                        Text(Copy.text("med.tablet")).tag("片")
+                        Text(Copy.text("med.capsule")).tag("粒")
                         Text("g").tag("g")
                         Text("ml").tag("ml")
                     }
                 }
                 
                 // 库存管理
-                Section("库存管理") {
+                Section(Copy.text("med.manageStock")) {
                     Stepper(value: $inventory, in: 0...999) {
                         HStack {
-                            Text("当前库存")
+                            Text(Copy.text("med.stockNow"))
                             Spacer()
                             Text("\(inventory)")
                                 .foregroundStyle(AppColors.textSecondary)
@@ -224,7 +225,7 @@ struct AddMedicationView: View {
                 // 月度使用限制（仅急性用药）
                 if isAcute {
                     Section {
-                        Toggle("设置月度使用频次提醒", isOn: Binding(
+                        Toggle(Copy.text("med.alert"), isOn: Binding(
                             get: { monthlyLimit != nil },
                             set: { enabled in
                                 if enabled {
@@ -249,26 +250,26 @@ struct AddMedicationView: View {
                                 set: { monthlyLimit = $0 }
                             ), in: 5...30) {
                                 HStack {
-                                    Text("月度限制")
+                                    Text(Copy.text("med.limit"))
                                     Spacer()
-                                    Text("\(monthlyLimit ?? 15) 天")
+                                    Text("\(Copy.format("export.daysValue", Int64(monthlyLimit ?? 15)))")
                                         .foregroundStyle(AppColors.textSecondary)
                                 }
                             }
                             
-                            Text("达到此天数后会显示用药频次提醒")
+                            Text(Copy.text("med.atLimit"))
                                 .appFont(.caption)
                                 .foregroundStyle(AppColors.textSecondary)
                         }
                     } header: {
-                        Text("用药频次")
+                        Text(Copy.text("med.frequency"))
                     } footer: {
-                        Text("这里仅用于记录提醒。具体用药频次请遵循医生或药品说明。")
+                        Text(Copy.text("med.consult"))
                     }
                 }
                 
                 // 备注
-                Section("备注") {
+                Section(Copy.text("detail.notes")) {
                     TextEditor(text: $notes)
                         .frame(minHeight: 80)
                 }
@@ -279,25 +280,25 @@ struct AddMedicationView: View {
                         showingPresets = true
                     } label: {
                         if !name.isEmpty && !filteredPresets.isEmpty {
-                            Label("浏览所有匹配的常用药物", systemImage: "list.bullet.clipboard")
+                            Label(Copy.text("med.browse"), systemImage: "list.bullet.clipboard")
                         } else {
-                            Label("从常用药物列表选择", systemImage: "list.bullet.clipboard")
+                            Label(Copy.text("med.choosePreset"), systemImage: "list.bullet.clipboard")
                         }
                     }
                 }
                 .listRowBackground(AppColors.backgroundSecondary)
             }
-            .navigationTitle("添加药物")
+            .navigationTitle(Copy.text("med.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveMedication()
                     }
                     .disabled(!canSave)
@@ -336,7 +337,7 @@ struct AddMedicationView: View {
         name = preset.name
         selectedCategory = preset.category
         isAcute = preset.isAcute
-        standardDosage = preset.dosage
+        standardDoseInput = DoseText.string(preset.dosage)
         unit = preset.unit
         
         // 设置默认月度用药限制
@@ -394,7 +395,7 @@ struct MedicationPresetsView: View {
                     HStack {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(AppColors.textSecondary)
-                        TextField("搜索药物名称", text: $searchText)
+                        TextField(Copy.text("med.search"), text: $searchText)
                             .textInputAutocapitalization(.never)
                         
                         if !searchText.isEmpty {
@@ -413,7 +414,7 @@ struct MedicationPresetsView: View {
                     let categoryPresets = presetsForCategory(category)
                     
                     if !categoryPresets.isEmpty {
-                        Section(category.rawValue) {
+                        Section(category.localizedName) {
                             ForEach(categoryPresets) { preset in
                                 Button {
                                     onSelect(preset)
@@ -423,7 +424,7 @@ struct MedicationPresetsView: View {
                                             Text(preset.name)
                                                 .appFont(.body)
                                                 .foregroundStyle(AppColors.textPrimary)
-                                            Text("\(preset.dosage, specifier: "%.1f") \(preset.unit)")
+                                            Text("\(DoseText.string(preset.dosage)) \(preset.unit)")
                                                 .appFont(.caption)
                                                 .foregroundStyle(AppColors.textSecondary)
                                         }
@@ -447,7 +448,7 @@ struct MedicationPresetsView: View {
                                 Image(systemName: "magnifyingglass")
                                     .font(.system(size: 40))
                                     .foregroundStyle(AppColors.textSecondary.opacity(0.5))
-                                Text("未找到匹配的药物")
+                                Text(Copy.text("med.none"))
                                     .appFont(.body)
                                     .foregroundStyle(AppColors.textSecondary)
                             }
@@ -457,11 +458,11 @@ struct MedicationPresetsView: View {
                     }
                 }
             }
-            .navigationTitle("常用药物列表")
+            .navigationTitle(Copy.text("med.presets"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }

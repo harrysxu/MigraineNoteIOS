@@ -26,10 +26,10 @@ struct MenstrualCycleAnalyticsCard: View {
                     Image(systemName: "heart.circle.fill")
                         .foregroundStyle(Color.gentlePink)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("经期记录对照")
+                        Text(Copy.text("premium.cycle"))
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
-                        Text("来自 Apple 健康")
+                        Text(Copy.text("cycle.source"))
                             .font(.caption2)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -37,7 +37,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     Spacer()
                     
                     if !cycleManager.isAuthorized {
-                        Button("授权") {
+                        Button(Copy.text("cycle.request")) {
                             Task {
                                 await authorizeAndLoad()
                             }
@@ -61,7 +61,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     // 加载中
                     HStack(spacing: 12) {
                         ProgressView()
-                        Text("正在整理经期数据...")
+                        Text(Copy.text("cycle.loading"))
                             .font(.subheadline)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -72,7 +72,7 @@ struct MenstrualCycleAnalyticsCard: View {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle")
                                 .foregroundStyle(Color.statusWarning)
-                            Text("数据加载失败")
+                            Text(Copy.text("cycle.failed"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Color.textPrimary)
                         }
@@ -81,7 +81,7 @@ struct MenstrualCycleAnalyticsCard: View {
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                         
-                        Button("重试") {
+                        Button(Copy.text("cycle.retry")) {
                             cycleManager.errorMessage = nil
                             Task {
                                 await authorizeAndLoad()
@@ -120,10 +120,10 @@ struct MenstrualCycleAnalyticsCard: View {
             Image(systemName: "heart.slash.circle")
                 .foregroundStyle(Color.textTertiary)
             VStack(alignment: .leading, spacing: 4) {
-                Text("此设备不支持 Apple 健康")
+                Text(Copy.text("cycle.unavailable"))
                     .font(.subheadline)
                     .foregroundStyle(Color.textSecondary)
-                Text("需要 iOS 设备上的 HealthKit 功能")
+                Text(Copy.text("cycle.requires"))
                     .font(.caption2)
                     .foregroundStyle(Color.textTertiary)
             }
@@ -138,17 +138,17 @@ struct MenstrualCycleAnalyticsCard: View {
                     .foregroundStyle(Color.accentPrimary)
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("连接 Apple 健康数据")
+                    Text(Copy.text("cycle.connect"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.textPrimary)
                     
-                    Text("使用 HealthKit 读取经期数据")
+                    Text(Copy.text("cycle.read"))
                         .font(.caption2)
                         .foregroundStyle(Color.textTertiary)
                 }
             }
             
-            Text("授权后将从「健康」App 自动读取您的经期数据，用于和头痛记录做时间对照。")
+            Text(Copy.text("cycle.explain"))
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(4)
@@ -158,7 +158,7 @@ struct MenstrualCycleAnalyticsCard: View {
                     .font(.caption2)
                     .foregroundStyle(Color.statusSuccess)
                 
-                Text("所有数据仅在本地处理，不会上传到任何服务器")
+                Text(Copy.text("cycle.local"))
                     .font(.caption2)
                     .foregroundStyle(Color.textTertiary)
             }
@@ -174,12 +174,12 @@ struct MenstrualCycleAnalyticsCard: View {
             HStack(spacing: 8) {
                 Image(systemName: "calendar.badge.exclamationmark")
                     .foregroundStyle(Color.textTertiary)
-                Text("未找到经期记录")
+                Text(Copy.text("cycle.empty"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textPrimary)
             }
             
-            Text("请在「健康」App 中记录经期数据。打开「健康」→「浏览」→「经期追踪」进行记录。")
+            Text(Copy.text("cycle.noAccess"))
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(4)
@@ -191,12 +191,12 @@ struct MenstrualCycleAnalyticsCard: View {
             HStack(spacing: 8) {
                 Image(systemName: "chart.bar.doc.horizontal")
                     .foregroundStyle(Color.textTertiary)
-                Text("经期数据不足")
+                Text(Copy.text("cycle.insufficient"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textPrimary)
             }
             
-            Text("至少需要 2 个完整的月经周期才能进行记录对照。请在「健康」App 中继续记录经期数据。")
+            Text(Copy.text("cycle.two"))
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .lineSpacing(4)
@@ -211,7 +211,7 @@ struct MenstrualCycleAnalyticsCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar.badge.clock")
                         .foregroundStyle(Color.statusWarning)
-                    Text("经期前后记录较集中")
+                    Text(Copy.text("cycle.near"))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.statusWarning)
                 }
@@ -224,10 +224,10 @@ struct MenstrualCycleAnalyticsCard: View {
             // 核心数据
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("平均周期")
+                    Text(Copy.text("cycle.mean"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
-                    Text("\(analysis.averageCycleLength) 天")
+                    Text(Copy.format("export.daysValue", Int64(analysis.averageCycleLength)))
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -235,7 +235,7 @@ struct MenstrualCycleAnalyticsCard: View {
                 Spacer()
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("经期相关发作")
+                    Text(Copy.text("cycle.related"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                     Text(String(format: "%.0f%%", analysis.periodCorrelationPercentage))
@@ -246,10 +246,10 @@ struct MenstrualCycleAnalyticsCard: View {
                 Spacer()
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("分析发作数")
+                    Text(Copy.text("cycle.count"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
-                    Text("\(analysis.totalAttacksAnalyzed) 次")
+                    Text(Copy.format("export.attacksValue", Int64(analysis.totalAttacksAnalyzed)))
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -259,25 +259,25 @@ struct MenstrualCycleAnalyticsCard: View {
             
             // 发作时机分布
             VStack(alignment: .leading, spacing: 8) {
-                Text("发作时机分布")
+                Text(Copy.text("cycle.distribution"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                 
                 HStack(spacing: 12) {
                     AttackTimingItem(
-                        label: "经期中",
+                        label: Copy.text("cycle.during"),
                         count: analysis.attacksDuringPeriod,
                         color: .gentlePink
                     )
                     
                     AttackTimingItem(
-                        label: "经前2天",
+                        label: Copy.text("cycle.before"),
                         count: analysis.attacksBeforePeriod,
                         color: .statusWarning
                     )
                     
                     AttackTimingItem(
-                        label: "其他时间",
+                        label: Copy.text("cycle.other"),
                         count: analysis.attacksOutsidePeriod,
                         color: .accentPrimary
                     )
@@ -289,15 +289,15 @@ struct MenstrualCycleAnalyticsCard: View {
                 Divider()
                 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("周期各阶段发作次数")
+                    Text(Copy.text("cycle.chart"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.textPrimary)
                     
                     Chart {
                         ForEach(analysis.cyclePhaseDistribution) { data in
                             BarMark(
-                                x: .value("阶段", data.phase),
-                                y: .value("次数", data.count)
+                                x: .value(Copy.text("cycle.phase"), phaseName(data.phase)),
+                                y: .value(Copy.text("stats.count"), data.count)
                             )
                             .foregroundStyle(phaseColor(for: data.phase))
                             .cornerRadius(6)
@@ -349,6 +349,17 @@ struct MenstrualCycleAnalyticsCard: View {
         }
     }
     
+    private func phaseName(_ raw: String) -> String {
+        switch raw {
+        case "经期": Copy.text("cycle.period")
+        case "经前期(2天)": Copy.text("cycle.premenstrual")
+        case "卵泡期": Copy.text("cycle.follicular")
+        case "排卵期": Copy.text("trigger.ovulation")
+        case "黄体期": Copy.text("cycle.luteal")
+        default: raw
+        }
+    }
+
     private func phaseColor(for phase: String) -> Color {
         switch phase {
         case "经期": return .gentlePink

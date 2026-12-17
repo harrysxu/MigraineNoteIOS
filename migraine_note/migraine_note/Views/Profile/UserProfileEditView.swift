@@ -66,7 +66,7 @@ struct UserProfileEditView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color.backgroundPrimary.ignoresSafeArea())
-        .navigationTitle("我的信息")
+        .navigationTitle(Copy.text("person.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if !hasLoaded {
@@ -81,7 +81,7 @@ struct UserProfileEditView: View {
     private var completionCard: some View {
         let completion = userProfile.completionPercentage
         return ProgressCard(
-            title: "档案完整度",
+            title: Copy.text("person.progress"),
             progress: completion,
             icon: "person.text.rectangle.fill",
             style: completion >= 0.8 ? .success : .elevated,
@@ -95,15 +95,15 @@ struct UserProfileEditView: View {
     private var basicInfoSection: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("基本信息")
+                Text(Copy.text("common.basic"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, Spacing.sm)
                 
                 // 姓名
-                ProfileFieldRow(icon: "person.fill", iconColor: .accentPrimary, title: "姓名") {
-                    TextField("请输入姓名", text: $name)
+                ProfileFieldRow(icon: "person.fill", iconColor: .accentPrimary, title: Copy.text("person.name")) {
+                    TextField(Copy.text("person.nameHint"), text: $name)
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(Color.textPrimary)
                         .onChange(of: name) { _, newValue in
@@ -114,7 +114,7 @@ struct UserProfileEditView: View {
                 Divider().padding(.leading, 44)
                 
                 // 出生日期
-                ProfileFieldRow(icon: "calendar", iconColor: .orange, title: "出生日期") {
+                ProfileFieldRow(icon: "calendar", iconColor: .orange, title: Copy.text("person.birth")) {
                     if hasBirthDate {
                         HStack(spacing: 8) {
                             DatePicker("", selection: $birthDate, displayedComponents: .date)
@@ -136,7 +136,7 @@ struct UserProfileEditView: View {
                             }
                         }
                     } else {
-                        Button("点击设置") {
+                        Button(Copy.text("person.pick")) {
                             hasBirthDate = true
                             userProfile.birthDate = birthDate
                             userProfile.age = userProfile.calculatedAge
@@ -149,7 +149,7 @@ struct UserProfileEditView: View {
                 if hasBirthDate, let age = userProfile.calculatedAge {
                     HStack {
                         Spacer()
-                        Text("\(age)岁")
+                        Text(Copy.format("person.age", Int64(age)))
                             .font(.caption)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -160,11 +160,11 @@ struct UserProfileEditView: View {
                 Divider().padding(.leading, 44)
                 
                 // 性别
-                ProfileFieldRow(icon: "figure.stand", iconColor: .purple, title: "性别") {
+                ProfileFieldRow(icon: "figure.stand", iconColor: .purple, title: Copy.text("person.gender")) {
                     Picker("", selection: $selectedGender) {
-                        Text("未设置").tag(nil as Gender?)
+                        Text(Copy.text("person.empty")).tag(nil as Gender?)
                         ForEach(Gender.allCases, id: \.self) { gender in
-                            Text(gender.rawValue).tag(gender as Gender?)
+                            Text(gender.localizedName).tag(gender as Gender?)
                         }
                     }
                     .pickerStyle(.menu)
@@ -177,11 +177,11 @@ struct UserProfileEditView: View {
                 Divider().padding(.leading, 44)
                 
                 // 血型
-                ProfileFieldRow(icon: "drop.fill", iconColor: .red, title: "血型") {
+                ProfileFieldRow(icon: "drop.fill", iconColor: .red, title: Copy.text("person.blood")) {
                     Picker("", selection: $selectedBloodType) {
-                        Text("未设置").tag(nil as BloodType?)
+                        Text(Copy.text("person.empty")).tag(nil as BloodType?)
                         ForEach(BloodType.allCases, id: \.self) { type in
-                            Text(type.rawValue).tag(type as BloodType?)
+                            Text(AppLanguage.current == .english ? String(type.rawValue.dropLast()) : type.rawValue).tag(type as BloodType?)
                         }
                     }
                     .pickerStyle(.menu)
@@ -201,22 +201,26 @@ struct UserProfileEditView: View {
     private var bodyInfoSection: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("身体信息")
+                Text(Copy.text("person.measurements"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, Spacing.sm)
                 
                 // 身高
-                ProfileFieldRow(icon: "ruler", iconColor: .blue, title: "身高") {
+                ProfileFieldRow(icon: "ruler", iconColor: .blue, title: Copy.text("person.height")) {
                     HStack(spacing: 4) {
-                        TextField("请输入", text: $heightText)
+                        TextField(Copy.text("person.input"), text: $heightText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(Color.textPrimary)
                             .frame(width: 80)
                             .onChange(of: heightText) { _, newValue in
-                                userProfile.height = Double(newValue)
+                                if newValue.isEmpty {
+                                    userProfile.height = nil
+                                } else if let value = DoseText.parse(newValue) {
+                                    userProfile.height = value
+                                }
                             }
                         Text("cm")
                             .font(.body)
@@ -227,15 +231,19 @@ struct UserProfileEditView: View {
                 Divider().padding(.leading, 44)
                 
                 // 体重
-                ProfileFieldRow(icon: "scalemass", iconColor: .green, title: "体重") {
+                ProfileFieldRow(icon: "scalemass", iconColor: .green, title: Copy.text("person.weight")) {
                     HStack(spacing: 4) {
-                        TextField("请输入", text: $weightText)
+                        TextField(Copy.text("person.input"), text: $weightText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(Color.textPrimary)
                             .frame(width: 80)
                             .onChange(of: weightText) { _, newValue in
-                                userProfile.weight = Double(newValue)
+                                if newValue.isEmpty {
+                                    userProfile.weight = nil
+                                } else if let value = DoseText.parse(newValue) {
+                                    userProfile.weight = value
+                                }
                             }
                         Text("kg")
                             .font(.body)
@@ -260,11 +268,11 @@ struct UserProfileEditView: View {
                         
                         Spacer()
                         
-                        Text(String(format: "%.1f", bmi))
+                        Text(bmi.formatted(.number.precision(.fractionLength(1))))
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Color.accentPrimary)
                         
-                        Text("(\(desc))")
+                        Text("(\(bmiDescription(desc)))")
                             .font(.caption)
                             .foregroundStyle(bmiColor(desc))
                             .padding(.horizontal, 8)
@@ -285,16 +293,16 @@ struct UserProfileEditView: View {
     private var medicalHistorySection: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("病史信息")
+                Text(Copy.text("person.history"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, Spacing.sm)
                 
                 // 偏头痛首发年龄
-                ProfileFieldRow(icon: "clock.arrow.circlepath", iconColor: .orange, title: "首发年龄") {
+                ProfileFieldRow(icon: "clock.arrow.circlepath", iconColor: .orange, title: Copy.text("person.onset")) {
                     HStack(spacing: 4) {
-                        TextField("请输入", text: $migraineOnsetAgeText)
+                        TextField(Copy.text("person.input"), text: $migraineOnsetAgeText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(Color.textPrimary)
@@ -302,7 +310,7 @@ struct UserProfileEditView: View {
                             .onChange(of: migraineOnsetAgeText) { _, newValue in
                                 userProfile.migraineOnsetAge = Int(newValue)
                             }
-                        Text("岁")
+                        Text(Copy.text("person.years"))
                             .font(.body)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -311,11 +319,11 @@ struct UserProfileEditView: View {
                 Divider().padding(.leading, 44)
                 
                 // 头痛类型记录
-                ProfileFieldRow(icon: "brain.head.profile", iconColor: .purple, title: "头痛类型记录") {
+                ProfileFieldRow(icon: "brain.head.profile", iconColor: .purple, title: Copy.text("person.type")) {
                     Picker("", selection: $selectedMigraineType) {
-                        Text("未设置").tag(nil as MigraineType?)
+                        Text(Copy.text("person.empty")).tag(nil as MigraineType?)
                         ForEach(MigraineType.allCases, id: \.self) { type in
-                            Text(type.rawValue).tag(type as MigraineType?)
+                            Text(type.localizedName).tag(type as MigraineType?)
                         }
                     }
                     .pickerStyle(.menu)
@@ -334,7 +342,7 @@ struct UserProfileEditView: View {
                         .foregroundStyle(.white)
                         .frame(width: 28)
                     
-                    Text("家族偏头痛史")
+                    Text(Copy.text("person.family"))
                         .font(.body.weight(.medium))
                         .foregroundStyle(Color.textPrimary)
                     
@@ -358,7 +366,7 @@ struct UserProfileEditView: View {
     private var otherInfoSection: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text("其他信息")
+                Text(Copy.text("common.otherInfo"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -369,12 +377,12 @@ struct UserProfileEditView: View {
                         Image(systemName: "allergens")
                             .font(.subheadline)
                             .foregroundStyle(Color.statusWarning)
-                        Text("药物过敏史")
+                        Text(Copy.text("person.allergies"))
                             .font(.body.weight(.medium))
                             .foregroundStyle(Color.textPrimary)
                     }
                     
-                    TextField("如：青霉素、磺胺类药物等", text: $allergies, axis: .vertical)
+                    TextField(Copy.text("person.example"), text: $allergies, axis: .vertical)
                         .lineLimit(2...4)
                         .padding(Spacing.sm)
                         .background(Color.backgroundPrimary)
@@ -391,12 +399,12 @@ struct UserProfileEditView: View {
                         Image(systemName: "note.text")
                             .font(.subheadline)
                             .foregroundStyle(Color.accentPrimary)
-                        Text("医疗备注")
+                        Text(Copy.text("person.notes"))
                             .font(.body.weight(.medium))
                             .foregroundStyle(Color.textPrimary)
                     }
                     
-                    TextField("其他需要记录的医疗信息", text: $medicalNotes, axis: .vertical)
+                    TextField(Copy.text("person.notesHint"), text: $medicalNotes, axis: .vertical)
                         .lineLimit(2...4)
                         .padding(Spacing.sm)
                         .background(Color.backgroundPrimary)
@@ -428,10 +436,10 @@ struct UserProfileEditView: View {
         selectedBloodType = profile.bloodType
         
         if let h = profile.height {
-            heightText = String(format: "%.0f", h)
+            heightText = DoseText.string(h)
         }
         if let w = profile.weight {
-            weightText = String(format: "%.1f", w)
+            weightText = DoseText.string(w)
         }
         
         if let onset = profile.migraineOnsetAge {
@@ -446,6 +454,16 @@ struct UserProfileEditView: View {
     
     // MARK: - 辅助方法
     
+    private func bmiDescription(_ raw: String) -> String {
+        switch raw {
+        case "偏瘦": Copy.text("person.under")
+        case "正常": Copy.text("person.normal")
+        case "偏胖": Copy.text("person.over")
+        case "肥胖": Copy.text("person.obese")
+        default: raw
+        }
+    }
+
     private func bmiColor(_ description: String) -> Color {
         switch description {
         case "偏瘦": return .blue

@@ -135,7 +135,7 @@ class WeatherManager: NSObject {
         if !forceRefresh, let cached = cachedWeather, let cacheTime = cacheTimestamp {
             let timeSinceCache = Date().timeIntervalSince(cacheTime)
             if timeSinceCache < cacheValidityDuration {
-                return cached
+                return cached.detachedCopy()
             }
         }
         
@@ -157,9 +157,9 @@ class WeatherManager: NSObject {
             snapshot.location = await reverseGeocode(location)
             
             // 更新缓存
-            cachedWeather = snapshot
+            cachedWeather = snapshot.detachedCopy()
             cacheTimestamp = Date()
-            
+
             return snapshot
         } catch {
             throw error
@@ -313,15 +313,15 @@ enum WeatherError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .locationNotAvailable:
-            return "请在设置中开启定位权限"
+            return Copy.text("weather.settings")
         case .dataNotAvailable:
-            return "请检查网络连接"
+            return Copy.text("weather.connection")
         case .historicalDataNotAvailable:
-            return "历史天气数据仅支持 2021年8月1日 至今"
+            return Copy.text("weather.history")
         case .locationPermissionDenied:
-            return "请在设置中开启定位权限"
+            return Copy.text("weather.settings")
         case .networkError:
-            return "请检查网络连接"
+            return Copy.text("weather.connection")
         }
     }
 }

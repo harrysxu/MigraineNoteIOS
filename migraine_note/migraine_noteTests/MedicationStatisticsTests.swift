@@ -139,14 +139,14 @@ final class MedicationStatisticsTests: XCTestCase {
     
     func testCalculate_SameDayAttacksMergeAcuteMedicationDays() {
         // 同一天两次发作，应只算1个用药天
-        let today = Date()
+        let today = makeDate(year: 2026, month: 5, day: 12, hour: 9)
         let attack1 = createAttack(in: modelContext, startTime: today, endTime: today.addingTimeInterval(3600), painIntensity: 5)
         let attack2 = createAttack(in: modelContext, startTime: today.addingTimeInterval(7200), endTime: today.addingTimeInterval(10800), painIntensity: 6)
         let med = createMedication(in: modelContext, name: "布洛芬")
-        createMedicationLog(in: modelContext, medication: med, dosage: 400, attack: attack1)
-        createMedicationLog(in: modelContext, medication: med, dosage: 400, attack: attack2)
-        
-        let dateRange = (start: dateAgo(days: 1), end: Date().addingTimeInterval(86400))
+        createMedicationLog(in: modelContext, medication: med, dosage: 400, timeTaken: attack1.startTime, attack: attack1)
+        createMedicationLog(in: modelContext, medication: med, dosage: 400, timeTaken: attack2.startTime, attack: attack2)
+
+        let dateRange = (start: today, end: today.addingTimeInterval(10800))
         let stats = DetailedMedicationStatistics.calculate(
             attacks: [attack1, attack2], healthEvents: [], dateRange: dateRange
         )

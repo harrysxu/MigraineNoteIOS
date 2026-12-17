@@ -51,10 +51,12 @@ enum IllustrationAsset: String, CaseIterable {
     
     /// 图片资源
     var image: Image {
-        // 首先尝试从 Illustrations 文件夹加载
-        Image("Illustrations/\(rawValue)")
+        if let artwork = UIImage(named: "Illustrations/\(rawValue)") {
+            return Image(uiImage: artwork)
+        }
+        return Image(systemName: sfSymbolFallback)
     }
-    
+
     /// SF Symbols 后备图标（当插图不存在时使用）
     var sfSymbolFallback: String {
         switch self {
@@ -214,7 +216,7 @@ struct IllustrationCard: View {
                     
                     if action != nil {
                         HStack(spacing: 4) {
-                            Text("了解更多")
+                            Text(Copy.text("common.learn"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(Color.accentPrimary)
                             

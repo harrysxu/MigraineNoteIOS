@@ -255,21 +255,21 @@ class AttackListViewModel {
     }
     
     /// 对已加载的发作记录做搜索过滤（不再做日期过滤，日期已在数据库层完成）
+    private func matchesMedication(_ log: MedicationLog) -> Bool {
+        LabelDisplay.contains(log.medication?.name, searchText) ||
+        LabelDisplay.contains(log.medicationName, searchText)
+    }
+
     private func applySearchFilter(to attacks: [AttackRecord]) -> [AttackRecord] {
         var filtered = attacks
         
         if !searchText.isEmpty {
+            let labels = (try? modelContext?.fetch(FetchDescriptor<CustomLabelConfig>())) ?? []
+            let display = LabelDisplay(labels)
             filtered = filtered.filter { attack in
-                let symptomMatch = attack.symptoms.contains { symptom in
-                    symptom.name.localizedCaseInsensitiveContains(searchText)
-                }
-                let triggerMatch = attack.triggers.contains { trigger in
-                    trigger.name.localizedCaseInsensitiveContains(searchText)
-                }
-                let medicationMatch = attack.medicationLogs.contains { log in
-                    log.medication?.name.localizedCaseInsensitiveContains(searchText) ?? false
-                }
-                return symptomMatch || triggerMatch || medicationMatch
+                attack.symptoms.contains { display.matches($0.name, in: .symptom, query: searchText) } ||
+                attack.triggers.contains { display.matches($0.name, in: .trigger, query: searchText) } ||
+                attack.medicationLogs.contains { matchesMedication($0) }
             }
         }
         
@@ -286,8 +286,11 @@ class AttackListViewModel {
         // 应用搜索
         if !searchText.isEmpty {
             filtered = filtered.filter { event in
-                event.displayTitle.localizedCaseInsensitiveContains(searchText) ||
-                (event.notes?.localizedCaseInsensitiveContains(searchText) ?? false)
+                LabelDisplay.contains(event.displayTitle, searchText) ||
+                LabelDisplay.contains(event.localizedTitle, searchText) ||
+                LabelDisplay.contains(event.eventType.localizedName, searchText) ||
+                LabelDisplay.contains(event.notes, searchText) ||
+                event.medicationLogs.contains { matchesMedication($0) }
             }
         }
         
@@ -369,9 +372,9 @@ class AttackListViewModel {
         context.delete(attack)
         do {
             try context.save()
-            AppToastManager.shared.showSuccess("记录已删除")
+            AppToastManager.shared.showSuccess(Copy.text("home.deleted"))
         } catch {
-            AppToastManager.shared.showError("删除失败，请重试")
+            AppToastManager.shared.showError(Copy.text("home.deleteFailed"))
         }
     }
     
@@ -382,9 +385,9 @@ class AttackListViewModel {
         }
         do {
             try context.save()
-            AppToastManager.shared.showSuccess("已删除 \(attacks.count) 条记录")
+            AppToastManager.shared.showSuccess(Copy.counted("history.removed", attacks.count))
         } catch {
-            AppToastManager.shared.showError("批量删除失败，请重试")
+            AppToastManager.shared.showError(Copy.text("home.deleteFailed"))
         }
     }
 }

@@ -48,7 +48,7 @@ enum AppSymbol: String, CaseIterable {
     case cloudRain = "cloud.rain.fill"
     case wind = "wind"
     case smile = "face.smiling"
-    case frown = "face.frowning"
+    case frown = "person.crop.circle.badge.exclamationmark"
     case meh = "face.dashed"
     
     // MARK: 界面操作
@@ -80,9 +80,9 @@ enum AppSymbol: String, CaseIterable {
     case alertCircle = "exclamationmark.circle.fill"
     
     // MARK: 加载状态
-    case loading = "arrow.trianglehead.2.clockwise.rotate.90"
+    case loading = "arrow.triangle.2.circlepath"
     case refresh = "arrow.clockwise"
-    
+
     /// 根据类型获取建议的颜色
     var suggestedColor: Color {
         switch self {

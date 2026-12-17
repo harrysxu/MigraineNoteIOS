@@ -44,12 +44,10 @@ class HomeViewModel {
         // 检查位置权限状态
         if let authError = weatherManager.authorizationError {
             weatherError = convertErrorToUserFriendlyMessage(authError)
-        } else if !weatherManager.isAuthorized {
-            weatherManager.requestLocationAuthorization()
         }
         
         // 加载天气数据（存储引用以支持取消）
-        weatherTask = Task { [weak self] in
+        weatherTask = Task { @MainActor [weak self] in
             await self?.loadWeatherData()
         }
     }
@@ -187,9 +185,9 @@ class HomeViewModel {
         if monthAttacks.isEmpty {
             monthlyAverageIntensity = 0
         } else {
-            monthlyAverageIntensity = Double(monthAttacks.reduce(0) { $0 + $1.painIntensity }) / Double(monthAttacks.count)
+            monthlyAverageIntensity = ReportSummary.averageIntensity(monthAttacks.lazy.map(\.painIntensity)) ?? 0
         }
-        
+
         monthlyMedicationStats = DetailedMedicationStatistics.calculate(
             attacks: monthAttacks,
             healthEvents: monthEvents,
@@ -201,7 +199,7 @@ class HomeViewModel {
         loadData()
         // 取消之前的天气任务，避免多个并行请求
         weatherTask?.cancel()
-        weatherTask = Task { [weak self] in
+        weatherTask = Task { @MainActor [weak self] in
             await self?.loadWeatherData()
         }
     }
@@ -218,15 +216,14 @@ class HomeViewModel {
         
         // 如果权限未授权，设置错误信息，不加载天气数据
         if status == .denied || status == .restricted {
-            weatherError = "请在设置中开启定位权限"
+            weatherError = Copy.text("weather.settings")
             currentWeather = nil
             isRefreshingWeather = false
             return
         }
         
-        // 如果权限未确定，请求权限（不设置错误信息，显示加载状态等待用户授权）
+        // 定位仅由用户主动选择天气功能时请求。
         if status == .notDetermined {
-            weatherManager.requestLocationAuthorization()
             weatherError = nil
             currentWeather = nil
             isRefreshingWeather = false
@@ -251,7 +248,7 @@ class HomeViewModel {
             
             // 如果位置无法解析（反向地理编码失败），说明定位不可靠，不展示天气数据
             if weather.location.isEmpty {
-                weatherError = "无法确认当前位置"
+                weatherError = Copy.text("weather.denied")
                 currentWeather = nil
             } else {
                 currentWeather = weather
@@ -273,18 +270,18 @@ class HomeViewModel {
             switch weatherError {
             case .locationNotAvailable:
                 if weatherManager.isLocationDenied {
-                    return "定位权限未开启，请在设置中开启"
+                    return Copy.text("weather.settings")
                 } else {
-                    return "无法获取当前位置，请确认定位服务已开启后重试"
+                    return Copy.text("weather.locate")
                 }
             case .dataNotAvailable:
-                return "请检查网络连接"
+                return Copy.text("weather.connection")
             case .historicalDataNotAvailable:
-                return "历史数据暂时不可用"
+                return Copy.text("weather.history")
             case .locationPermissionDenied:
-                return "请在设置中开启定位权限"
+                return Copy.text("weather.settings")
             case .networkError:
-                return "请检查网络连接"
+                return Copy.text("weather.connection")
             }
         }
         
@@ -292,59 +289,68 @@ class HomeViewModel {
         let errorDescription = error.localizedDescription.lowercased()
         
         if errorDescription.contains("location") || errorDescription.contains("位置") {
-            return "请在设置中开启定位权限"
+            return Copy.text("weather.settings")
         } else if errorDescription.contains("network") || errorDescription.contains("网络") || 
                   errorDescription.contains("internet") || errorDescription.contains("connection") {
-            return "请检查网络连接"
+            return Copy.text("weather.connection")
         } else if errorDescription.contains("authorization") || errorDescription.contains("权限") ||
                   errorDescription.contains("denied") || errorDescription.contains("拒绝") {
-            return "请在设置中开启定位权限"
+            return Copy.text("weather.settings")
         } else {
-            return "天气数据暂时不可用，请稍后重试"
+            return Copy.text("weather.missing")
         }
     }
     
     /// 刷新天气数据
     func refreshWeather() {
         weatherTask?.cancel()
-        weatherTask = Task { [weak self] in
+        weatherTask = Task { @MainActor [weak self] in
             await self?.loadWeatherData(forceRefresh: true)
         }
     }
     
     // MARK: - 快速记录管理
     
-    /// 快速开始记录（异步版本，支持天气获取）
-    func quickStartRecording() async -> AttackRecord {
+    @MainActor
+    func quickStartRecording() {
+        guard ongoingAttack == nil else { return }
         let attack = AttackRecord(startTime: Date())
         modelContext.insert(attack)
-        
-        // 立即获取天气
-        if weatherManager.currentLocation != nil {
-            do {
-                let weather = try await weatherManager.fetchCurrentWeather()
-                modelContext.insert(weather)
-                attack.weatherSnapshot = weather
-            } catch {
-                // 天气获取失败不影响快速记录
-            }
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.delete(attack)
+            AppToastManager.shared.showError(Copy.text("home.startFailed", in: .current))
+            return
         }
-        
-        try? modelContext.save()
-        
-        // 在主线程更新UI
-        await MainActor.run {
-            loadData() // 刷新数据以显示进行中状态
+        loadData()
+
+        guard weatherManager.currentLocation != nil else { return }
+        let start = attack.startTime
+        Task { @MainActor [weak self, weak attack] in
+            guard let self,
+                  let weather = try? await weatherManager.fetchCurrentWeather(),
+                  let attack, attack.modelContext != nil, !attack.isDeleted,
+                  attack.startTime == start, attack.weatherSnapshot == nil else { return }
+            if weather.modelContext == nil { modelContext.insert(weather) }
+            attack.weatherSnapshot = weather
+            try? modelContext.save()
         }
-        
-        return attack
     }
-    
-    /// 快速结束记录
+
+    @MainActor
     func quickEndRecording(_ attack: AttackRecord) {
+        guard attack.isOngoing else { return }
+        let previousUpdate = attack.updatedAt
         attack.endTime = Date()
         attack.updatedAt = Date()
-        try? modelContext.save()
-        loadData() // 刷新数据以更新状态
+        do {
+            try modelContext.save()
+            loadData()
+        } catch {
+            attack.endTime = nil
+            attack.updatedAt = previousUpdate
+            AppToastManager.shared.showError(Copy.text("home.stopFailed", in: .current))
+        }
     }
 }

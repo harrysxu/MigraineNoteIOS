@@ -9,101 +9,78 @@ import SwiftUI
 
 struct RecordingComfortToggle: View {
     @Binding var isEnabled: Bool
-    
+    var fillsRow = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 16 : 22)
         Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                isEnabled.toggle()
-            }
-            let generator = UIImpactFeedbackGenerator(style: .light)
-            generator.impactOccurred()
+            isEnabled.toggle()
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: isEnabled ? "moon.fill" : "moon")
-                    .font(.subheadline.weight(.semibold))
-                Text("低刺激")
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: isEnabled ? "moon.fill" : "moon")
+                        .font(.subheadline.weight(.semibold))
+                }
+                Text("record.comfort")
                     .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(isEnabled ? Color.backgroundPrimary : Color.textSecondary)
+            .foregroundStyle(isEnabled ? Color.white : Color.journalTint)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(isEnabled ? Color.textPrimary : Color.backgroundSecondary)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(isEnabled ? Color.clear : Color.divider, lineWidth: 1)
-            )
+            .frame(maxWidth: fillsRow ? .infinity : nil, minHeight: 44)
+            .background(isEnabled ? Color.actionTeal : Color.journalSurface, in: shape)
+            .overlay(shape.strokeBorder(isEnabled ? Color.clear : Color.divider))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("低刺激模式")
-        .accessibilityHint(isEnabled ? "当前已开启" : "当前已关闭")
+        .accessibilityLabel("record.comfort")
+        .accessibilityValue(Text(isEnabled ? "common.enabled" : "common.disabled"))
+        .accessibilityIdentifier("record.comfort")
     }
 }
 
 struct RecordingComfortHeader: View {
     @Binding var isComfortMode: Bool
-    let isEditMode: Bool
-    let completedKeyItems: Int
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(isEditMode ? "编辑记录" : "记录头痛")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Color.textPrimary)
-                    Text("先填关键项，其他可以之后补充")
-                        .font(.caption)
-                        .foregroundStyle(Color.textSecondary)
-                }
-                
-                Spacer()
-                
-                RecordingComfortToggle(isEnabled: $isComfortMode)
-            }
-            
-            HStack(spacing: 8) {
-                RecordingKeyItemPill(
-                    title: "时间",
-                    isDone: true
-                )
-                RecordingKeyItemPill(
-                    title: "强度",
-                    isDone: completedKeyItems >= 2
-                )
-                RecordingKeyItemPill(
-                    title: "部位",
-                    isDone: completedKeyItems >= 3
-                )
-                
-                Spacer()
-                
-                Text("\(completedKeyItems)/3")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.textSecondary)
-            }
-        }
-        .padding(16)
-        .background(Color.backgroundSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-}
+    let hasIntensity: Bool
+    let hasLocation: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-private struct RecordingKeyItemPill: View {
-    let title: String
-    let isDone: Bool
-    
     var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                .font(.caption2.weight(.semibold))
-            Text(title)
-                .font(.caption.weight(.medium))
+        ViewThatFits(in: .horizontal) {
+            if !typeSize.isAccessibilitySize {
+                HStack(spacing: 12) {
+                    HStack(spacing: 12) { statuses }.fixedSize()
+                    Spacer(minLength: 0)
+                    RecordingComfortToggle(isEnabled: $isComfortMode).fixedSize()
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { statuses }.fixedSize()
+                    VStack(alignment: .leading, spacing: 8) { statuses }
+                }
+                RecordingComfortToggle(isEnabled: $isComfortMode, fillsRow: true)
+            }
         }
-        .foregroundStyle(isDone ? Color.statusSuccess : Color.textTertiary)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 6)
-        .background(isDone ? Color.statusSuccess.opacity(0.12) : Color.backgroundTertiary)
-        .clipShape(Capsule())
+    }
+
+    @ViewBuilder private var statuses: some View {
+        status(Copy.text("record.score", in: .current), complete: hasIntensity)
+            .accessibilityIdentifier("record.status.intensity")
+        status(Copy.text("record.location", in: .current), complete: hasLocation)
+            .accessibilityIdentifier("record.status.location")
+    }
+
+    private func status(_ title: String, complete: Bool) -> some View {
+        Label(title, systemImage: complete ? "checkmark.circle.fill" : "circle")
+            .labelStyle(.titleAndIcon)
+            .font(.subheadline.weight(.medium))
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(complete ? Color.journalTint : Color.journalMuted)
+            .accessibilityLabel(title)
+            .accessibilityValue(Text(complete ? "common.completed" : "common.notCompleted"))
     }
 }

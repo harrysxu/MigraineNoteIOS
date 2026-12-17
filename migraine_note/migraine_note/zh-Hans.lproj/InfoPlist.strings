@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "头痛管家";
+"NSLocationWhenInUseUsageDescription" = "允许后，头痛管家会用您的位置向 Apple 查询当地天气和地名，方便回顾发作时的环境。查看报告示例无需定位。";
+"NSHealthShareUsageDescription" = "头痛管家仅在您允许后读取 Apple 健康中的经期数据，在本机与头痛记录做时间对照。查看报告示例无需授权。";
+"NSHealthUpdateUsageDescription" = "头痛管家仅在本机对照经期数据和头痛记录，不会向 Apple 健康写入数据。";

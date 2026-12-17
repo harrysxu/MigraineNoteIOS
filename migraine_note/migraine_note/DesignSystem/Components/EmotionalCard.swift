@@ -63,41 +63,18 @@ enum CardStyle {
     }
     
     var shadowColor: Color {
+        Color.black.opacity(styleShadowOpacity)
+    }
+
+    private var styleShadowOpacity: Double {
         switch self {
-        case .default, .gentle:
-            return Color.black.opacity(0.2)
-        case .elevated:
-            return Color.black.opacity(0.3)
-        case .warning:
-            return Color.statusWarning.opacity(0.2)
-        case .success:
-            return Color.statusSuccess.opacity(0.2)
-        case .liquidGlass:
-            return Color.black.opacity(0.25)
+        case .elevated: return 0.08
+        default: return 0.035
         }
     }
-    
-    var shadowRadius: CGFloat {
-        switch self {
-        case .default, .gentle, .warning, .success:
-            return 8
-        case .elevated:
-            return 12
-        case .liquidGlass:
-            return 10
-        }
-    }
-    
-    var shadowY: CGFloat {
-        switch self {
-        case .default, .gentle, .warning, .success:
-            return 2
-        case .elevated:
-            return 4
-        case .liquidGlass:
-            return 3
-        }
-    }
+
+    var shadowRadius: CGFloat { 5 }
+    var shadowY: CGFloat { 2 }
 }
 
 /// 温暖的卡片系统 - 替换原有的InfoCard，增加情感化设计
@@ -163,20 +140,20 @@ struct EncouragingText: View {
             switch self {
             case .streak(let days):
                 if days >= 30 {
-                    return "太棒了！坚持一个月无头痛 🎉"
+                    return Copy.text("encourage.month")
                 } else if days >= 7 {
-                    return "很好！已经一周没有头痛了 ✨"
+                    return Copy.text("encourage.week")
                 } else if days > 0 {
-                    return "继续保持，你做得很好 💪"
+                    return Copy.text("encourage.continue")
                 } else {
-                    return "开始记录是改善的第一步 🌱"
+                    return Copy.text("encourage.first")
                 }
             case .firstRecord:
-                return "开始记录是改善的第一步 🌱"
+                return Copy.text("encourage.first")
             case .weekSuccess:
-                return "这周表现不错，值得鼓励 ⭐️"
+                return Copy.text("encourage.review")
             case .improvement:
-                return "相比上月，发作次数减少了 📈"
+                return Copy.text("encourage.less")
             case .custom(let text, _):
                 return text
             }

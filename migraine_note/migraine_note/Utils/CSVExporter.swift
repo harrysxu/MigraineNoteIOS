@@ -123,12 +123,15 @@ class CSVExporter {
         csvString += "指标,数值\n"
         csvString += "发作次数,\(attacks.count)\n"
         
-        let attackDays = Set(attacks.map { Calendar.current.startOfDay(for: $0.startTime) }).count
-        csvString += "发作天数,\(attackDays)\n"
-        
-        let avgIntensity = attacks.isEmpty ? 0 : Double(attacks.map { $0.painIntensity }.reduce(0, +)) / Double(attacks.count)
-        csvString += "平均疼痛强度,\(String(format: "%.1f", avgIntensity))\n"
-        
+        let summary = ReportSummary(attacks: attacks.map { ReportAttack(record: $0) })
+        csvString += "发作天数,\(summary.attackDayCount)\n"
+        let intensity = summary.averagePainIntensity.map { String(format: "%.1f", $0) } ?? ""
+        csvString += "平均疼痛强度,\(intensity)\n"
+        if summary.ratedCount < summary.attackCount {
+            csvString += "已评分发作次数,\(summary.ratedCount)\n"
+        }
+        csvString += "发作用药天数,\(summary.medicationDayCount)\n"
+
         let totalMeds = attacks.reduce(0) { $0 + $1.medications.count }
         csvString += "总用药次数,\(totalMeds)\n"
         
@@ -313,12 +316,15 @@ class CSVExporter {
         csvString += "指标,数值\n"
         csvString += "发作次数,\(attacks.count)\n"
         
-        let attackDays = Set(attacks.map { Calendar.current.startOfDay(for: $0.startTime) }).count
-        csvString += "发作天数,\(attackDays)\n"
-        
-        let avgIntensity = attacks.isEmpty ? 0 : Double(attacks.map { $0.painIntensity }.reduce(0, +)) / Double(attacks.count)
-        csvString += "平均疼痛强度,\(String(format: "%.1f", avgIntensity))\n"
-        
+        let summary = ReportSummary(attacks: attacks.map { ReportAttack(record: $0) })
+        csvString += "发作天数,\(summary.attackDayCount)\n"
+        let intensity = summary.averagePainIntensity.map { String(format: "%.1f", $0) } ?? ""
+        csvString += "平均疼痛强度,\(intensity)\n"
+        if summary.ratedCount < summary.attackCount {
+            csvString += "已评分发作次数,\(summary.ratedCount)\n"
+        }
+        csvString += "发作用药天数,\(summary.medicationDayCount)\n"
+
         let totalMeds = attacks.reduce(0) { $0 + $1.medications.count }
         csvString += "总用药次数,\(totalMeds)\n"
         
@@ -395,7 +401,7 @@ class CSVExporter {
     
     /// CSV字段转义（处理逗号、引号、换行符）
     private func escapeCSV(_ field: String) -> String {
-        if field.contains(",") || field.contains("\"") || field.contains("\n") {
+        if field.contains(",") || field.contains("\"") || field.contains(where: \.isNewline) {
             let escaped = field.replacingOccurrences(of: "\"", with: "\"\"")
             return "\"\(escaped)\""
         }
@@ -407,7 +413,7 @@ class CSVExporter {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.locale = Locale(identifier: "zh_CN")
-        return formatter.string(from: date)
+        return formatter.string(from: date.displaySecond)
     }
     
     /// 格式化时间
@@ -415,7 +421,7 @@ class CSVExporter {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
         formatter.locale = Locale(identifier: "zh_CN")
-        return formatter.string(from: date)
+        return formatter.string(from: date.displaySecond)
     }
     
     /// 格式化日期时间
@@ -423,7 +429,7 @@ class CSVExporter {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         formatter.locale = Locale(identifier: "zh_CN")
-        return formatter.string(from: date)
+        return formatter.string(from: date.displaySecond)
     }
     
     /// 格式化持续时间
@@ -434,27 +440,32 @@ class CSVExporter {
     }
     
     /// 格式化天气信息
-    private func formatWeather(_ weather: WeatherSnapshot?) -> String {
+    private func formatWeather(_ weather: WeatherSnapshot?, language: AppLanguage? = nil) -> String {
         guard let weather = weather else { return "" }
+        func title(_ key: String, _ original: String) -> String {
+            language.map { Copy.text(key, in: $0) } ?? original
+        }
+        let trend = language.map { weather.pressureTrend.localizedName(in: $0) } ?? weather.pressureTrendRawValue
+        let condition = language.map { WeatherSnapshot.conditionName(weather.condition, in: $0) } ?? weather.condition
         var parts: [String] = []
-        
+
         if weather.temperature != 0 {
-            parts.append("温度:\(String(format: "%.1f", weather.temperature))°C")
+            parts.append("\(title("weather.temperature", "温度")):\(String(format: "%.1f", weather.temperature))°C")
         }
         if weather.humidity != 0 {
-            parts.append("湿度:\(String(format: "%.0f", weather.humidity))%")
+            parts.append("\(title("weather.humidity", "湿度")):\(String(format: "%.0f", weather.humidity))%")
         }
         if weather.pressure != 0 {
-            parts.append("气压:\(String(format: "%.0f", weather.pressure))hPa(\(weather.pressureTrend.rawValue))")
+            parts.append("\(title("weather.pressure", "气压")):\(String(format: "%.0f", weather.pressure))hPa(\(trend))")
         }
         if weather.windSpeed != 0 {
-            parts.append("风速:\(String(format: "%.1f", weather.windSpeed))m/s")
+            parts.append("\(title("detail.wind", "风速")):\(String(format: "%.1f", weather.windSpeed))m/s")
         }
         if !weather.condition.isEmpty {
-            parts.append("天气:\(weather.condition)")
+            parts.append("\(title("settings.weather", "天气")):\(condition)")
         }
         if !weather.location.isEmpty {
-            parts.append("位置:\(weather.location)")
+            parts.append("\(title("weather.location", "位置")):\(weather.location)")
         }
         
         return parts.joined(separator: " | ")
@@ -541,8 +552,40 @@ class CSVExporter {
         healthEvents: [HealthEvent],
         analytics: AnalyticsEngine,
         dateRange: (Date, Date),
-        userProfile: UserProfile? = nil
+        userProfile: UserProfile? = nil,
+        format: CSVFormat = .legacySimplifiedChinese,
+        generatedAt: Date = Date(),
+        labels: [CustomLabelConfig] = []
     ) -> Data {
+        // Apply translations before joining arrays. User content may itself contain separators.
+        let display = format.language.map { LabelDisplay(labels, language: $0) }
+        func label(_ raw: String, _ category: LabelCategory) -> String {
+            display?.name(raw, in: category) ?? raw
+        }
+        func location(_ raw: String) -> String {
+            guard let language = format.language else { return raw }
+            return PainLocation(rawValue: raw)?.localizedName(in: language) ?? raw
+        }
+        func group(_ trigger: Trigger) -> String {
+            guard let language = format.language else { return trigger.category.rawValue }
+            return TriggerCategory(rawValue: trigger.categoryRawValue)?.localizedName(in: language) ?? trigger.categoryRawValue
+        }
+        func medicationName(_ log: MedicationLog) -> String {
+            guard let language = format.language else { return log.displayName }
+            return log.localizedName(in: language)
+        }
+        func efficacy(_ log: MedicationLog) -> String {
+            guard let language = format.language else { return log.efficacy.displayName }
+            guard let value = MedicationEfficacy(rawValue: log.efficacyRawValue) else { return log.efficacyRawValue }
+            let key = switch value {
+            case .notEvaluated: "pdf.noEffectRating"
+            case .complete: "effect.excellent"
+            case .partial: "effect.moderate"
+            case .noEffect: "effect.none"
+            }
+            return Copy.text(key, in: language)
+        }
+
         var csvString = ""
         
         // UTF-8 BOM
@@ -551,7 +594,7 @@ class CSVExporter {
         // 标题
         csvString += "完整健康记录摘要\n"
         csvString += "统计时间范围: \(formatDate(dateRange.0)) 至 \(formatDate(dateRange.1))\n"
-        csvString += "生成时间: \(formatDateTime(Date()))\n"
+        csvString += "生成时间: \(formatDateTime(generatedAt))\n"
         csvString += "\n"
         
         // ===== 用户档案信息 =====
@@ -584,7 +627,11 @@ class CSVExporter {
                 csvString += "体重,\(String(format: "%.1f", weight)) kg\n"
             }
             if let bmi = profile.bmi {
-                let desc = profile.bmiDescription ?? ""
+                var desc = profile.bmiDescription ?? ""
+                if let language = format.language {
+                    let keys = ["偏瘦": "person.under", "正常": "person.normal", "偏胖": "person.over", "肥胖": "person.obese"]
+                    if let key = keys[desc] { desc = Copy.text(key, in: language) }
+                }
                 csvString += "BMI,\(String(format: "%.1f", bmi)) (\(desc))\n"
             }
             if let onsetAge = profile.migraineOnsetAge {
@@ -628,12 +675,12 @@ class CSVExporter {
             
             // 用药依从性
             let adherenceStats = analytics.analyzeMedicationAdherence(in: dateRange)
-            csvString += "用药依从性\n"
+            csvString += "健康事件中的用药记录\n"
             csvString += "指标,数值\n"
             csvString += "统计天数,\(adherenceStats.totalDays)\n"
             csvString += "用药天数,\(adherenceStats.medicationDays)\n"
-            csvString += "遗漏天数,\(adherenceStats.missedDays)\n"
-            csvString += "依从率,\(String(format: "%.1f%%", adherenceStats.adherenceRate))\n"
+            csvString += "未记用药天数,\(adherenceStats.missedDays)\n"
+            csvString += "用药记录天数占比,\(String(format: "%.1f%%", adherenceStats.adherenceRate))\n"
             csvString += "\n"
             
             // 中医治疗统计
@@ -702,21 +749,21 @@ class CSVExporter {
                 escapeCSV(attack.endTime.map { formatTime($0) } ?? ""),
                 escapeCSV(formatDuration(attack.duration)),
                 escapeCSV(String(attack.painIntensity)),
-                escapeCSV(attack.painLocation.joined(separator: "; ")),
-                escapeCSV(attack.painQuality.joined(separator: "; ")),
+                escapeCSV(attack.painLocation.map(location).joined(separator: "; ")),
+                escapeCSV(attack.painQuality.map { label($0, .painQuality) }.joined(separator: "; ")),
                 escapeCSV(attack.hasAura ? "是" : "否"),
-                escapeCSV(attack.auraTypes.joined(separator: "; ")),
+                escapeCSV(attack.auraTypes.map { label($0, .aura) }.joined(separator: "; ")),
                 escapeCSV(attack.auraDuration.map { String(format: "%.1f", $0 / 60) } ?? ""),
-                escapeCSV(attack.symptoms.map { $0.name }.joined(separator: "; ")),
-                escapeCSV(attack.symptoms.map { "\($0.name):\($0.severity)" }.joined(separator: "; ")),
-                escapeCSV(attack.triggers.map { $0.name }.joined(separator: "; ")),
-                escapeCSV(attack.triggers.map { $0.category.rawValue }.joined(separator: "; ")),
-                escapeCSV(attack.medications.map { $0.displayName }.joined(separator: "; ")),
+                escapeCSV(attack.symptoms.map { label($0.name, .symptom) }.joined(separator: "; ")),
+                escapeCSV(attack.symptoms.map { "\(label($0.name, .symptom)):\($0.severity)" }.joined(separator: "; ")),
+                escapeCSV(attack.triggers.map { label($0.name, .trigger) }.joined(separator: "; ")),
+                escapeCSV(attack.triggers.map(group).joined(separator: "; ")),
+                escapeCSV(attack.medications.map(medicationName).joined(separator: "; ")),
                 escapeCSV(attack.medications.map { $0.dosageString }.joined(separator: "; ")),
-                escapeCSV(attack.medications.map { $0.efficacy.displayName }.joined(separator: "; ")),
+                escapeCSV(attack.medications.map(efficacy).joined(separator: "; ")),
                 escapeCSV(attack.medications.flatMap { $0.sideEffects }.joined(separator: "; ")),
-                escapeCSV(attack.nonPharmInterventionList.joined(separator: "; ")),
-                escapeCSV(formatWeather(attack.weatherSnapshot)),
+                escapeCSV(attack.nonPharmInterventionList.map { label($0, .intervention) }.joined(separator: "; ")),
+                escapeCSV(formatWeather(attack.weatherSnapshot, language: format.language)),
                 escapeCSV(attack.tcmPattern.joined(separator: "; ")),
                 escapeCSV(attack.notes ?? ""),
                 escapeCSV(formatDateTime(attack.createdAt))
@@ -758,7 +805,7 @@ class CSVExporter {
                     escapeCSV(event.eventType.rawValue),
                     escapeCSV(formatDate(event.eventDate)),
                     escapeCSV(formatTime(event.eventDate)),
-                    escapeCSV(event.medicationLog?.displayName ?? ""),
+                    escapeCSV(event.medicationLog.map(medicationName) ?? ""),
                     escapeCSV(event.medicationLog?.dosageString ?? ""),
                     escapeCSV(event.tcmTreatmentType ?? ""),
                     escapeCSV(event.tcmDuration.map { String(Int($0 / 60)) } ?? ""),
@@ -772,6 +819,9 @@ class CSVExporter {
             }
         }
         
+        if case .localized(let language) = format {
+            csvString = ExportLocalization.localizedCSV(csvString, language: language, labels: display)
+        }
         return csvString.data(using: .utf8) ?? Data()
     }
 }

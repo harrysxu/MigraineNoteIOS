@@ -333,7 +333,8 @@ final class AnalyticsEngineTests: XCTestCase {
         createHealthEvent(in: modelContext, eventType: .medication, eventDate: dateAgo(days: 1))
         createHealthEvent(in: modelContext, eventType: .medication, eventDate: dateAgo(days: 3))
         
-        let dateRange = (dateAgo(days: 10), Date())
+        // 首日和末日均在查询范围内，统一用固定的日历日，避免依赖运行时刻。
+        let dateRange = (dateAgo(days: 9, hour: 0), dateAgo(days: 0, hour: 23))
         let stats = engine.analyzeMedicationAdherence(in: dateRange)
         
         XCTAssertEqual(stats.totalDays, 10)

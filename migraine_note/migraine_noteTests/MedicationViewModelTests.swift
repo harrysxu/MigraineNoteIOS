@@ -162,7 +162,7 @@ final class MedicationViewModelTests: XCTestCase {
         let text = viewModel.mohWarningText(for: med, usageDays: 13)
         
         XCTAssertNotNil(text)
-        XCTAssertTrue(text!.contains("接近"))
+        XCTAssertEqual(text, Copy.format("med.near", Int64(15)))
     }
     
     func testMOHWarningText_Exceeding() {
@@ -171,7 +171,7 @@ final class MedicationViewModelTests: XCTestCase {
         let text = viewModel.mohWarningText(for: med, usageDays: 16)
         
         XCTAssertNotNil(text)
-        XCTAssertTrue(text!.contains("已达到"))
+        XCTAssertEqual(text, Copy.format("med.reached", Int64(15)))
     }
     
     func testMOHWarningText_Safe_ReturnsNil() {

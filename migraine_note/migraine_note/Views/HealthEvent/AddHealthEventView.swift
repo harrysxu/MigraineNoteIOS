@@ -38,21 +38,21 @@ struct AddHealthEventView: View {
             Form {
                 // 事件类型选择
                 Section {
-                    Picker("事件类型", selection: $eventType) {
+                    Picker(Copy.text("event.type"), selection: $eventType) {
                         ForEach(HealthEventType.allCases, id: \.self) { type in
-                            Text(type.rawValue).tag(type)
+                            Text(type.localizedName).tag(type)
                         }
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("选择事件类型")
+                    Text(Copy.text("event.select"))
                 }
                 
                 // 日期时间
                 Section {
-                    DatePicker("日期时间", selection: $eventDate, displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(Copy.text("event.date"), selection: $eventDate, displayedComponents: [.date, .hourAndMinute])
                 } header: {
-                    Text("发生时间")
+                    Text(Copy.text("event.time"))
                 }
                 
                 // 根据事件类型显示不同的表单
@@ -67,23 +67,23 @@ struct AddHealthEventView: View {
                 
                 // 备注（所有类型通用）
                 Section {
-                    TextField("记录备注（可选）", text: $notes, axis: .vertical)
+                    TextField(Copy.text("event.notes"), text: $notes, axis: .vertical)
                         .lineLimit(3...6)
                 } header: {
-                    Text("备注")
+                    Text(Copy.text("detail.notes"))
                 }
             }
-            .navigationTitle("添加健康事件")
+            .navigationTitle(Copy.text("event.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveHealthEvent()
                     }
                     .disabled(!canSave)
@@ -118,7 +118,7 @@ struct AddHealthEventView: View {
                         Image(systemName: "plus.circle.fill")
                             .foregroundStyle(Color.accentPrimary)
                             .font(.title3)
-                        Text("添加用药")
+                        Text(Copy.text("record.addMedication"))
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
                     }
@@ -129,10 +129,10 @@ struct AddHealthEventView: View {
                     ForEach(Array(viewModel.selectedMedications.enumerated()), id: \.offset) { index, medInfo in
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(medInfo.medication?.name ?? medInfo.customName ?? "未知药物")
+                                Text(medInfo.medication?.name ?? medInfo.customName ?? Copy.text("med.unknown"))
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(Color.textPrimary)
-                                Text("\(String(format: "%.0f", medInfo.dosage))\(medInfo.unit) - \(medInfo.timeTaken.shortTime())")
+                                Text("\(DoseText.string(medInfo.dosage))\(medInfo.unit) - \(medInfo.timeTaken.shortTime())")
                                     .font(.caption)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -147,10 +147,10 @@ struct AddHealthEventView: View {
                     }
                 }
             } header: {
-                Text("药物信息")
+                Text(Copy.text("med.info"))
             } footer: {
                 if let viewModel = medicationViewModel, !viewModel.selectedMedications.isEmpty {
-                    Text("已添加 \(viewModel.selectedMedications.count) 种药物")
+                    Text(Copy.format("event.meds", Int64(viewModel.selectedMedications.count)))
                         .foregroundStyle(Color.textSecondary)
                 }
             }
@@ -162,31 +162,31 @@ struct AddHealthEventView: View {
     private var tcmTreatmentSection: some View {
         Group {
             Section {
-                Picker("治疗类型", selection: $tcmTreatmentType) {
+                Picker(Copy.text("event.treatment"), selection: $tcmTreatmentType) {
                     ForEach(TCMTreatmentType.allCases, id: \.rawValue) { type in
-                        Text(type.rawValue).tag(type.rawValue)
+                        Text(type.localizedName).tag(type.rawValue)
                     }
                 }
                 
                 // 如果选择了"其他"，显示自定义输入
                 if tcmTreatmentType == TCMTreatmentType.other.rawValue {
-                    TextField("请输入治疗类型", text: $customTcmType)
+                    TextField(Copy.text("event.enter"), text: $customTcmType)
                 }
             } header: {
-                Text("治疗类型")
+                Text(Copy.text("event.treatment"))
             }
             
             Section {
                 HStack {
-                    Text("治疗时长")
+                    Text(Copy.text("event.duration"))
                     Spacer()
-                    Text("\(Int(tcmDuration))分钟")
+                    Text(Copy.counted("unit.minutes", Int(tcmDuration)))
                         .foregroundStyle(Color.textSecondary)
                 }
                 
                 Slider(value: $tcmDuration, in: 5...120, step: 5)
             } header: {
-                Text("治疗时长（可选）")
+                Text(Copy.text("event.durationOptional"))
             }
         }
     }
@@ -196,16 +196,16 @@ struct AddHealthEventView: View {
     private var surgerySection: some View {
         Group {
             Section {
-                TextField("手术名称", text: $surgeryName)
+                TextField(Copy.text("event.procedure"), text: $surgeryName)
             } header: {
-                Text("手术信息")
+                Text(Copy.text("event.surgery"))
             }
             
             Section {
-                TextField("医院名称（可选）", text: $hospitalName)
-                TextField("医生姓名（可选）", text: $doctorName)
+                TextField(Copy.text("event.hospitalPrompt"), text: $hospitalName)
+                TextField(Copy.text("event.doctorPrompt"), text: $doctorName)
             } header: {
-                Text("医疗机构")
+                Text(Copy.text("event.provider"))
             }
         }
     }

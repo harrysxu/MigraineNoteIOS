@@ -104,7 +104,7 @@ struct SelectableChip: View {
         }
         .buttonStyle(ModernPressStyle(scale: 0.95, hapticFeedback: false))
         .accessibilityLabel(label)
-        .accessibilityHint(accessibilityHint ?? (isSelected ? "已选择，点击取消选择" : "未选择，点击选择"))
+        .accessibilityHint(accessibilityHint ?? (isSelected ? Copy.text("a11y.deselect") : Copy.text("a11y.select")))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

@@ -15,7 +15,7 @@ struct HorizontalPainSlider: View {
     let range: ClosedRange<Int>
     @Binding var isDragging: Bool
 
-    @State private var sliderWidth: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
         value: Binding<Int>,
@@ -28,224 +28,80 @@ struct HorizontalPainSlider: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
-            // 上半部分：表情 + 数字 + 描述
-            VStack(spacing: 12) {
-                // 大表情
-                Text(painEmoji)
-                    .font(.system(size: 80))
-                    .animation(.spring(response: 0.3), value: value)
-
-                // 数值
-                Text("\(value)")
-                    .font(.system(size: 48, weight: .bold))
-                    .foregroundStyle(painColor)
-                    .contentTransition(.numericText(value: Double(value)))
-                    .animation(.easeOut(duration: 0.3), value: value)
-
-                // 描述文字
-                Text(painDescription)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            // 下半部分：横向滑块
-            VStack(spacing: 12) {
-                // 滑块轨道和手柄
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        // 背景轨道（Liquid Glass 渐变）
-                        Capsule()
-                            .fill(trackGradient)
-                            .frame(height: 16)
-                            .overlay(
-                                Capsule()
-                                    .stroke(
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white.opacity(0.3),
-                                                Color.clear
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        ),
-                                        lineWidth: 1
-                                    )
-                            )
-                            .shadow(color: painColor.opacity(0.3), radius: 8, x: 0, y: 0)
-
-                        // 刻度标记
-                        HStack(spacing: 0) {
-                            ForEach(range.lowerBound...range.upperBound, id: \.self) { tick in
-                                Circle()
-                                    .fill(Color.white.opacity(0.5))
-                                    .frame(width: 4, height: 4)
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                        .frame(height: 16)
-
-                        // 拖动手柄（带渐变和发光）
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [.white, Color.white.opacity(0.9)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 28, height: 28)
-                            .overlay(
-                                Circle()
-                                    .fill(painColor.opacity(0.3))
-                                    .frame(width: 16, height: 16)
-                            )
-                            .shadow(color: painColor.opacity(0.4), radius: 8, x: 0, y: 0)
-                            .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
-                            .offset(x: handleOffset(for: geometry.size.width))
-                    }
-                    .contentShape(Rectangle())
-                    .gesture(sliderDragGesture(width: geometry.size.width))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("疼痛强度")
-                    .accessibilityValue("\(value)")
-                    .accessibilityAdjustableAction { direction in
-                        switch direction {
-                        case .increment:
-                            setValue(value + 1)
-                        case .decrement:
-                            setValue(value - 1)
-                        @unknown default:
-                            break
-                        }
-                    }
-                    .onAppear {
-                        sliderWidth = geometry.size.width
-                    }
-                    .onChange(of: geometry.size.width) { _, newWidth in
-                        sliderWidth = newWidth
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Copy.text("record.score")).font(.headline).fixedSize()
+                    Spacer(minLength: 8)
+                    readout.fixedSize()
                 }
-                .frame(height: 40)
-
-                // 刻度数字
-                HStack(spacing: 0) {
-                    ForEach(range.lowerBound...range.upperBound, id: \.self) { tick in
-                        Button {
-                            setValue(tick)
-                        } label: {
-                            Text("\(tick)")
-                                .font(.caption2)
-                                .foregroundStyle(value == tick ? painColor : Color.textTertiary)
-                                .fontWeight(value == tick ? .semibold : .regular)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 30)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("疼痛强度 \(tick)")
-                    }
+                VStack(alignment: .leading) {
+                    Text(Copy.text("record.score")).font(.headline)
+                    readout
                 }
             }
-            .padding(.horizontal, 12)
+            .accessibilityHidden(true)
+
+            Slider(value: Binding(
+                get: { Double(value) },
+                set: { value = Int($0.rounded()) }
+            ), in: Double(range.lowerBound)...Double(range.upperBound), step: 1) { editing in
+                isDragging = editing
+            }
+            .tint(Color.journalTint)
+            .frame(minHeight: 44)
+            .accessibilityLabel(Copy.text("record.score"))
+            .accessibilityValue(value == 0 ? Copy.text("record.notSelected") : "\(Copy.format("a11y.score", Int64(value))) · \(painDescription)")
+            .accessibilityIdentifier("record.intensity")
+
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 3 : 5)
+            LazyVGrid(columns: columns, spacing: 8) {
+                ForEach(range.filter { $0 > 0 }, id: \.self) { tick in
+                    Button {
+                        value = tick
+                    } label: {
+                        Text("\(tick)")
+                            .font(.body.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(value == tick ? Color.white : Color.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(value == tick ? Color.actionTeal : Color.journalCanvas,
+                                        in: RoundedRectangle(cornerRadius: 11))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Copy.format("a11y.score", Int64(tick)))
+                    .accessibilityAddTraits(value == tick ? .isSelected : [])
+                    .accessibilityIdentifier("record.intensity.\(tick)")
+                }
+            }
         }
-        .padding(.vertical, 20)
     }
 
-    // MARK: - 计算属性
-
-    private var progress: Double {
-        Double(value - range.lowerBound) / Double(range.upperBound - range.lowerBound)
-    }
-
-    private var painColor: Color {
-        Color.painCategoryColor(for: value)
-    }
-
-    private var trackGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color.painCategoryColor(for: range.lowerBound),
-                Color.painCategoryColor(for: (range.lowerBound + range.upperBound) / 2),
-                Color.painCategoryColor(for: range.upperBound)
-            ],
-            startPoint: .leading,
-            endPoint: .trailing
-        )
-    }
-
-    private var painEmoji: String {
-        switch value {
-        case 0:
-            return "😊"
-        case 1...2:
-            return "🙂"
-        case 3...4:
-            return "😐"
-        case 5...6:
-            return "😟"
-        case 7...8:
-            return "😣"
-        case 9...10:
-            return "😭"
-        default:
-            return "😐"
-        }
+    private var readout: some View {
+        Text(value == 0 ? Copy.text("record.scale") : "\(value)/10 · \(painDescription)")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(value == 0 ? Color.journalMuted : Color.journalTint)
     }
 
     private var painDescription: String {
         switch value {
         case 0:
-            return "无感觉"
+            return Copy.text("score.none")
         case 1...2:
-            return "轻微不适"
+            return Copy.text("score.slight")
         case 3...4:
-            return "有些难受"
+            return Copy.text("score.mild")
         case 5...6:
-            return "比较痛苦"
+            return Copy.text("score.medium")
         case 7...8:
-            return "很难忍受"
+            return Copy.text("score.severe")
         case 9...10:
-            return "极度痛苦"
+            return Copy.text("score.extreme")
         default:
             return ""
         }
     }
 
-    // MARK: - 手柄位置计算
-
-    private func handleOffset(for width: CGFloat) -> CGFloat {
-        let progress = Double(value - range.lowerBound) / Double(range.upperBound - range.lowerBound)
-        return CGFloat(progress) * width - 14 // 14 是新手柄半径
-    }
-
-    private func updateValue(for xPosition: CGFloat, width: CGFloat) {
-        let progress = max(0, min(1, xPosition / width))
-        let newValue = Int(round(progress * Double(range.upperBound - range.lowerBound))) + range.lowerBound
-        setValue(newValue)
-    }
-
-    private func setValue(_ newValue: Int) {
-        let clampedValue = min(max(newValue, range.lowerBound), range.upperBound)
-        guard value != clampedValue else { return }
-        value = clampedValue
-        let impact = UIImpactFeedbackGenerator(style: .light)
-        impact.impactOccurred()
-    }
-
-    private func sliderDragGesture(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { gesture in
-                isDragging = true
-                updateValue(for: gesture.location.x, width: width)
-            }
-            .onEnded { _ in
-                isDragging = false
-                let impact = UIImpactFeedbackGenerator(style: .medium)
-                impact.impactOccurred()
-            }
-    }
 }
 
 // MARK: - 预览

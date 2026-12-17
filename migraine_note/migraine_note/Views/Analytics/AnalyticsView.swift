@@ -8,13 +8,17 @@
 import SwiftUI
 import SwiftData
 import CoreData
+import Combine
 import Charts
 
 struct AnalyticsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Query private var allLabels: [CustomLabelConfig]
+    private var display: LabelDisplay { LabelDisplay(allLabels) }
     
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selectedTimeRange: TimeRange = .thisMonth
-    @State private var selectedView: DataViewType = .analytics
+    @Binding private var selectedView: DataViewType
     @State private var analyticsEngine: AnalyticsEngine
     @State private var mohDetector: MOHDetector
     @State private var calendarViewModel: CalendarViewModel?
@@ -39,7 +43,8 @@ struct AnalyticsView: View {
     /// 数据版本号，用于监听 CloudKit 远程变化触发刷新
     @State private var dataVersion: Int = 0
     
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, selectedView: Binding<DataViewType>) {
+        _selectedView = selectedView
         _analyticsEngine = State(initialValue: AnalyticsEngine(modelContext: modelContext))
         _mohDetector = State(initialValue: MOHDetector(modelContext: modelContext))
     }
@@ -76,7 +81,10 @@ struct AnalyticsView: View {
     private func checkHasAnyData() {
         var desc = FetchDescriptor<AttackRecord>()
         desc.fetchLimit = 1
-        hasAnyData = ((try? modelContext.fetchCount(desc)) ?? 0) > 0
+        var eventDescriptor = FetchDescriptor<HealthEvent>()
+        eventDescriptor.fetchLimit = 1
+        hasAnyData = ((try? modelContext.fetchCount(desc)) ?? 0) > 0 ||
+            ((try? modelContext.fetchCount(eventDescriptor)) ?? 0) > 0
     }
     
     /// 带防抖的异步刷新：加载数据 + 计算分析缓存
@@ -87,30 +95,11 @@ struct AnalyticsView: View {
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled else { return }
             
-            // 在主线程加载数据（SwiftData 要求 ModelContext 在创建线程访问）
-            loadFilteredData()
-            let filtered = attacks
-            let filteredEvents = healthEvents
-            let dateRange = currentDateRange
-            
-            // 将重量级计算放到后台线程
-            let result = await Task.detached(priority: .userInitiated) {
-                BatchAnalyticsResult.compute(
-                    attacks: filtered,
-                    healthEvents: filteredEvents,
-                    dateRange: dateRange
-                )
-            }.value
-            
-            guard !Task.isCancelled else { return }
-            
-            // 回到主线程更新 UI 状态
-            await MainActor.run {
-                cachedBatchAnalytics = result
-            }
+            // 关联对象沿用创建 ModelContext 的主执行器，避免后台访问 SwiftData。
+            refreshBatchAnalytics()
         }
     }
-    
+
     /// 立即刷新（用于 onAppear 等不需要防抖的场景）
     private func refreshBatchAnalytics() {
         loadFilteredData()
@@ -135,9 +124,9 @@ struct AnalyticsView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 // 视图切换器
-                Picker("数据视图", selection: $selectedView) {
+                Picker(Copy.text("stats.view"), selection: $selectedView) {
                     ForEach(DataViewType.allCases, id: \.self) { viewType in
-                        Text(viewType.rawValue).tag(viewType)
+                        Text(viewType == .analytics ? Copy.text("stats.charts") : Copy.text("home.calendar")).tag(viewType)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -149,7 +138,7 @@ struct AnalyticsView: View {
                 ZStack {
                     Color.backgroundPrimary.ignoresSafeArea()
                     
-                    if !hasAnyData {
+                    if !hasAnyData && selectedView == .analytics {
                         emptyStateView
                     } else {
                         switch selectedView {
@@ -161,7 +150,7 @@ struct AnalyticsView: View {
                     }
                 }
             }
-            .navigationTitle("")
+            .navigationTitle(Copy.text("nav.insights"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -175,15 +164,15 @@ struct AnalyticsView: View {
                                 Image(systemName: "line.3.horizontal.decrease.circle")
                                     .font(.subheadline)
                             }
-                            .foregroundStyle(Color.accentPrimary)
+                            .foregroundStyle(Color.journalTint)
                         }
                     } else {
                         Button(action: {
                             calendarViewModel?.moveToToday()
                         }) {
-                            Text("今天")
+                            Text(Copy.text("home.today"))
                                 .font(.subheadline)
-                                .foregroundStyle(Color.accentPrimary)
+                                .foregroundStyle(Color.journalTint)
                         }
                     }
                 }
@@ -207,8 +196,8 @@ struct AnalyticsView: View {
                     }
                 }
             }
-            .alert("导出失败", isPresented: $showExportErrorAlert) {
-                Button("确定", role: .cancel) { }
+            .alert(Copy.text("export.failed"), isPresented: $showExportErrorAlert) {
+                Button(Copy.text("common.confirm"), role: .cancel) { }
             } message: {
                 Text(exportErrorMessage)
             }
@@ -222,10 +211,6 @@ struct AnalyticsView: View {
             }
             // 刷新批量分析缓存
             refreshBatchAnalytics()
-        }
-        // 使用 .onReceive 替代 NotificationCenter.addObserver，自动管理生命周期
-        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("SwitchToDataCalendarView"))) { _ in
-            selectedView = .calendar
         }
         .onChange(of: selectedView) { _, newValue in
             if newValue == .calendar {
@@ -243,7 +228,10 @@ struct AnalyticsView: View {
             scheduleRefreshBatchAnalytics()
         }
         // 监听远程数据变化（CloudKit 同步）
-        .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)
+                .receive(on: DispatchQueue.main)
+        ) { _ in
             dataVersion += 1
         }
         .onChange(of: dataVersion) { _, _ in
@@ -255,37 +243,18 @@ struct AnalyticsView: View {
     // MARK: - Empty State
     
     private var emptyStateView: some View {
-        VStack(spacing: 24) {
-            // 空状态图标
-            ZStack {
-                Circle()
-                    .fill(Color.accentPrimary.opacity(0.1))
-                    .frame(width: 120, height: 120)
-                
-                Image(systemName: "chart.bar.doc.horizontal")
-                    .font(.system(size: 50, weight: .ultraLight))
-                    .foregroundStyle(Color.accentPrimary)
+        ContentUnavailableView {
+            Label(Copy.text("stats.empty"), systemImage: "chart.bar")
+        } description: {
+            Text(Copy.text("stats.intro"))
+        } actions: {
+            Button(Copy.text("stats.record")) {
+                NotificationCenter.default.post(name: NSNotification.Name("SwitchToRecordListTab"), object: nil)
             }
-            
-            VStack(spacing: 8) {
-                Text("记录3次以上")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
-                
-                Text("解锁数据统计")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(Color.textPrimary)
-            }
-            
-            Text("记录更多数据，获得更完整的统计信息")
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(4)
+            .buttonStyle(.bordered)
         }
-        .padding(.horizontal, Spacing.xl)
     }
-    
+
     // MARK: - Calendar Content
     
     @State private var selectedAttackFromCalendar: AttackRecord?
@@ -373,128 +342,52 @@ struct AnalyticsView: View {
                 MenstrualCycleAnalyticsCard()
             }
             .padding(Spacing.md)
+            .frame(maxWidth: 700)
+            .frame(maxWidth: .infinity)
         }
+        .background(Color.journalCanvas)
         .id("\(selectedTimeRange.rawValue)_\(customStartDate)_\(customEndDate)")
     }
     
     // MARK: - 整体情况概览
     
     private var overallSummaryCard: some View {
-        EmotionalCard(style: .elevated) {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                // 标题行
-                HStack {
-                    Text("整体概况")
-                        .font(.title3.weight(.semibold))
-                    
-                    Spacer()
-                    
-                    Text(selectedTimeRange.displayName)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.textSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.backgroundTertiary)
-                        .cornerRadius(8)
+        let stats = getDetailedMedicationStats()
+        let duration = cachedBatchAnalytics?.durationStats.averageDurationHours ?? 0
+        let durationLabel = duration < 1.0 / 60 ? Copy.text("home.lessThanMinute") : Copy.counted("unit.minutes", Int(duration * 60))
+        let average = getAveragePainIntensity()
+        return VStack(alignment: .leading, spacing: 16) {
+            Text(Copy.text("stats.overview")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 128), spacing: 16)],
+                      alignment: .leading, spacing: 18) {
+                JournalMetric(title: Copy.text("report.days"), value: "\(getAttackDaysCount())", unit: Copy.text("unit.days"), icon: "calendar")
+                JournalMetric(title: Copy.text("report.attacks"), value: "\(getTotalAttacksCount())", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"), icon: "clock")
+                JournalMetric(title: Copy.text("cal.avg"), value: duration < 1 ? (duration > 0 ? durationLabel : "—") : duration.formatted(.number.precision(.fractionLength(1))), unit: duration >= 1 ? Copy.text("stats.hour") : "", icon: "timer")
+                JournalMetric(title: Copy.text("home.averageIntensity"), value: average > 0 ? average.formatted(.number.precision(.fractionLength(1))) : "—", unit: "/10", icon: "waveform.path.ecg")
+                JournalMetric(title: Copy.text("home.acuteMedicationDays"), value: "\(stats.acuteMedicationDays)", unit: Copy.text("unit.days"), icon: "pills")
+                JournalMetric(title: Copy.text("home.acuteMedicationCount"), value: "\(stats.acuteMedicationCount)", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"), icon: "cross.case")
+                if stats.hasPreventiveMedication {
+                    JournalMetric(title: Copy.text("cal.routine"), value: "\(stats.preventiveMedicationDays)", unit: Copy.text("unit.days"))
+                    JournalMetric(title: Copy.text("cal.count"), value: "\(stats.preventiveMedicationCount)", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"))
                 }
-                
-                // 统计数据网格
-                let durationStats = cachedBatchAnalytics?.durationStats ?? DurationStatistics(averageDuration: 0, longestDuration: 0, shortestDuration: 0)
-                let attackDays = getAttackDaysCount()
-                let stats = getDetailedMedicationStats()
-                let hasMOHRisk = stats.acuteMedicationDays >= 10
-                
-                LazyVGrid(columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible())
-                ], spacing: Spacing.md) {
-                    // 核心指标
-                    StatItem(
-                        title: "发作天数",
-                        value: "\(attackDays)",
-                        icon: "calendar.badge.exclamationmark",
-                        color: Color.statusWarning
-                    )
-                    
-                    StatItem(
-                        title: "发作次数",
-                        value: "\(getTotalAttacksCount())",
-                        icon: "exclamationmark.triangle.fill",
-                        color: Color.statusError
-                    )
-                    
-                    StatItem(
-                        title: "平均持续时长",
-                        value: String(format: "%.1fh", durationStats.averageDurationHours),
-                        icon: "clock.fill",
-                        color: Color.accentSecondary
-                    )
-                    
-                    StatItem(
-                        title: "平均强度",
-                        value: String(format: "%.1f", getAveragePainIntensity()),
-                        icon: "waveform.path.ecg",
-                        color: Color.painCategoryColor(for: Int(getAveragePainIntensity()))
-                    )
-                    
-                    // 急性用药（始终显示）
-                    StatItem(
-                        title: "急性用药天数",
-                        value: "\(stats.acuteMedicationDays)",
-                        icon: "calendar.badge.clock",
-                        color: hasMOHRisk ? Color.statusWarning : Color.statusSuccess
-                    )
-                    
-                    StatItem(
-                        title: "急性用药次数",
-                        value: "\(stats.acuteMedicationCount)",
-                        icon: "pills.fill",
-                        color: hasMOHRisk ? Color.statusWarning : Color.accentPrimary
-                    )
-                    
-                    // 日常用药（有数据时显示）
-                    if stats.hasPreventiveMedication {
-                        StatItem(
-                            title: "日常用药天数",
-                            value: "\(stats.preventiveMedicationDays)",
-                            icon: "calendar.badge.plus",
-                            color: Color.accentPrimary
-                        )
-                        
-                        StatItem(
-                            title: "日常用药次数",
-                            value: "\(stats.preventiveMedicationCount)",
-                            icon: "pills.circle.fill",
-                            color: Color.accentPrimary
-                        )
-                    }
-                    
-                    // 中医治疗（有数据时显示）
-                    if stats.hasTCMTreatment {
-                        StatItem(
-                            title: "中医治疗次数",
-                            value: "\(stats.tcmTreatmentCount)",
-                            icon: "leaf.circle.fill",
-                            color: Color.statusSuccess
-                        )
-                    }
-                    
-                    // 手术（有数据时显示）
-                    if stats.hasSurgery {
-                        StatItem(
-                            title: "手术次数",
-                            value: "\(stats.surgeryCount)",
-                            icon: "cross.case.circle.fill",
-                            color: Color.statusInfo
-                        )
-                    }
+                if stats.hasTCMTreatment {
+                    JournalMetric(title: Copy.text("home.tcmTreatment"), value: "\(stats.tcmTreatmentCount)", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"))
+                }
+                if stats.hasSurgery {
+                    JournalMetric(title: Copy.text("home.surgery"), value: "\(stats.surgeryCount)", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"))
                 }
             }
+            if attacks.contains(where: { $0.painIntensity == 0 }) {
+                Text(Copy.text("stats.timed"))
+                    .font(.footnote)
+                    .foregroundStyle(Color.journalMuted)
+            }
         }
+        .journalPanel()
     }
-    
+
     // MARK: - MOH Risk Section
-    
+
     private var mohRiskSection: some View {
         let totalDays = getMedicationDaysForRange()
         let monthCount = getMonthCountForRange()
@@ -504,11 +397,11 @@ struct AnalyticsView: View {
         let displayDays = isMultiMonth ? Int(round(monthlyAvg)) : totalDays
         let isWarning = monthlyAvg >= 10.0
         
-        let rangeLabel = isMultiMonth ? "月均急性用药天数" : "本月急性用药天数"
-        let thresholdText = isMultiMonth ? "建议不超过 10 天/月" : "建议不超过 10 天"
+        let rangeLabel = isMultiMonth ? Copy.text("stats.monthlyDays") : Copy.text("stats.thisMonthDays")
+        let thresholdText = isMultiMonth ? Copy.text("stats.thresholdMonthly") : Copy.text("stats.threshold")
         let warningText = isMultiMonth
-            ? "月均急性用药天数已达到或超过10天，请按医嘱用药"
-            : "当月急性用药天数已达到或超过10天，请按医嘱用药"
+            ? Copy.text("stats.monthlyWarning")
+            : Copy.text("stats.warning")
         
         return EmotionalCard(style: isWarning ? .warning : .default) {
             VStack(alignment: .leading, spacing: 16) {
@@ -517,7 +410,7 @@ struct AnalyticsView: View {
                     Image(systemName: "pills.circle.fill")
                         .font(.title3)
                         .foregroundStyle(isWarning ? Color.statusWarning : Color.accentPrimary)
-                    Text("用药频次提醒")
+                    Text(Copy.text("reminder.frequency"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     
@@ -537,7 +430,7 @@ struct AnalyticsView: View {
                                 .font(.system(size: 36, weight: .bold))
                                 .foregroundStyle(isWarning ? Color.statusWarning : Color.accentPrimary)
                             
-                            Text("天")
+                            Text(Copy.text("unit.days"))
                                 .font(.title3)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -617,7 +510,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "chart.bar.fill")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("月度趋势")
+                    Text(Copy.text("stats.trend"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -625,15 +518,15 @@ struct AnalyticsView: View {
                 let monthlyData = getMonthlyTrendData()
                 
                 if monthlyData.isEmpty {
-                    Text("数据不足")
+                    Text(Copy.text("stats.moreData"))
                         .font(.body)
                         .foregroundStyle(Color.textSecondary)
                 } else {
                     Chart {
                         ForEach(monthlyData) { item in
                             BarMark(
-                                x: .value("月份", item.monthName),
-                                y: .value("发作天数", item.attackDays)
+                                x: .value(Copy.text("stats.month"), item.monthName),
+                                y: .value(Copy.text("report.days"), item.attackDays)
                             )
                             .foregroundStyle(
                                 LinearGradient(
@@ -681,7 +574,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(Color.statusWarning)
-                    Text("诱因频次统计")
+                    Text(Copy.text("stats.trigger"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -689,7 +582,7 @@ struct AnalyticsView: View {
                 let triggerData = cachedBatchAnalytics?.triggerFrequency ?? []
                 
                 if triggerData.isEmpty {
-                    Text("暂无诱因数据")
+                    Text(Copy.text("stats.noTrigger"))
                         .font(.body)
                         .foregroundStyle(Color.textSecondary)
                 } else {
@@ -697,7 +590,7 @@ struct AnalyticsView: View {
                         ForEach(Array(triggerData.prefix(5).enumerated()), id: \.element.triggerName) { index, item in
                             TriggerFrequencyRow(
                                 rank: index + 1,
-                                triggerName: item.triggerName,
+                                triggerName: display.name(item.triggerName, in: .trigger),
                                 count: item.count,
                                 percentage: item.percentage
                             )
@@ -716,7 +609,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "clock.fill")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("发作时间分布")
+                    Text(Copy.text("stats.hours"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -724,16 +617,16 @@ struct AnalyticsView: View {
                 let circadianData = cachedBatchAnalytics?.circadianPattern ?? []
                 
                 if circadianData.isEmpty {
-                    Text("数据不足")
+                    Text(Copy.text("stats.moreData"))
                         .font(.body)
                         .foregroundStyle(Color.textSecondary)
                 } else {
                     Chart {
                         ForEach(circadianData) { item in
                             AreaMark(
-                                x: .value("小时", item.hour),
-                                yStart: .value("起点", 0),
-                                yEnd: .value("次数", item.count)
+                                x: .value(Copy.text("stats.hour"), item.hour),
+                                yStart: .value(Copy.text("stats.start"), 0),
+                                yEnd: .value(Copy.text("stats.count"), item.count)
                             )
                             .foregroundStyle(
                                 LinearGradient(
@@ -748,16 +641,16 @@ struct AnalyticsView: View {
                             .interpolationMethod(.catmullRom)
                             
                             LineMark(
-                                x: .value("小时", item.hour),
-                                y: .value("次数", item.count)
+                                x: .value(Copy.text("stats.hour"), item.hour),
+                                y: .value(Copy.text("stats.count"), item.count)
                             )
                             .foregroundStyle(Color.accentPrimary)
                             .lineStyle(StrokeStyle(lineWidth: 2.5))
                             .interpolationMethod(.catmullRom)
                             
                             PointMark(
-                                x: .value("小时", item.hour),
-                                y: .value("次数", item.count)
+                                x: .value(Copy.text("stats.hour"), item.hour),
+                                y: .value(Copy.text("stats.count"), item.count)
                             )
                             .foregroundStyle(Color.accentPrimary)
                             .symbolSize(60)
@@ -769,7 +662,7 @@ struct AnalyticsView: View {
                         AxisMarks(values: [0, 6, 12, 18, 23]) { value in
                             AxisValueLabel {
                                 if let hour = value.as(Int.self) {
-                                    Text("\(hour)时")
+                                    Text(Copy.format("stats.hourLabel", Int64(hour)))
                                         .font(.caption)
                                         .foregroundStyle(Color.textSecondary)
                                 }
@@ -790,7 +683,7 @@ struct AnalyticsView: View {
                     
                     // 高发时段提示
                     if let peakHour = circadianData.max(by: { $0.count < $1.count }) {
-                        Text("高发时段：\(peakHour.hour)时-\(peakHour.hour + 1)时")
+                        Text("\(Copy.text("stats.peak")) · \(peakHour.hour):00–\((peakHour.hour + 1) % 24):00")
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                             .padding(Spacing.xs)
@@ -811,7 +704,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "waveform.path.ecg")
                         .foregroundStyle(Color.statusError)
-                    Text("疼痛评估统计")
+                    Text(Copy.text("stats.pain"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -822,35 +715,35 @@ struct AnalyticsView: View {
                 
                 // 疼痛强度分布
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("疼痛强度分布")
+                    Text(Copy.text("pdf.intensity"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.textPrimary)
                     
                     if intensityDist.total > 0 {
                         VStack(spacing: 8) {
                             IntensityBar(
-                                label: "轻度 (1-3)",
+                                label: Copy.text("stats.mild"),
                                 count: intensityDist.mild,
                                 percentage: intensityDist.mildPercentage,
                                 color: .statusSuccess
                             )
                             
                             IntensityBar(
-                                label: "中度 (4-6)",
+                                label: Copy.text("stats.moderate"),
                                 count: intensityDist.moderate,
                                 percentage: intensityDist.moderatePercentage,
                                 color: .statusWarning
                             )
                             
                             IntensityBar(
-                                label: "重度 (7-10)",
+                                label: Copy.text("stats.severe"),
                                 count: intensityDist.severe,
                                 percentage: intensityDist.severePercentage,
                                 color: .statusError
                             )
                         }
                     } else {
-                        Text("暂无数据")
+                        Text(Copy.text("common.noData"))
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -862,14 +755,14 @@ struct AnalyticsView: View {
                     
                     // 疼痛部位频次 Top 5
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("疼痛部位频次 (Top 5)")
+                        Text(Copy.text("stats.locations"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.textPrimary)
                         
                         VStack(spacing: 8) {
                             ForEach(Array(locationFreq.prefix(5))) { location in
                                 FrequencyRow(
-                                    name: location.locationName,
+                                    name: PainLocation.allCases.first { $0.displayName == location.locationName }?.localizedName() ?? location.locationName,
                                     count: location.count,
                                     percentage: location.percentage
                                 )
@@ -884,14 +777,14 @@ struct AnalyticsView: View {
                     
                     // 疼痛性质频次
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("疼痛性质频次")
+                        Text(Copy.text("stats.quality"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.textPrimary)
                         
                         VStack(spacing: 8) {
                             ForEach(qualityFreq) { quality in
                                 FrequencyRow(
-                                    name: quality.qualityName,
+                                    name: display.name(quality.qualityName, in: .painQuality),
                                     count: quality.count,
                                     percentage: quality.percentage
                                 )
@@ -911,7 +804,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "heart.text.square.fill")
                         .foregroundStyle(Color.statusInfo)
-                    Text("症状统计")
+                    Text(Copy.text("stats.symptoms"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -922,14 +815,14 @@ struct AnalyticsView: View {
                 // 伴随症状频次
                 if !symptomFreq.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("伴随症状频次")
+                        Text(Copy.text("stats.symptomCount"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.textPrimary)
                         
                         VStack(spacing: 8) {
                             ForEach(Array(symptomFreq.prefix(6))) { symptom in
                                 FrequencyRow(
-                                    name: symptom.symptomName,
+                                    name: display.name(symptom.symptomName, in: .symptom),
                                     count: symptom.count,
                                     percentage: symptom.percentage
                                 )
@@ -937,7 +830,7 @@ struct AnalyticsView: View {
                         }
                     }
                 } else {
-                    Text("暂无症状数据")
+                    Text(Copy.text("stats.noSymptoms"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -948,18 +841,18 @@ struct AnalyticsView: View {
                         .padding(.vertical, 4)
                     
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("先兆统计")
+                        Text(Copy.text("stats.aura"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.textPrimary)
                         
                         HStack {
-                            Text("有先兆发作")
+                            Text(Copy.text("stats.withAura"))
                                 .font(.body)
                                 .foregroundStyle(Color.textPrimary)
                             
                             Spacer()
                             
-                            Text("\(auraStats.attacksWithAura) 次")
+                            Text(Copy.format("export.attacksValue", Int64(auraStats.attacksWithAura)))
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(Color.textPrimary)
                             
@@ -993,7 +886,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "cross.case.fill")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("用药统计")
+                    Text(Copy.text("stats.meds"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -1011,7 +904,7 @@ struct AnalyticsView: View {
                             Image(systemName: "bolt.heart.fill")
                                 .font(.caption)
                                 .foregroundStyle(Color.statusWarning)
-                            Text("急性用药（发作期间）")
+                            Text(Copy.text("stats.attackMed"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.textPrimary)
                         }
@@ -1019,10 +912,10 @@ struct AnalyticsView: View {
                         if hasAcute {
                             HStack(spacing: 20) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("用药次数")
+                                    Text(Copy.text("stats.doses"))
                                         .font(.caption)
                                         .foregroundStyle(Color.textSecondary)
-                                    Text("\(acuteStats.totalMedicationUses) 次")
+                                    Text(Copy.format("export.attacksValue", Int64(acuteStats.totalMedicationUses)))
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(Color.statusWarning)
                                 }
@@ -1030,10 +923,10 @@ struct AnalyticsView: View {
                                 Spacer()
                                 
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("用药天数")
+                                    Text(Copy.text("report.medicationDays"))
                                         .font(.caption)
                                         .foregroundStyle(Color.textSecondary)
-                                    Text("\(acuteStats.medicationDays) 天")
+                                    Text(Copy.format("export.daysValue", Int64(acuteStats.medicationDays)))
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(Color.statusWarning)
                                 }
@@ -1065,7 +958,7 @@ struct AnalyticsView: View {
                                 }
                             }
                         } else {
-                            Text("暂无急性用药记录")
+                            Text(Copy.text("stats.noAcute"))
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -1080,7 +973,7 @@ struct AnalyticsView: View {
                             Image(systemName: "pills.circle.fill")
                                 .font(.caption)
                                 .foregroundStyle(Color.accentPrimary)
-                            Text("日常用药")
+                            Text(Copy.text("stats.daily"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.textPrimary)
                         }
@@ -1088,10 +981,10 @@ struct AnalyticsView: View {
                         if hasDaily {
                             HStack(spacing: 20) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("用药次数")
+                                    Text(Copy.text("stats.doses"))
                                         .font(.caption)
                                         .foregroundStyle(Color.textSecondary)
-                                    Text("\(healthEventStats.dailyMedicationCount) 次")
+                                    Text(Copy.format("export.attacksValue", Int64(healthEventStats.dailyMedicationCount)))
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(Color.accentPrimary)
                                 }
@@ -1099,10 +992,10 @@ struct AnalyticsView: View {
                                 Spacer()
                                 
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("用药天数")
+                                    Text(Copy.text("report.medicationDays"))
                                         .font(.caption)
                                         .foregroundStyle(Color.textSecondary)
-                                    Text("\(healthEventStats.dailyMedicationDays) 天")
+                                    Text(Copy.format("export.daysValue", Int64(healthEventStats.dailyMedicationDays)))
                                         .font(.title3.weight(.bold))
                                         .foregroundStyle(Color.accentPrimary)
                                 }
@@ -1134,13 +1027,13 @@ struct AnalyticsView: View {
                                 }
                             }
                         } else {
-                            Text("暂无日常用药记录")
+                            Text(Copy.text("stats.noDaily"))
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
                     }
                 } else {
-                    Text("暂无用药数据")
+                    Text(Copy.text("stats.noMed"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -1160,7 +1053,7 @@ struct AnalyticsView: View {
                         HStack {
                             Image(systemName: "heart.text.square.fill")
                                 .foregroundStyle(Color.accentPrimary)
-                            Text("健康事件统计")
+                            Text(Copy.text("stats.events"))
                                 .font(.headline)
                                 .foregroundStyle(Color.textPrimary)
                         }
@@ -1170,8 +1063,8 @@ struct AnalyticsView: View {
                             if healthStats.hasDailyMedication {
                                 HealthEventSummaryItem(
                                     icon: "pills.circle.fill",
-                                    label: "日常用药",
-                                    value: "\(healthStats.dailyMedicationCount)次",
+                                    label: Copy.text("stats.daily"),
+                                    value: Copy.format("export.attacksValue", Int64(healthStats.dailyMedicationCount)),
                                     color: .accentPrimary
                                 )
                             }
@@ -1179,8 +1072,8 @@ struct AnalyticsView: View {
                             if healthStats.hasTCMTreatment {
                                 HealthEventSummaryItem(
                                     icon: "leaf.circle.fill",
-                                    label: "中医治疗",
-                                    value: "\(healthStats.tcmTreatmentCount)次",
+                                    label: Copy.text("home.tcmTreatment"),
+                                    value: Copy.format("export.attacksValue", Int64(healthStats.tcmTreatmentCount)),
                                     color: .statusSuccess
                                 )
                             }
@@ -1188,8 +1081,8 @@ struct AnalyticsView: View {
                             if healthStats.hasSurgery {
                                 HealthEventSummaryItem(
                                     icon: "cross.case.circle.fill",
-                                    label: "手术",
-                                    value: "\(healthStats.surgeryCount)次",
+                                    label: Copy.text("home.surgery"),
+                                    value: Copy.format("export.attacksValue", Int64(healthStats.surgeryCount)),
                                     color: .statusInfo
                                 )
                             }
@@ -1205,18 +1098,18 @@ struct AnalyticsView: View {
                                     Image(systemName: "leaf.circle.fill")
                                         .font(.caption)
                                         .foregroundStyle(Color.statusSuccess)
-                                    Text("中医治疗详情")
+                                    Text(Copy.text("stats.tcmDetails"))
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(Color.textPrimary)
                                 }
                                 
                                 if healthStats.averageTcmDurationMinutes > 0 {
                                     HStack {
-                                        Text("平均治疗时长")
+                                        Text(Copy.text("stats.tcmDuration"))
                                             .font(.caption)
                                             .foregroundStyle(Color.textSecondary)
                                         Spacer()
-                                        Text("\(healthStats.averageTcmDurationMinutes) 分钟")
+                                        Text(Copy.counted("unit.minutes", healthStats.averageTcmDurationMinutes))
                                             .font(.body.weight(.semibold))
                                             .foregroundStyle(Color.textPrimary)
                                     }
@@ -1246,7 +1139,7 @@ struct AnalyticsView: View {
                                     Image(systemName: "cross.case.circle.fill")
                                         .font(.caption)
                                         .foregroundStyle(Color.statusInfo)
-                                    Text("手术记录")
+                                    Text(Copy.text("stats.surgeries"))
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(Color.textPrimary)
                                 }
@@ -1395,7 +1288,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "leaf.circle.fill")
                         .foregroundStyle(Color.statusSuccess)
-                    Text("中医治疗统计")
+                    Text(Copy.text("stats.tcmStats"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -1406,22 +1299,22 @@ struct AnalyticsView: View {
                     VStack(spacing: 12) {
                         // 总治疗次数
                         HStack {
-                            Text("总治疗次数")
+                            Text(Copy.text("pdf.times"))
                                 .font(.subheadline)
                                 .foregroundStyle(Color.textSecondary)
                             Spacer()
-                            Text("\(tcmStats.totalTreatments) 次")
+                            Text(Copy.format("export.attacksValue", Int64(tcmStats.totalTreatments)))
                                 .font(.title3.weight(.bold))
                                 .foregroundStyle(Color.textPrimary)
                         }
                         
                         if tcmStats.averageDurationMinutes > 0 {
                             HStack {
-                                Text("平均治疗时长")
+                                Text(Copy.text("stats.tcmDuration"))
                                     .font(.subheadline)
                                     .foregroundStyle(Color.textSecondary)
                                 Spacer()
-                                Text("\(tcmStats.averageDurationMinutes) 分钟")
+                                Text(Copy.counted("unit.minutes", tcmStats.averageDurationMinutes))
                                     .font(.title3.weight(.bold))
                                     .foregroundStyle(Color.textPrimary)
                             }
@@ -1432,7 +1325,7 @@ struct AnalyticsView: View {
                             Divider()
                             
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("治疗类型分布")
+                                Text(Copy.text("stats.distribution"))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(Color.textPrimary)
                                 
@@ -1447,7 +1340,7 @@ struct AnalyticsView: View {
                         }
                     }
                 } else {
-                    Text("暂无中医治疗记录")
+                    Text(Copy.text("stats.emptyTcm"))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -1463,7 +1356,7 @@ struct AnalyticsView: View {
                 HStack {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("治疗效果分析")
+                    Text(Copy.text("stats.compare"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -1475,16 +1368,16 @@ struct AnalyticsView: View {
                     afterDays: 30
                 ) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("开始日常用药治疗后")
+                        Text(Copy.text("stats.dailyStarted"))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.textSecondary)
                         
                         HStack(spacing: 20) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("治疗前30天")
+                                Text(Copy.text("stats.before"))
                                     .font(.caption)
                                     .foregroundStyle(Color.textTertiary)
-                                Text("\(medicationCorrelation.beforeAttackDays) 天发作")
+                                Text(Copy.format("stats.attackDays", Int64(medicationCorrelation.beforeAttackDays)))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(Color.textPrimary)
                             }
@@ -1493,10 +1386,10 @@ struct AnalyticsView: View {
                                 .foregroundStyle(Color.textTertiary)
                             
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("治疗后30天")
+                                Text(Copy.text("stats.after"))
                                     .font(.caption)
                                     .foregroundStyle(Color.textTertiary)
-                                Text("\(medicationCorrelation.afterAttackDays) 天发作")
+                                Text(Copy.format("stats.attackDays", Int64(medicationCorrelation.afterAttackDays)))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(medicationCorrelation.hasImprovement ? Color.statusSuccess : Color.textPrimary)
                             }
@@ -1506,7 +1399,7 @@ struct AnalyticsView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundStyle(Color.statusSuccess)
-                                Text("发作天数减少 \(medicationCorrelation.attackDaysReduction) 天")
+                                Text(Copy.format("stats.reduction", Int64(medicationCorrelation.attackDaysReduction)))
                                     .font(.caption)
                                     .foregroundStyle(Color.statusSuccess)
                             }
@@ -1527,16 +1420,16 @@ struct AnalyticsView: View {
                     Divider()
                     
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("开始中医治疗后")
+                        Text(Copy.text("stats.tcmStarted"))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.textSecondary)
                         
                         HStack(spacing: 20) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("治疗前30天")
+                                Text(Copy.text("stats.before"))
                                     .font(.caption)
                                     .foregroundStyle(Color.textTertiary)
-                                Text("\(tcmCorrelation.beforeAttackDays) 天发作")
+                                Text(Copy.format("stats.attackDays", Int64(tcmCorrelation.beforeAttackDays)))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(Color.textPrimary)
                             }
@@ -1545,10 +1438,10 @@ struct AnalyticsView: View {
                                 .foregroundStyle(Color.textTertiary)
                             
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("治疗后30天")
+                                Text(Copy.text("stats.after"))
                                     .font(.caption)
                                     .foregroundStyle(Color.textTertiary)
-                                Text("\(tcmCorrelation.afterAttackDays) 天发作")
+                                Text(Copy.format("stats.attackDays", Int64(tcmCorrelation.afterAttackDays)))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(tcmCorrelation.hasImprovement ? Color.statusSuccess : Color.textPrimary)
                             }
@@ -1558,7 +1451,7 @@ struct AnalyticsView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundStyle(Color.statusSuccess)
-                                Text("发作天数减少 \(tcmCorrelation.attackDaysReduction) 天")
+                                Text(Copy.format("stats.reduction", Int64(tcmCorrelation.attackDaysReduction)))
                                     .font(.caption)
                                     .foregroundStyle(Color.statusSuccess)
                             }
@@ -1648,7 +1541,7 @@ struct IntensityBar: View {
             
             // 次数和百分比
             HStack(spacing: 6) {
-                Text("\(count)次")
+                Text(Copy.format("export.attacksValue", Int64(count)))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .frame(minWidth: 40, alignment: .trailing)
@@ -1702,7 +1595,7 @@ struct FrequencyRow: View {
             
             // 次数和百分比
             HStack(spacing: 6) {
-                Text("\(count)次")
+                Text(Copy.format("export.attacksValue", Int64(count)))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .frame(minWidth: 40, alignment: .trailing)
@@ -1759,7 +1652,15 @@ enum TimeRange: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
-    var displayName: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .thisMonth: Copy.text("history.thisMonth")
+        case .threeMonths: Copy.text("history.last3Months")
+        case .sixMonths: Copy.text("history.last6Months")
+        case .oneYear: Copy.text("history.lastYear")
+        case .custom: Copy.text("history.custom")
+        }
+    }
     
     var systemImage: String {
         switch self {
@@ -1780,7 +1681,7 @@ enum TimeRange: String, CaseIterable, Identifiable {
             // 本月：完整月份（与日历统计保持一致）
             let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now))!
             let startOfNextMonth = calendar.date(byAdding: .month, value: 1, to: startOfMonth)!
-            let endOfMonth = calendar.date(byAdding: .second, value: -1, to: startOfNextMonth)!
+            let endOfMonth = Date(timeIntervalSinceReferenceDate: startOfNextMonth.timeIntervalSinceReferenceDate.nextDown)
             return (startOfMonth, endOfMonth)
         case .threeMonths:
             let start = calendar.date(byAdding: .month, value: -3, to: now)!
@@ -1856,7 +1757,7 @@ struct TriggerFrequencyRow: View {
             
             // 次数和百分比
             HStack(spacing: 6) {
-                Text("\(count)次")
+                Text(Copy.format("export.attacksValue", Int64(count)))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .frame(minWidth: 40, alignment: .trailing)
@@ -1918,11 +1819,12 @@ struct CalendarGridSection: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            
+            .accessibilityLabel(Copy.text("stats.prev"))
+
             Spacer()
-            
+
             Text(viewModel.monthTitle)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Color.textPrimary)
             
             Spacer()
@@ -1934,15 +1836,17 @@ struct CalendarGridSection: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
+            .accessibilityLabel(Copy.text("stats.next"))
         }
     }
-    
+
     // MARK: - 星期标题行
     
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
-            ForEach(["日", "一", "二", "三", "四", "五", "六"], id: \.self) { weekday in
-                Text(weekday)
+            let labels = WeekLayout.labels(calendar: viewModel.calendar)
+            ForEach(WeekLayout.order(first: viewModel.calendar.firstWeekday), id: \.self) { weekday in
+                Text(labels[weekday - 1])
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -2002,7 +1906,7 @@ struct CalendarDayCell: View {
                 // 头痛记录指示器（根据过滤状态显示）
                 if let intensity = viewModel.getFilteredPainIntensity(for: date) {
                     Circle()
-                        .fill(Color.painCategoryColor(for: intensity))
+                        .fill(intensity == 0 ? Color.journalMuted : Color.painCategoryColor(for: intensity))
                         .frame(width: 6, height: 6)
                 }
                 
@@ -2023,6 +1927,12 @@ struct CalendarDayCell: View {
             RoundedRectangle(cornerRadius: CornerRadius.sm)
                 .stroke(borderColor, lineWidth: isSelected ? 2 : (isToday ? 1.5 : 0))
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: AppLanguage.dateLocale)))
+        .accessibilityValue(dayDescription)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHidden(!isInCurrentMonth)
         .onTapGesture {
             if viewModel.isDateInCurrentMonth(date) {
                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -2038,6 +1948,17 @@ struct CalendarDayCell: View {
         }
     }
     
+    private var dayDescription: String {
+        var details: [String] = []
+        if isToday { details.append(Copy.text("home.today")) }
+        if let intensity = viewModel.getFilteredPainIntensity(for: date) {
+            details.append(intensity == 0 ? Copy.text("stats.unrated") : Copy.format("stats.high", Int64(intensity)))
+        }
+        let eventCount = viewModel.getFilteredHealthEventTypes(for: date).count
+        if eventCount > 0 { details.append(Copy.format("stats.eventTypes", Int64(eventCount))) }
+        return details.joined(separator: "，")
+    }
+
     private var isInCurrentMonth: Bool {
         viewModel.isDateInCurrentMonth(date)
     }
@@ -2100,8 +2021,8 @@ struct TimeRangeSheetView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("时间范围") {
-                    Picker("筛选", selection: $selectedTimeRange) {
+                Section(Copy.text("export.range")) {
+                    Picker(Copy.text("history.filter"), selection: $selectedTimeRange) {
                         ForEach(TimeRange.allCases) { range in
                             Label(range.displayName, systemImage: range.systemImage)
                                 .tag(range)
@@ -2112,10 +2033,10 @@ struct TimeRangeSheetView: View {
                     // 自定义日期范围选择器
                     if selectedTimeRange == .custom {
                         VStack(spacing: AppSpacing.small) {
-                            DatePicker("开始日期", 
+                            DatePicker(Copy.text("history.from"),
                                        selection: $customStartDate, 
                                        displayedComponents: .date)
-                            DatePicker("结束日期", 
+                            DatePicker(Copy.text("history.to"),
                                        selection: $customEndDate, 
                                        displayedComponents: .date)
                         }
@@ -2123,11 +2044,11 @@ struct TimeRangeSheetView: View {
                     }
                 }
             }
-            .navigationTitle("筛选和排序")
+            .navigationTitle(Copy.text("history.filters"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") {
+                    Button(Copy.text("common.done")) {
                         dismiss()
                     }
                     .foregroundStyle(AppColors.primary)
@@ -2145,7 +2066,7 @@ struct PainIntensityLegend: View {
     var body: some View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("疼痛强度图例")
+                Text(Copy.text("stats.legend"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
                 
@@ -2153,7 +2074,7 @@ struct PainIntensityLegend: View {
                     // 轻度疼痛 (1-3)
                     LegendItem(
                         intensity: 2,
-                        label: "轻度",
+                        label: Copy.text("pdf.mild"),
                         range: "1-3",
                         isSelected: viewModel.showMildPain
                     ) {
@@ -2165,7 +2086,7 @@ struct PainIntensityLegend: View {
                     // 中度疼痛 (4-6)
                     LegendItem(
                         intensity: 5,
-                        label: "中度",
+                        label: Copy.text("pdf.moderate"),
                         range: "4-6",
                         isSelected: viewModel.showModeratePain
                     ) {
@@ -2177,7 +2098,7 @@ struct PainIntensityLegend: View {
                     // 重度疼痛 (7-10)
                     LegendItem(
                         intensity: 8,
-                        label: "重度",
+                        label: Copy.text("pdf.severe"),
                         range: "7-10",
                         isSelected: viewModel.showSeverePain
                     ) {
@@ -2189,14 +2110,14 @@ struct PainIntensityLegend: View {
                 
                 Divider()
                 
-                Text("健康事件图例")
+                Text(Copy.text("stats.eventKey"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
                 
                 HStack(spacing: 16) {
                     EventLegendItem(
                         color: .accentPrimary,
-                        label: "日常用药",
+                        label: Copy.text("stats.daily"),
                         isSelected: viewModel.showMedication
                     ) {
                         withAnimation(.easeInOut(duration: 0.2)) {
@@ -2206,7 +2127,7 @@ struct PainIntensityLegend: View {
                     
                     EventLegendItem(
                         color: .statusSuccess,
-                        label: "中医治疗",
+                        label: Copy.text("home.tcmTreatment"),
                         isSelected: viewModel.showTCMTreatment
                     ) {
                         withAnimation(.easeInOut(duration: 0.2)) {
@@ -2216,7 +2137,7 @@ struct PainIntensityLegend: View {
                     
                     EventLegendItem(
                         color: .statusInfo,
-                        label: "手术",
+                        label: Copy.text("home.surgery"),
                         isSelected: viewModel.showSurgery
                     ) {
                         withAnimation(.easeInOut(duration: 0.2)) {
@@ -2250,7 +2171,11 @@ struct EventLegendItem: View {
         .padding(.horizontal, 6)
         .background(isSelected ? Color.clear : Color.backgroundTertiary.opacity(0.5))
         .cornerRadius(6)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onTapGesture {
             onTap?()
         }
@@ -2285,7 +2210,11 @@ struct LegendItem: View {
         .padding(.horizontal, 6)
         .background(isSelected ? Color.clear : Color.backgroundTertiary.opacity(0.5))
         .cornerRadius(6)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onTapGesture {
             onTap?()
         }
@@ -2319,5 +2248,5 @@ struct LegendItem: View {
         return container
     }()
     
-    AnalyticsView(modelContext: container.mainContext)
+    AnalyticsView(modelContext: container.mainContext, selectedView: .constant(.analytics))
 }

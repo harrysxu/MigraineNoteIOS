@@ -12,6 +12,8 @@ import SwiftData
 struct AttackDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Query private var allLabels: [CustomLabelConfig]
+    private var display: LabelDisplay { LabelDisplay(allLabels) }
     
     let attack: AttackRecord
     
@@ -21,7 +23,7 @@ struct AttackDetailView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppColors.background.ignoresSafeArea()
+                Color.journalCanvas.ignoresSafeArea()
                 
                 ScrollView {
                     VStack(spacing: AppSpacing.large) {
@@ -31,8 +33,9 @@ struct AttackDetailView: View {
                         // 时间信息
                         timeDetailCard
                         
-                        // 疼痛详情
-                        painDetailsCard
+                        if !attack.painLocations.isEmpty || !attack.painQuality.isEmpty {
+                            painDetailsCard
+                        }
                         
                         // 症状和先兆
                         if !attack.symptoms.isEmpty || attack.hasAura {
@@ -67,11 +70,11 @@ struct AttackDetailView: View {
                     .padding(AppSpacing.medium)
                 }
             }
-            .navigationTitle("记录详情")
+            .navigationTitle(Copy.text("detail.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("关闭") {
+                    Button(Copy.text("common.close")) {
                         dismiss()
                     }
                 }
@@ -81,26 +84,27 @@ struct AttackDetailView: View {
                         Button {
                             showingEditSheet = true
                         } label: {
-                            Label("编辑", systemImage: "pencil")
+                            Label(Copy.text("detail.edit"), systemImage: "pencil")
                         }
                         
                         Button(role: .destructive) {
                             showingDeleteAlert = true
                         } label: {
-                            Label("删除", systemImage: "trash")
+                            Label(Copy.text("common.delete"), systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
+                    .accessibilityLabel(Copy.text("detail.more"))
                 }
             }
-            .alert("删除记录", isPresented: $showingDeleteAlert) {
-                Button("取消", role: .cancel) { }
-                Button("删除", role: .destructive) {
+            .alert(Copy.text("detail.delete"), isPresented: $showingDeleteAlert) {
+                Button(Copy.text("record.cancel"), role: .cancel) { }
+                Button(Copy.text("common.delete"), role: .destructive) {
                     deleteAttack()
                 }
             } message: {
-                Text("确定要删除这条记录吗？此操作无法撤销。")
+                Text(Copy.text("detail.confirm"))
             }
             .sheet(isPresented: $showingEditSheet) {
                 EditAttackView(attack: attack, modelContext: modelContext)
@@ -111,59 +115,42 @@ struct AttackDetailView: View {
     // MARK: - Pain Overview Card
     
     private var painOverviewCard: some View {
-        VStack(spacing: AppSpacing.medium) {
-            // 疼痛强度
-            VStack(spacing: 8) {
-                Text("疼痛强度")
-                    .appFont(.caption)
-                    .foregroundStyle(AppColors.textSecondary)
-                
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(attack.painIntensity)")
-                        .font(.system(size: 60, weight: .bold))
-                        .foregroundStyle(PainIntensity.from(attack.painIntensity).color)
-                    
-                    Text("/10")
-                        .appFont(.title3)
-                        .foregroundStyle(AppColors.textSecondary)
-                }
-                
-                Text(PainIntensity.from(attack.painIntensity).description)
-                    .appFont(.body)
-                    .foregroundStyle(AppColors.textSecondary)
+        VStack(alignment: .leading, spacing: 16) {
+            if attack.painIntensity > 0 {
+                JournalMetric(title: Copy.text("record.score"), value: "\(attack.painIntensity)", unit: "/10", icon: "waveform.path.ecg")
+            } else {
+                Label(Copy.text("record.missingScore"), systemImage: "timer").font(.headline)
+                Text(Copy.text("detail.timerOnly"))
+                    .foregroundStyle(Color.journalMuted)
             }
-            
-            Divider()
-            
-            // 持续时间
-            VStack(spacing: 4) {
-                Text("持续时间")
-                    .appFont(.caption)
-                    .foregroundStyle(AppColors.textSecondary)
-                
-                Text(formattedDuration)
-                    .appFont(.title3)
-                    .foregroundStyle(AppColors.textPrimary)
+            TimelineView(.periodic(from: .now, by: 60)) { _ in
+                JournalMetric(title: attack.isOngoing ? Copy.text("detail.elapsed") : Copy.text("detail.duration"),
+                              value: formattedDuration, icon: "clock")
             }
+            Button {
+                showingEditSheet = true
+            } label: {
+                Label(attack.painIntensity == 0 ? Copy.text("home.complete") : Copy.text("record.editTitle"), systemImage: "square.and.pencil")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(Color.journalTint)
+            .accessibilityIdentifier("detail.edit")
         }
-        .frame(maxWidth: .infinity)
-        .padding(AppSpacing.large)
-        .background(AppColors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadiusMedium))
-        .shadow(color: AppColors.shadowColor, radius: AppSpacing.shadowRadiusSmall)
+        .journalPanel()
     }
-    
+
     // MARK: - Time Info Card
     
     private var timeDetailCard: some View {
-        DetailCard(title: "时间信息", icon: "clock") {
+        DetailCard(title: Copy.text("detail.time"), icon: "clock") {
             VStack(spacing: AppSpacing.small) {
-                InfoRow(label: "开始时间", value: attack.startTime.fullDateTime())
+                InfoRow(label: Copy.text("record.startTime"), value: attack.startTime.fullDateTime())
                 
                 if let endTime = attack.endTime {
-                    InfoRow(label: "结束时间", value: endTime.fullDateTime())
+                    InfoRow(label: Copy.text("record.endTime"), value: endTime.fullDateTime())
                 } else {
-                    InfoRow(label: "状态", value: "进行中", valueColor: AppColors.warning)
+                    InfoRow(label: Copy.text("detail.state"), value: Copy.text("record.ongoing"), valueColor: AppColors.warning)
                 }
             }
         }
@@ -172,66 +159,30 @@ struct AttackDetailView: View {
     // MARK: - Pain Details Card
     
     private var painDetailsCard: some View {
-        DetailCard(title: "疼痛详情", icon: "exclamationmark.circle") {
-            VStack(spacing: AppSpacing.small) {
-                // 疼痛部位
+        DetailCard(title: Copy.text("detail.pain"), icon: "exclamationmark.circle") {
+            VStack(alignment: .leading, spacing: 12) {
                 if !attack.painLocations.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("疼痛部位")
-                            .appFont(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                        
-                        HStack(spacing: 8) {
-                            ForEach(attack.painLocations, id: \.self) { location in
-                                Text(location.displayName)
-                                    .appFont(.body)
-                                    .foregroundStyle(AppColors.textPrimary)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(AppColors.primary.opacity(0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadiusSmall))
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("\(Copy.text("detail.location")) · \(attack.painLocations.map { $0.localizedName() }.formatted(.list(type: .and)))")
                 }
-                
-                // 疼痛性质
-                if !attack.painQualities.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("疼痛性质")
-                            .appFont(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                        
-                        HStack(spacing: 8) {
-                            ForEach(attack.painQualities, id: \.self) { quality in
-                                Text(quality.rawValue)
-                                    .appFont(.body)
-                                    .foregroundStyle(AppColors.textPrimary)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(AppColors.surfaceElevated)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadiusSmall))
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !attack.painQuality.isEmpty {
+                    Text("\(Copy.text("detail.quality")) · \(attack.painQuality.map { display.name($0, in: .painQuality) }.formatted(.list(type: .and)))")
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
-    
+
     // MARK: - Symptoms Card
     
     private var symptomsCard: some View {
-        DetailCard(title: "症状与先兆", icon: "waveform.path.ecg") {
+        DetailCard(title: Copy.text("detail.symptoms"), icon: "waveform.path.ecg") {
             VStack(alignment: .leading, spacing: AppSpacing.small) {
                 // 先兆
                 if attack.hasAura {
                     HStack {
                         Image(systemName: "sparkles")
                             .foregroundStyle(AppColors.warning)
-                        Text("有先兆")
+                        Text(Copy.text("detail.hasAura"))
                             .appFont(.body)
                             .foregroundStyle(AppColors.textPrimary)
                         Spacer()
@@ -250,7 +201,7 @@ struct AttackDetailView: View {
                                 .foregroundStyle(AppColors.success)
                             
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(symptom.name)
+                                Text(display.name(symptom.name, in: .symptom))
                                     .appFont(.body)
                                     .foregroundStyle(AppColors.textPrimary)
                                 
@@ -260,7 +211,7 @@ struct AttackDetailView: View {
                                         .foregroundStyle(AppColors.textSecondary)
                                 }
                                 
-                                Text(symptom.category.rawValue)
+                                Text(symptom.category.localizedName)
                                     .appFont(.caption)
                                     .foregroundStyle(AppColors.textTertiary)
                             }
@@ -277,13 +228,13 @@ struct AttackDetailView: View {
     // MARK: - Triggers Card
     
     private var triggersCard: some View {
-        DetailCard(title: "可能诱因", icon: "exclamationmark.triangle") {
+        DetailCard(title: Copy.text("detail.triggers"), icon: "exclamationmark.triangle") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(attack.triggers) { trigger in
                     HStack(spacing: 6) {
                         Image(systemName: trigger.category.systemImage)
                             .font(.caption)
-                        Text(trigger.name)
+                        Text(display.name(trigger.name, in: .trigger))
                             .appFont(.body)
                     }
                     .foregroundStyle(AppColors.textPrimary)
@@ -299,7 +250,7 @@ struct AttackDetailView: View {
     // MARK: - Medications Card
     
     private var medicationsCard: some View {
-        DetailCard(title: "用药记录", icon: "pills.fill") {
+        DetailCard(title: Copy.text("record.medications"), icon: "pills.fill") {
             VStack(spacing: AppSpacing.small) {
                 ForEach(attack.medicationLogs) { log in
                     MedicationLogRowView(log: log)
@@ -311,10 +262,10 @@ struct AttackDetailView: View {
     // MARK: - Non-Pharm Interventions Card
     
     private var nonPharmInterventionsCard: some View {
-        DetailCard(title: "非药物干预", icon: "leaf.fill") {
+        DetailCard(title: Copy.text("record.intervention"), icon: "leaf.fill") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(attack.nonPharmInterventionNames, id: \.self) { intervention in
-                    Text(intervention)
+                    Text(display.name(intervention, in: .intervention))
                         .appFont(.body)
                         .foregroundStyle(AppColors.textPrimary)
                         .padding(.horizontal, 12)
@@ -329,7 +280,7 @@ struct AttackDetailView: View {
     // MARK: - Weather Card
     
     private func weatherCard(_ weather: WeatherSnapshot) -> some View {
-        DetailCard(title: "天气状况", icon: "cloud.sun") {
+        DetailCard(title: Copy.text("detail.weather"), icon: "cloud.sun") {
             VStack(spacing: AppSpacing.medium) {
                 // 顶部：温度和天气状况
                 HStack(spacing: AppSpacing.medium) {
@@ -340,7 +291,7 @@ struct AttackDetailView: View {
                             .foregroundStyle(AppColors.primary)
                         
                         if !weather.condition.isEmpty {
-                            Text(weather.condition)
+                            Text(WeatherSnapshot.conditionName(weather.condition))
                                 .appFont(.caption)
                                 .foregroundStyle(AppColors.textSecondary)
                         }
@@ -380,7 +331,7 @@ struct AttackDetailView: View {
                     HStack(spacing: 12) {
                         WeatherDetailBox(
                             icon: "gauge.high",
-                            label: "气压",
+                            label: Copy.text("weather.pressure"),
                             value: String(format: "%.0f", weather.pressure),
                             unit: "hPa",
                             trend: weather.pressureTrend
@@ -388,7 +339,7 @@ struct AttackDetailView: View {
                         
                         WeatherDetailBox(
                             icon: "humidity",
-                            label: "湿度",
+                            label: Copy.text("weather.humidity"),
                             value: String(format: "%.0f", weather.humidity),
                             unit: "%"
                         )
@@ -397,15 +348,15 @@ struct AttackDetailView: View {
                     HStack(spacing: 12) {
                         WeatherDetailBox(
                             icon: "wind",
-                            label: "风速",
+                            label: Copy.text("detail.wind"),
                             value: String(format: "%.1f", weather.windSpeed),
                             unit: "m/s"
                         )
                         
                         WeatherDetailBox(
                             icon: weather.isHighRisk ? "exclamationmark.triangle.fill" : "checkmark.shield.fill",
-                            label: "关注",
-                            value: weather.isHighRisk ? "是" : "否",
+                            label: Copy.text("detail.attention"),
+                            value: weather.isHighRisk ? Copy.text("detail.yes") : Copy.text("detail.no"),
                             unit: "",
                             isWarning: weather.isHighRisk
                         )
@@ -417,7 +368,7 @@ struct AttackDetailView: View {
                     Divider()
                     
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("天气关注提示")
+                        Text(Copy.text("detail.weatherNote"))
                             .appFont(.subheadline)
                             .foregroundStyle(AppColors.warning)
                             .fontWeight(.semibold)
@@ -453,7 +404,7 @@ struct AttackDetailView: View {
     // MARK: - Notes Card
     
     private func notesCard(_ notes: String) -> some View {
-        DetailCard(title: "备注", icon: "note.text") {
+        DetailCard(title: Copy.text("record.notes"), icon: "note.text") {
             Text(notes)
                 .appFont(.body)
                 .foregroundStyle(AppColors.textPrimary)
@@ -465,13 +416,14 @@ struct AttackDetailView: View {
     
     private var formattedDuration: String {
         let duration = attack.durationOrElapsed
+        guard duration >= 60 else { return Copy.text("home.lessThanMinute") }
         let hours = Int(duration / 3600)
         let minutes = Int((duration.truncatingRemainder(dividingBy: 3600)) / 60)
         
         if hours > 0 {
-            return "\(hours)小时\(minutes)分钟"
+            return Copy.format("detail.hoursAndMinutes", Int64(hours), Int64(minutes))
         } else {
-            return "\(minutes)分钟"
+            return Copy.counted("unit.minutes", minutes)
         }
     }
     
@@ -510,7 +462,7 @@ struct MedicationLogRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(log.displayName)
+                Text(log.localizedName())
                     .appFont(.body)
                     .foregroundStyle(AppColors.textPrimary)
                     .fontWeight(.medium)
@@ -524,18 +476,18 @@ struct MedicationLogRowView: View {
             
             HStack {
                 if let medication = log.medication {
-                    Label(medication.category.rawValue, systemImage: "pills")
+                    Label(medication.category.localizedName, systemImage: "pills")
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
                 } else {
-                    Label("未分类", systemImage: "pills")
+                    Label(Copy.text("detail.unknown"), systemImage: "pills")
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
                 }
                 
                 Spacer()
                 
-                Text(log.dosageString)
+                Text(log.localizedDosageString)
                     .appFont(.caption)
                     .foregroundStyle(AppColors.textSecondary)
             }
@@ -545,7 +497,7 @@ struct MedicationLogRowView: View {
                 HStack {
                     Image(systemName: "star.fill")
                         .foregroundStyle(effectivenessColor(effectiveness))
-                    Text(effectiveness.rawValue)
+                    Text(effectiveness.localizedName)
                         .appFont(.caption)
                         .foregroundStyle(effectivenessColor(effectiveness))
                 }

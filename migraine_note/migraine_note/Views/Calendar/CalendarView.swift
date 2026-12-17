@@ -35,12 +35,12 @@ struct CalendarView: View {
                 .padding(.vertical)
             }
             .background(AppColors.background)
-            .navigationTitle("日历")
+            .navigationTitle(Copy.text("home.calendar"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: viewModel.moveToToday) {
-                        Text("今天")
+                        Text(Copy.text("home.today"))
                             .font(.subheadline)
                             .foregroundStyle(Color.accentPrimary)
                     }
@@ -112,8 +112,10 @@ struct CalendarView: View {
     
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
-            ForEach(["日", "一", "二", "三", "四", "五", "六"], id: \.self) { weekday in
-                Text(weekday)
+            let calendar = viewModel.calendar
+            let labels = WeekLayout.labels(calendar: calendar)
+            ForEach(WeekLayout.order(first: calendar.firstWeekday), id: \.self) { weekday in
+                Text(labels[weekday - 1])
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(AppColors.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -271,7 +273,7 @@ struct SelectedDateDetailPanel: View {
                         .foregroundStyle(Color.textPrimary)
                     
                     if calendar.isDateInToday(date) {
-                        Text("今天")
+                        Text(Copy.text("home.today"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8)
@@ -289,7 +291,7 @@ struct SelectedDateDetailPanel: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(Color.statusSuccess)
-                        Text("当天无发作记录")
+                        Text(Copy.text("cal.noEntry"))
                             .font(.subheadline)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -298,7 +300,7 @@ struct SelectedDateDetailPanel: View {
                     // 发作记录
                     if !attacks.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("发作记录")
+                            Text(Copy.text("cal.attacks"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Color.textSecondary)
                             
@@ -308,7 +310,7 @@ struct SelectedDateDetailPanel: View {
                                 } label: {
                                     HStack(spacing: 12) {
                                         // 疼痛强度
-                                        Text("\(attack.painIntensity)")
+                                        Text(attack.painIntensity > 0 ? "\(attack.painIntensity)" : "—")
                                             .font(.system(size: 20, weight: .bold))
                                             .foregroundStyle(Color.painCategoryColor(for: attack.painIntensity))
                                             .frame(width: 40, height: 40)
@@ -316,14 +318,14 @@ struct SelectedDateDetailPanel: View {
                                             .cornerRadius(10)
                                         
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text(attack.startTime.shortTime() + (attack.endTime != nil ? " - \(attack.endTime!.shortTime())" : " (进行中)"))
+                                            Text(attack.startTime.shortTime() + (attack.endTime != nil ? " - \(attack.endTime!.shortTime())" : " (\(Copy.text("record.ongoing")))"))
                                                 .font(.subheadline.weight(.medium))
                                                 .foregroundStyle(Color.textPrimary)
                                             
                                             if let duration = attack.duration {
                                                 let hours = Int(duration) / 3600
                                                 let minutes = (Int(duration) % 3600) / 60
-                                                Text("持续 \(hours > 0 ? "\(hours)h" : "")\(minutes)m")
+                                                Text("\(hours > 0 ? "\(hours)h" : "")\(minutes)m")
                                                     .font(.caption)
                                                     .foregroundStyle(Color.textSecondary)
                                             }
@@ -358,7 +360,7 @@ struct SelectedDateDetailPanel: View {
                         }
                         
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("健康事件")
+                            Text(Copy.text("home.healthEvent"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Color.textSecondary)
                             
@@ -375,11 +377,11 @@ struct SelectedDateDetailPanel: View {
                                             .cornerRadius(10)
                                         
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text(event.displayTitle)
+                                            Text(event.localizedTitle)
                                                 .font(.subheadline.weight(.medium))
                                                 .foregroundStyle(Color.textPrimary)
                                             
-                                            if let detail = event.displayDetail {
+                                            if let detail = event.localizedDetail {
                                                 Text(detail)
                                                     .font(.caption)
                                                     .foregroundStyle(Color.textSecondary)
@@ -419,113 +421,35 @@ struct SelectedDateDetailPanel: View {
 
 struct MonthlyStatsCard: View {
     let stats: MonthlyStatistics
-    
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        EmotionalCard(style: .elevated) {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                // 标题行 - 与图表页整体概况保持一致
-                HStack {
-                    Text("本月统计")
-                        .font(.title3.weight(.semibold))
-                    
-                    Spacer()
+        VStack(alignment: .leading, spacing: 16) {
+            Text(Copy.text("cal.month")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 128), spacing: 16)],
+                      alignment: .leading, spacing: 18) {
+                JournalMetric(title: Copy.text("report.days"), value: "\(stats.attackDays)", unit: Copy.counted("unit.days", stats.attackDays), icon: "calendar")
+                JournalMetric(title: Copy.text("report.attacks"), value: "\(stats.totalAttacks)", unit: AppLanguage.current == .english ? "" : Copy.text("unit.times"), icon: "clock")
+                JournalMetric(title: Copy.text("cal.avg"), value: stats.averageDurationFormatted, icon: "timer")
+                JournalMetric(title: Copy.text("home.averageIntensity"), value: stats.averageIntensityFormatted, unit: "/10", icon: "waveform.path.ecg")
+                JournalMetric(title: Copy.text("home.acuteMedicationDays"), value: "\(stats.acuteMedicationDays)", unit: Copy.counted("unit.days", stats.acuteMedicationDays), icon: "pills")
+                JournalMetric(title: Copy.text("home.acuteMedicationCount"), value: "\(stats.acuteMedicationCount)", unit: Copy.counted("unit.times", stats.acuteMedicationCount), icon: "cross.case")
+                if stats.hasPreventiveMedication {
+                    JournalMetric(title: Copy.text("cal.routine"), value: "\(stats.preventiveMedicationDays)", unit: Copy.counted("unit.days", stats.preventiveMedicationDays))
+                    JournalMetric(title: Copy.text("cal.count"), value: "\(stats.preventiveMedicationCount)", unit: Copy.counted("unit.times", stats.preventiveMedicationCount))
                 }
-                
-                // 统计数据网格
-                LazyVGrid(columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible())
-                ], spacing: Spacing.md) {
-                    // 核心指标
-                    StatItem(
-                        title: "发作天数",
-                        value: "\(stats.attackDays)",
-                        icon: "calendar.badge.exclamationmark",
-                        color: Color.statusWarning
-                    )
-                    
-                    StatItem(
-                        title: "发作次数",
-                        value: "\(stats.totalAttacks)",
-                        icon: "exclamationmark.triangle.fill",
-                        color: Color.statusError
-                    )
-                    
-                    StatItem(
-                        title: "平均持续时长",
-                        value: stats.averageDurationFormatted,
-                        icon: "clock.fill",
-                        color: Color.accentSecondary
-                    )
-                    
-                    StatItem(
-                        title: "平均强度",
-                        value: stats.averageIntensityFormatted,
-                        icon: "waveform.path.ecg",
-                        color: Color.painCategoryColor(for: Int(stats.averagePainIntensity))
-                    )
-                    
-                    // 急性用药（始终显示）
-                    StatItem(
-                        title: "急性用药天数",
-                        value: "\(stats.acuteMedicationDays)",
-                        icon: "calendar.badge.clock",
-                        color: stats.acuteMedicationDays >= 10 ? Color.statusWarning : Color.statusSuccess
-                    )
-                    
-                    StatItem(
-                        title: "急性用药次数",
-                        value: "\(stats.acuteMedicationCount)",
-                        icon: "pills.fill",
-                        color: stats.acuteMedicationDays >= 10 ? Color.statusWarning : Color.accentPrimary
-                    )
-                    
-                    // 日常用药（有数据时显示）
-                    if stats.hasPreventiveMedication {
-                        StatItem(
-                            title: "日常用药天数",
-                            value: "\(stats.preventiveMedicationDays)",
-                            icon: "calendar.badge.plus",
-                            color: Color.accentPrimary
-                        )
-                        
-                        StatItem(
-                            title: "日常用药次数",
-                            value: "\(stats.preventiveMedicationCount)",
-                            icon: "pills.circle.fill",
-                            color: Color.accentPrimary
-                        )
-                    }
-                    
-                    // 中医治疗（有数据时显示）
-                    if stats.hasTCMTreatment {
-                        StatItem(
-                            title: "中医治疗次数",
-                            value: "\(stats.tcmTreatmentCount)",
-                            icon: "leaf.circle.fill",
-                            color: Color.statusSuccess
-                        )
-                    }
-                    
-                    // 手术（有数据时显示）
-                    if stats.hasSurgery {
-                        StatItem(
-                            title: "手术次数",
-                            value: "\(stats.surgeryCount)",
-                            icon: "cross.case.circle.fill",
-                            color: Color.statusInfo
-                        )
-                    }
+                if stats.hasTCMTreatment {
+                    JournalMetric(title: Copy.text("home.tcmTreatment"), value: "\(stats.tcmTreatmentCount)", unit: Copy.counted("unit.times", stats.tcmTreatmentCount))
                 }
-                
-                // 急性用药频次提醒
-                if stats.mohRisk != .none {
-                    mohRiskWarning
+                if stats.hasSurgery {
+                    JournalMetric(title: Copy.text("home.surgery"), value: "\(stats.surgeryCount)", unit: Copy.counted("unit.times", stats.surgeryCount))
                 }
             }
+            if stats.mohRisk != .none { mohRiskWarning }
         }
+        .journalPanel()
     }
-    
+
     @ViewBuilder
     private var mohRiskWarning: some View {
         HStack(spacing: AppSpacing.small) {
@@ -565,11 +489,11 @@ struct MonthlyStatsCard: View {
         case .none:
             return ""
         case .low:
-            return "用药提醒"
+            return Copy.text("reminder.title")
         case .medium:
-            return "用药频次偏高"
+            return Copy.text("cal.often")
         case .high:
-            return "用药频次过高"
+            return Copy.text("cal.high")
         }
     }
     
@@ -578,43 +502,12 @@ struct MonthlyStatsCard: View {
         case .none:
             return ""
         case .low:
-            return "本月用药频次较高，请注意用药规律"
+            return Copy.text("profile.often")
         case .medium:
-            return "用药天数接近月度限制，请按医嘱用药"
+            return Copy.text("cal.review")
         case .high:
-            return "用药天数已达到月度限制，请按医嘱用药"
+            return Copy.text("cal.reviewHigh")
         }
-    }
-}
-
-// MARK: - 统计项组件
-
-struct StatItem: View {
-    let title: String
-    let value: String
-    let icon: String
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: AppSpacing.small) {
-            HStack(spacing: AppSpacing.xs) {
-                Image(systemName: icon)
-                    .font(.system(size: 12))
-                    .foregroundStyle(color)
-                
-                Text(title)
-                    .font(.system(size: 12))
-                    .foregroundStyle(AppColors.textSecondary)
-            }
-            
-            Text(value)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(color)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(AppSpacing.small)
-        .background(Color.backgroundPrimary)
-        .cornerRadius(AppSpacing.cornerRadiusSmall)
     }
 }
 

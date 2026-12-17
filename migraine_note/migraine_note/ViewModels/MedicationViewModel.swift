@@ -142,9 +142,9 @@ class MedicationViewModel {
         guard let limit = medication.monthlyLimit else { return nil }
         
         if usageDays >= limit {
-            return "已达到月度限制(\(limit)天)"
+            return Copy.format("med.reached", Int64(limit))
         } else if usageDays >= limit - 3 {
-            return "接近月度限制(还剩\(limit - usageDays)天)"
+            return Copy.format("med.near", Int64(limit))
         }
         return nil
     }
@@ -160,9 +160,9 @@ class MedicationViewModel {
         context.delete(medication)
         do {
             try context.save()
-            AppToastManager.shared.showSuccess("\(name) 已从药箱中删除")
+            AppToastManager.shared.showSuccess(Copy.format("med.removed", name))
         } catch {
-            AppToastManager.shared.showError("删除药物失败，请重试")
+            AppToastManager.shared.showError(Copy.text("med.removeFailed"))
         }
     }
     
@@ -172,7 +172,7 @@ class MedicationViewModel {
         do {
             try context.save()
         } catch {
-            AppToastManager.shared.showError("更新库存失败，请重试")
+            AppToastManager.shared.showError(Copy.text("med.inventoryFailed"))
         }
     }
 }

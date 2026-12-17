@@ -34,14 +34,14 @@ struct InterventionLabelEditor: View {
                 .onMove(perform: moveLabels)
             } header: {
                 HStack {
-                    Text("非药物干预")
+                    Text(Copy.text("record.intervention"))
                     Spacer()
-                    Text("\(labels.count) 个")
+                    Text(Copy.format("label.itemCount", Int64(labels.count)))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
             } footer: {
-                Text("长按拖动可调整顺序，默认标签只能隐藏不能删除")
+                Text(Copy.text("label.move"))
                     .font(.caption)
             }
             
@@ -53,7 +53,7 @@ struct InterventionLabelEditor: View {
                     HStack {
                         Image(systemName: "plus.circle.fill")
                             .foregroundStyle(Color.accentPrimary)
-                        Text("添加自定义干预方式")
+                        Text(Copy.text("label.intervention"))
                             .foregroundStyle(Color.textPrimary)
                     }
                 }

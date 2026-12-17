@@ -61,7 +61,7 @@ struct WeatherEditSheet: View {
                     // 温度
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("温度")
+                            Text(Copy.text("weather.temperature"))
                                 .foregroundStyle(Color.textSecondary)
                             Spacer()
                             Text("\(String(format: "%.1f", temperature))°C")
@@ -74,7 +74,7 @@ struct WeatherEditSheet: View {
                     // 气压
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("气压")
+                            Text(Copy.text("weather.pressure"))
                                 .foregroundStyle(Color.textSecondary)
                             Spacer()
                             Text("\(String(format: "%.1f", pressure)) hPa")
@@ -85,11 +85,11 @@ struct WeatherEditSheet: View {
                     }
                     
                     // 气压趋势
-                    Picker("气压趋势", selection: $pressureTrend) {
+                    Picker(Copy.text("weather.trend"), selection: $pressureTrend) {
                         ForEach(PressureTrend.allCases, id: \.self) { trend in
                             HStack {
                                 Image(systemName: trend.icon)
-                                Text(trend.rawValue)
+                                Text(trend.localizedName())
                             }
                             .tag(trend)
                         }
@@ -98,7 +98,7 @@ struct WeatherEditSheet: View {
                     // 湿度
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("湿度")
+                            Text(Copy.text("weather.humidity"))
                                 .foregroundStyle(Color.textSecondary)
                             Spacer()
                             Text("\(String(format: "%.0f", humidity))%")
@@ -111,7 +111,7 @@ struct WeatherEditSheet: View {
                     // 风速
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("风速")
+                            Text(Copy.text("detail.wind"))
                                 .foregroundStyle(Color.textSecondary)
                             Spacer()
                             Text("\(String(format: "%.1f", windSpeed)) m/s")
@@ -121,44 +121,47 @@ struct WeatherEditSheet: View {
                         Slider(value: $windSpeed, in: 0...30, step: 0.5)
                     }
                 } header: {
-                    Text("气象参数")
+                    Text(Copy.text("weather.parameters"))
                 }
                 
                 Section {
                     // 天气状况
-                    Picker("天气状况", selection: $condition) {
+                    Picker(Copy.text("detail.weather"), selection: $condition) {
+                        if !weatherConditions.contains(condition) {
+                            Text(WeatherSnapshot.conditionName(condition)).tag(condition)
+                        }
                         ForEach(weatherConditions, id: \.self) { cond in
-                            Text(cond).tag(cond)
+                            Text(WeatherSnapshot.conditionName(cond)).tag(cond)
                         }
                     }
                     
                     // 位置
-                    TextField("位置（可选）", text: $location)
+                    TextField(Copy.text("weather.manualPlace"), text: $location)
                 } header: {
-                    Text("其他信息")
+                    Text(Copy.text("common.otherInfo"))
                 }
                 
                 Section {
                     HStack {
                         Image(systemName: "info.circle")
                             .foregroundStyle(Color.statusInfo)
-                        Text("手动编辑后，保存时不会自动更新天气数据")
+                        Text(Copy.text("weather.manual"))
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
             }
-            .navigationTitle("编辑天气")
+            .navigationTitle(Copy.text("weather.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveWeather()
                     }
                 }

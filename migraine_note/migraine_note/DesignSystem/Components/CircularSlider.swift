@@ -145,17 +145,17 @@ struct CircularSlider: View {
     private var painDescription: String {
         switch value {
         case 0:
-            return "无感觉"
+            return Copy.text("score.none")
         case 1...2:
-            return "轻微不适"
+            return Copy.text("score.slight")
         case 3...4:
-            return "有些难受"
+            return Copy.text("score.mild")
         case 5...6:
-            return "比较痛苦"
+            return Copy.text("score.medium")
         case 7...8:
-            return "很难忍受"
+            return Copy.text("score.severe")
         case 9...10:
-            return "极度痛苦"
+            return Copy.text("score.extreme")
         default:
             return ""
         }
@@ -231,9 +231,9 @@ struct EnhancedPainAssessmentView: View {
         VStack(spacing: 40) {
             // 标题
             VStack(spacing: 8) {
-                Text("疼痛强度")
+                Text(Copy.text("record.score"))
                     .font(.title2.weight(.semibold))
-                Text("拖动圆环上的白点来选择")
+                Text(Copy.text("record.dragHint"))
                     .font(.subheadline)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -263,7 +263,7 @@ struct EnhancedPainAssessmentView: View {
         HStack(spacing: 10) {
             Image(systemName: "heart.fill")
                 .foregroundStyle(Color.gentlePink)
-            Text("轻度不适也值得记录")
+            Text(Copy.text("record.mildHint"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.textPrimary)
         }

@@ -24,25 +24,36 @@ final class Symptom {
         self.severity = severity
     }
     
-    // 计算属性
-    var type: SymptomType {
-        get { SymptomType(rawValue: typeRawValue) ?? .nausea }
-        set { typeRawValue = newValue.rawValue }
+    init(storedName: String) {
+        typeRawValue = storedName
+    }
+
+    var type: SymptomType? {
+        get { knownType }
+        set {
+            if let newValue { typeRawValue = newValue.rawValue }
+        }
+    }
+
+    var knownType: SymptomType? {
+        SymptomType(rawValue: typeRawValue)
     }
     
     // 便捷属性：名称（兼容）
     var name: String {
-        type.rawValue
+        typeRawValue
     }
     
     // 便捷属性：分类（兼容）
     enum Category: String {
         case ihs = "IHS标准"
         case tcm = "中医"
+        case unknown = "未分类"
     }
     
     var category: Category {
-        type.isWesternMedicine ? .ihs : .tcm
+        guard let knownType else { return .unknown }
+        return knownType.isWesternMedicine ? .ihs : .tcm
     }
     
     // 便捷属性：描述

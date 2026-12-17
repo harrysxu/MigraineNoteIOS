@@ -25,16 +25,16 @@ struct MedicationReminderView: View {
                             .foregroundStyle(Color.statusWarning)
                         
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("通知权限未开启")
+                            Text(Copy.text("reminder.disabled"))
                                 .font(.subheadline.weight(.medium))
-                            Text("请在系统设置中允许通知，以接收用药提醒")
+                            Text(Copy.text("reminder.enable"))
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
                         
                         Spacer()
                         
-                        Button("去设置") {
+                        Button(Copy.text("reminder.settings")) {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
                             }
@@ -53,11 +53,11 @@ struct MedicationReminderView: View {
                             .font(.system(size: 36))
                             .foregroundStyle(Color.textTertiary)
                         
-                        Text("暂无用药提醒")
+                        Text(Copy.text("reminder.empty"))
                             .font(.subheadline)
                             .foregroundStyle(Color.textSecondary)
                         
-                        Text("添加提醒，按时服药不遗忘")
+                        Text(Copy.text("reminder.emptyInfo"))
                             .font(.caption)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -82,10 +82,10 @@ struct MedicationReminderView: View {
                     }
                 }
             } header: {
-                Text("用药提醒")
+                Text(Copy.text("reminder.title"))
             }
         }
-        .navigationTitle("用药提醒")
+        .navigationTitle(Copy.text("reminder.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -128,7 +128,7 @@ struct ReminderRow: View {
                         .foregroundStyle(reminder.isEnabled ? Color.textPrimary : Color.textTertiary)
                     
                     if reminder.dosage > 0 {
-                        Text("\(String(format: "%.0f", reminder.dosage)) \(reminder.unit)")
+                        Text("\(DoseText.string(reminder.dosage)) \(reminder.unit)")
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -170,7 +170,7 @@ struct AddReminderSheet: View {
     @State private var reminderManager = MedicationReminderManager.shared
     
     @State private var medicationName = ""
-    @State private var dosage: Double = 0
+    @State private var doseInput = ""
     @State private var unit = "mg"
     @State private var selectedTime = Date()
     @State private var times: [Date] = []
@@ -182,11 +182,11 @@ struct AddReminderSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("药物信息") {
+                Section(Copy.text("med.info")) {
                     // 药物名称（可选择已有药物）
                     if !medications.isEmpty {
-                        Picker("选择药物", selection: $medicationName) {
-                            Text("手动输入").tag("")
+                        Picker(Copy.text("reminder.select"), selection: $medicationName) {
+                            Text(Copy.text("reminder.manual")).tag("")
                             ForEach(medications, id: \.id) { medication in
                                 Text(medication.name).tag(medication.name)
                             }
@@ -194,13 +194,13 @@ struct AddReminderSheet: View {
                     }
                     
                     if medicationName.isEmpty || medications.isEmpty {
-                        TextField("药物名称", text: $medicationName)
+                        TextField(Copy.text("med.name"), text: $medicationName)
                     }
                     
                     HStack {
-                        Text("剂量")
+                        Text(Copy.text("med.dose"))
                         Spacer()
-                        TextField("0", value: $dosage, format: .number)
+                        TextField("0", text: $doseInput)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
@@ -209,15 +209,11 @@ struct AddReminderSheet: View {
                     }
                 }
                 
-                Section("提醒时间") {
+                Section(Copy.text("reminder.times")) {
                     // 已添加的时间列表
                     ForEach(Array(times.enumerated()), id: \.offset) { index, time in
                         HStack {
-                            Text({
-                                let f = DateFormatter()
-                                f.dateFormat = "HH:mm"
-                                return f.string(from: time)
-                            }())
+                            Text(time.shortTime())
                             
                             Spacer()
                             
@@ -246,12 +242,12 @@ struct AddReminderSheet: View {
                     }
                 }
                 
-                Section("重复") {
-                    Toggle("每天提醒", isOn: $isEveryDay)
+                Section(Copy.text("reminder.repeat")) {
+                    Toggle(Copy.text("reminder.daily"), isOn: $isEveryDay)
                     
                     if !isEveryDay {
-                        let weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
-                        ForEach(1...7, id: \.self) { day in
+                        let weekdayNames = WeekLayout.labels()
+                        ForEach(WeekLayout.order(first: Calendar.current.firstWeekday), id: \.self) { day in
                             HStack {
                                 Text(weekdayNames[day - 1])
                                 Spacer()
@@ -272,19 +268,19 @@ struct AddReminderSheet: View {
                     }
                 }
             }
-            .navigationTitle("添加提醒")
+            .navigationTitle(Copy.text("reminder.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         isPresented = false
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveReminder()
                     }
-                    .disabled(medicationName.isEmpty || times.isEmpty)
+                    .disabled(medicationName.isEmpty || times.isEmpty || (!isEveryDay && weekdays.isEmpty) || DoseText.optionalDose(doseInput) == nil)
                 }
             }
         }
@@ -299,14 +295,14 @@ struct AddReminderSheet: View {
     private func saveReminder() {
         let reminder = MedicationReminder(
             medicationName: medicationName,
-            dosage: dosage,
+            dosage: DoseText.optionalDose(doseInput) ?? 0,
             unit: unit,
             times: times,
             weekdays: isEveryDay ? [] : Array(weekdays),
             isEnabled: true
         )
         reminderManager.addReminder(reminder)
-        AppToastManager.shared.showSuccess("提醒已添加")
+        AppToastManager.shared.showSuccess(Copy.text("reminder.added"))
         isPresented = false
     }
 }
@@ -319,7 +315,7 @@ struct EditReminderSheet: View {
     @State private var reminderManager = MedicationReminderManager.shared
     
     @State private var medicationName: String
-    @State private var dosage: Double
+    @State private var doseInput: String
     @State private var unit: String
     @State private var times: [Date]
     @State private var weekdays: Set<Int>
@@ -330,7 +326,7 @@ struct EditReminderSheet: View {
         self.reminder = reminder
         self._isPresented = isPresented
         _medicationName = State(initialValue: reminder.medicationName)
-        _dosage = State(initialValue: reminder.dosage)
+        _doseInput = State(initialValue: reminder.dosage == 0 ? "" : DoseText.string(reminder.dosage))
         _unit = State(initialValue: reminder.unit)
         _times = State(initialValue: reminder.times)
         _weekdays = State(initialValue: Set(reminder.weekdays))
@@ -340,13 +336,13 @@ struct EditReminderSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("药物信息") {
-                    TextField("药物名称", text: $medicationName)
+                Section(Copy.text("med.info")) {
+                    TextField(Copy.text("med.name"), text: $medicationName)
                     
                     HStack {
-                        Text("剂量")
+                        Text(Copy.text("med.dose"))
                         Spacer()
-                        TextField("0", value: $dosage, format: .number)
+                        TextField("0", text: $doseInput)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
@@ -355,14 +351,10 @@ struct EditReminderSheet: View {
                     }
                 }
                 
-                Section("提醒时间") {
+                Section(Copy.text("reminder.times")) {
                     ForEach(Array(times.enumerated()), id: \.offset) { index, time in
                         HStack {
-                            Text({
-                                let f = DateFormatter()
-                                f.dateFormat = "HH:mm"
-                                return f.string(from: time)
-                            }())
+                            Text(time.shortTime())
                             
                             Spacer()
                             
@@ -390,12 +382,12 @@ struct EditReminderSheet: View {
                     }
                 }
                 
-                Section("重复") {
-                    Toggle("每天提醒", isOn: $isEveryDay)
+                Section(Copy.text("reminder.repeat")) {
+                    Toggle(Copy.text("reminder.daily"), isOn: $isEveryDay)
                     
                     if !isEveryDay {
-                        let weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
-                        ForEach(1...7, id: \.self) { day in
+                        let weekdayNames = WeekLayout.labels()
+                        ForEach(WeekLayout.order(first: Calendar.current.firstWeekday), id: \.self) { day in
                             HStack {
                                 Text(weekdayNames[day - 1])
                                 Spacer()
@@ -417,26 +409,26 @@ struct EditReminderSheet: View {
                 }
                 
                 Section {
-                    Button("删除提醒", role: .destructive) {
+                    Button(Copy.text("reminder.delete"), role: .destructive) {
                         reminderManager.removeReminder(reminder)
-                        AppToastManager.shared.showSuccess("提醒已删除")
+                        AppToastManager.shared.showSuccess(Copy.text("reminder.removed"))
                         isPresented = false
                     }
                 }
             }
-            .navigationTitle("编辑提醒")
+            .navigationTitle(Copy.text("reminder.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         isPresented = false
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveChanges()
                     }
-                    .disabled(medicationName.isEmpty || times.isEmpty)
+                    .disabled(medicationName.isEmpty || times.isEmpty || (!isEveryDay && weekdays.isEmpty) || DoseText.optionalDose(doseInput) == nil)
                 }
             }
         }
@@ -445,12 +437,12 @@ struct EditReminderSheet: View {
     private func saveChanges() {
         var updated = reminder
         updated.medicationName = medicationName
-        updated.dosage = dosage
+        updated.dosage = DoseText.optionalDose(doseInput) ?? 0
         updated.unit = unit
         updated.times = times
         updated.weekdays = isEveryDay ? [] : Array(weekdays)
         reminderManager.updateReminder(updated)
-        AppToastManager.shared.showSuccess("提醒已更新")
+        AppToastManager.shared.showSuccess(Copy.text("reminder.updated"))
         isPresented = false
     }
 }

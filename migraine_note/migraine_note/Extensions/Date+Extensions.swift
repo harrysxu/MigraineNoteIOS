@@ -8,127 +8,114 @@
 import Foundation
 
 extension Date {
-    // MARK: - 智能日期格式化
-    
-    /// 智能日期格式：今天/昨天/MM月dd日 HH:mm
-    func smartFormatted() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        
+    /// Date formatters may round the last fraction of a day up to midnight.
+    /// Use only for presentation. The actual query keeps its full precision.
+    var displaySecond: Date {
+        Date(timeIntervalSinceReferenceDate: timeIntervalSinceReferenceDate.rounded(.down))
+    }
+
+    /// Locale-aware diary date for display in the current interface language.
+    func smartFormatted(locale: Locale = AppLanguage.dateLocale) -> String {
         let calendar = Calendar.current
+        let language = AppLanguage.matching(locale) ?? .simplified
+        let time = formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale,
+                                              calendar: calendar, timeZone: calendar.timeZone))
         if calendar.isDateInToday(self) {
-            formatter.dateFormat = "今天 HH:mm"
-        } else if calendar.isDateInYesterday(self) {
-            formatter.dateFormat = "昨天 HH:mm"
-        } else {
-            formatter.dateFormat = "MM月dd日 HH:mm"
+            return "\(Copy.text("date.today", in: language)) \(time)"
         }
-        
-        return formatter.string(from: self)
+        if calendar.isDateInYesterday(self) {
+            return "\(Copy.text("date.yesterday", in: language)) \(time)"
+        }
+        return formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale,
+                                          calendar: calendar, timeZone: calendar.timeZone))
     }
-    
-    /// 短时间格式：HH:mm
-    func shortTime() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: self)
+
+    /// Locale-aware time for display. Compact export formats below remain stable.
+    func shortTime(locale: Locale = AppLanguage.dateLocale) -> String {
+        let calendar = Calendar.current
+        return formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale,
+                                          calendar: calendar, timeZone: calendar.timeZone))
     }
-    
-    /// 完整日期：yyyy年MM月dd日
-    func fullDate() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年MM月dd日"
-        return formatter.string(from: self)
+
+    /// Locale-aware date for display.
+    func fullDate(locale: Locale = AppLanguage.dateLocale) -> String {
+        let calendar = Calendar.current
+        return displaySecond.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: locale,
+                                          calendar: calendar, timeZone: calendar.timeZone))
     }
-    
-    /// 完整日期时间：yyyy年MM月dd日 HH:mm
-    func fullDateTime() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年MM月dd日 HH:mm"
-        return formatter.string(from: self)
+
+    /// Locale-aware date and time for display.
+    func fullDateTime(locale: Locale = AppLanguage.dateLocale) -> String {
+        let calendar = Calendar.current
+        return displaySecond.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: locale,
+                                          calendar: calendar, timeZone: calendar.timeZone))
     }
-    
-    /// 月份标题：yyyy年M月
-    func monthTitle() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年M月"
-        return formatter.string(from: self)
+
+    /// Locale-aware month heading for calendar navigation.
+    func monthTitle(locale: Locale = AppLanguage.dateLocale) -> String {
+        let base = Date.FormatStyle().locale(locale)
+        return formatted(base.year().month(.wide))
     }
-    
-    /// 月份名称：1月、2月...
-    func monthName() -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "M月"
-        return formatter.string(from: self)
+
+    /// Locale-aware month name.
+    func monthName(locale: Locale = AppLanguage.dateLocale) -> String {
+        let base = Date.FormatStyle().locale(locale)
+        return formatted(base.month(locale.language.languageCode?.identifier == "zh" ? .abbreviated : .wide))
     }
-    
-    /// 紧凑日期格式（用于文件名等）：yyyyMMdd
+
+    /// Compact date format used by existing filenames and compatibility paths.
     func compactDate() -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .current
         formatter.dateFormat = "yyyyMMdd"
-        return formatter.string(from: self)
+        return formatter.string(from: displaySecond)
     }
-    
-    /// 紧凑日期时间格式（用于报告）：MM/dd HH:mm
+
+    /// Stable report table timestamp retained for existing exported documents.
     func compactDateTime() -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "MM/dd HH:mm"
-        return formatter.string(from: self)
+        return formatter.string(from: displaySecond)
     }
-    
-    /// 年月日格式（用于报告）：yyyy-MM-dd HH:mm
+
+    /// Stable CSV/PDF generation timestamp retained for existing files.
     func reportDateTime() -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
-        return formatter.string(from: self)
+        return formatter.string(from: displaySecond)
     }
-    
-    /// 简洁日期格式：MM.dd HH:mm
+
+    /// Compact date and time for a stable report layout.
     func briefDateTime() -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "MM.dd HH:mm"
-        return formatter.string(from: self)
+        return formatter.string(from: displaySecond)
     }
-    
-    /// 获取年份：yyyy
+
     var year: Int {
-        return Calendar.current.component(.year, from: self)
+        Calendar.current.component(.year, from: self)
     }
-    
-    /// 年份标题：yyyy年
-    func yearTitle() -> String {
-        return "\(year)年"
+
+    func yearTitle(locale: Locale = AppLanguage.dateLocale) -> String {
+        let base = Date.FormatStyle().locale(locale)
+        return formatted(base.year())
     }
-    
-    // MARK: - 日期范围处理
-    
-    /// 获取当天的开始时间（00:00:00）
+
     func startOfDay() -> Date {
-        return Calendar.current.startOfDay(for: self)
+        Calendar.current.startOfDay(for: self)
     }
-    
-    /// 获取当天的结束时间（23:59:59.999）
-    func endOfDay() -> Date {
-        let calendar = Calendar.current
-        let startOfNextDay = calendar.date(byAdding: .day, value: 1, to: startOfDay())!
-        return startOfNextDay.addingTimeInterval(-0.001)
+
+    func endOfDay(calendar: Calendar = .current) -> Date {
+        guard let startOfNextDay = calendar.dateInterval(of: .day, for: self)?.end else { return self }
+        return Date(timeIntervalSinceReferenceDate: startOfNextDay.timeIntervalSinceReferenceDate.nextDown)
     }
-    
-    /// 规范化日期范围：确保结束日期包含完整的一天
-    /// - Parameters:
-    ///   - start: 开始日期
-    ///   - end: 结束日期
-    /// - Returns: 规范化后的日期范围，开始日期为当天00:00:00，结束日期为当天23:59:59.999
+
     static func normalizedDateRange(start: Date, end: Date) -> (start: Date, end: Date) {
-        return (start.startOfDay(), end.endOfDay())
+        (start.startOfDay(), end.endOfDay())
     }
 }

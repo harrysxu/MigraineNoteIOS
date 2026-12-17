@@ -33,13 +33,13 @@ class MenstrualCycleManager {
     /// 请求 HealthKit 经期数据权限
     func requestAuthorization() async -> Bool {
         guard isAvailable else {
-            errorMessage = "此设备不支持 Apple 健康（HealthKit）功能"
+            errorMessage = Copy.text("cycle.unavailable")
             return false
         }
         
         // 需要读取的数据类型
         guard let menstrualFlowType = HKCategoryType.categoryType(forIdentifier: .menstrualFlow) else {
-            errorMessage = "无法访问 Apple 健康中的经期数据类型"
+            errorMessage = Copy.text("cycle.empty")
             return false
         }
         
@@ -53,7 +53,7 @@ class MenstrualCycleManager {
             return true
         } catch {
             await MainActor.run {
-                errorMessage = "授权失败: \(error.localizedDescription)"
+                errorMessage = error.localizedDescription
                 isAuthorized = false
             }
             return false

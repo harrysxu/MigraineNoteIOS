@@ -79,15 +79,15 @@ enum LabelCategory: String, CaseIterable {
     var displayName: String {
         switch self {
         case .symptom:
-            return "症状"
+            return Copy.text("record.symptoms")
         case .trigger:
-            return "诱因"
+            return Copy.text("label.trigger")
         case .painQuality:
-            return "疼痛性质"
+            return Copy.text("record.painQuality")
         case .intervention:
-            return "非药物干预"
+            return Copy.text("record.intervention")
         case .aura:
-            return "先兆类型"
+            return Copy.text("record.auraType")
         }
     }
     
@@ -116,9 +116,9 @@ enum SymptomSubcategory: String {
     var displayName: String {
         switch self {
         case .western:
-            return "西医症状"
+            return Copy.text("label.western")
         case .tcm:
-            return "中医症状"
+            return Copy.text("record.tcmSymptoms")
         }
     }
 }

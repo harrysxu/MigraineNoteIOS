@@ -39,10 +39,10 @@ struct SymptomLabelEditor: View {
                         HStack {
                             Image(systemName: "info.circle.fill")
                                 .foregroundStyle(AppColors.primary)
-                            Text("症状标签管理")
+                            Text(Copy.text("label.symptom"))
                                 .font(.headline)
                         }
-                        Text("默认标签可以隐藏但不能删除，自定义标签可以随时修改和删除。")
+                        Text(Copy.text("label.symptomHint"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -51,7 +51,7 @@ struct SymptomLabelEditor: View {
                 
                 // 西医症状
                 labelSection(
-                    title: "西医症状",
+                    title: Copy.text("label.western"),
                     icon: "stethoscope",
                     labels: westernSymptoms,
                     subcategory: .western
@@ -59,7 +59,7 @@ struct SymptomLabelEditor: View {
                 
                 // 中医症状
                 labelSection(
-                    title: "中医症状",
+                    title: Copy.text("record.tcmSymptoms"),
                     icon: "leaf.fill",
                     labels: tcmSymptoms,
                     subcategory: .tcm
@@ -87,8 +87,8 @@ struct SymptomLabelEditor: View {
         .sheet(isPresented: $showAddSheet) {
             AddSymptomLabelSheet()
         }
-        .alert("错误", isPresented: $showError) {
-            Button("确定", role: .cancel) {}
+        .alert(Copy.text("common.error"), isPresented: $showError) {
+            Button(Copy.text("common.confirm"), role: .cancel) {}
         } message: {
             Text(errorMessage)
         }
@@ -159,9 +159,9 @@ struct AddSymptomLabelSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("标签信息") {
+                Section(Copy.text("label.info")) {
                     VStack(alignment: .leading, spacing: 4) {
-                        TextField("症状名称", text: $labelName)
+                        TextField(Copy.text("label.symptomName"), text: $labelName)
                             .onChange(of: labelName) { _, newValue in
                                 // 限制输入长度
                                 if newValue.count > maxLabelLength {
@@ -177,37 +177,37 @@ struct AddSymptomLabelSheet: View {
                         }
                     }
                     
-                    Picker("类型", selection: $selectedSubcategory) {
-                        Text("西医症状").tag(SymptomSubcategory.western)
-                        Text("中医症状").tag(SymptomSubcategory.tcm)
+                    Picker(Copy.text("history.type"), selection: $selectedSubcategory) {
+                        Text(Copy.text("label.western")).tag(SymptomSubcategory.western)
+                        Text(Copy.text("record.tcmSymptoms")).tag(SymptomSubcategory.tcm)
                     }
                     .pickerStyle(.segmented)
                 }
                 
                 Section {
-                    Text("添加后，该症状将出现在记录流程的症状选择界面。标签长度限制为\(maxLabelLength)个字符。")
+                    Text(Copy.format("label.limit", Int64(maxLabelLength)))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
             }
-            .navigationTitle("添加症状标签")
+            .navigationTitle(Copy.text("label.symptomAdd"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveLabel()
                     }
                     .disabled(labelName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .alert("错误", isPresented: $showError) {
-                Button("确定", role: .cancel) {}
+            .alert(Copy.text("common.error"), isPresented: $showError) {
+                Button(Copy.text("common.confirm"), role: .cancel) {}
             } message: {
                 Text(errorMessage)
             }

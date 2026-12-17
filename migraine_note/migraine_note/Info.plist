@@ -2,16 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+		<string>zh-Hant</string>
+		<string>ja</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>我们需要您的位置信息来记录当地天气状况，方便您回顾头痛记录时的环境信息</string>
+	<string>允许后，头痛管家会用您的位置向 Apple 查询当地天气和地名，方便回顾发作时的环境。查看报告示例无需定位。</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>「头痛管家」需要读取您的经期数据（通过 Apple 健康 HealthKit），用于和头痛记录做时间对照。所有数据仅在本地处理，不会上传到任何服务器。</string>
+	<string>头痛管家仅在您允许后读取 Apple 健康中的经期数据，在本机与头痛记录做时间对照。查看报告示例无需授权。</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>「头痛管家」当前仅读取 Apple 健康（HealthKit）中的经期数据，用于和头痛记录做时间对照。所有数据仅在本地处理，不会上传到任何服务器。</string>
+	<string>头痛管家仅在本机对照经期数据和头痛记录，不会向 Apple 健康写入数据。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>

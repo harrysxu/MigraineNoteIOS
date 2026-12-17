@@ -86,8 +86,10 @@ enum LucideIcon: String, CaseIterable {
     
     /// 图标图片（从Assets加载）
     var image: Image {
-        // 首先尝试从Lucide文件夹加载
-        Image("Lucide/\(rawValue)")
+        if let artwork = UIImage(named: "Lucide/\(rawValue)") {
+            return Image(uiImage: artwork)
+        }
+        return Image(systemName: sfSymbolFallback)
     }
     
     /// SF Symbols后备图标（当Lucide图标不存在时使用）
@@ -129,9 +131,9 @@ enum LucideIcon: String, CaseIterable {
         case .cloudRain: return "cloud.rain.fill"
         case .wind: return "wind"
         case .smile: return "face.smiling"
-        case .frown: return "face.frowning"
+        case .frown: return "person.crop.circle.badge.exclamationmark"
         case .meh: return "face.dashed"
-            
+
         // 界面操作
         case .plus: return "plus"
         case .minus: return "minus"

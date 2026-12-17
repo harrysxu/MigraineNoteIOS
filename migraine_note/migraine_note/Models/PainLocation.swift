@@ -60,6 +60,22 @@ enum PainLocation: String, Codable, CaseIterable, Identifiable {
         }
     }
     
+    var shortName: String {
+        switch self {
+        case .forehead: return "前额"
+        case .leftTemple: return "左颞"
+        case .rightTemple: return "右颞"
+        case .occipital: return "枕部"
+        case .vertex: return "头顶"
+        case .leftOrbit: return "左眼"
+        case .rightOrbit: return "右眼"
+        case .leftParietal: return "左顶"
+        case .rightParietal: return "右顶"
+        case .neck: return "颈部"
+        case .wholehead: return "全头"
+        }
+    }
+
     /// 简短描述
     var shortDescription: String {
         switch self {
@@ -86,6 +102,29 @@ enum PainLocation: String, Codable, CaseIterable, Identifiable {
         case .wholehead:
             return "全头"
         }
+    }
+}
+
+extension PainLocation {
+    func localizedName(in language: AppLanguage = .current) -> String {
+        language.text("pain.\(rawValue)", table: "Localizable")
+    }
+
+    func localizedShortName(in language: AppLanguage = .current) -> String {
+        let key = switch self {
+        case .forehead: "pain.short.forehead"
+        case .leftTemple: "pain.short.leftTemple"
+        case .rightTemple: "pain.short.rightTemple"
+        case .leftOrbit: "pain.short.leftOrbit"
+        case .rightOrbit: "pain.short.rightOrbit"
+        case .leftParietal: "pain.short.leftParietal"
+        case .rightParietal: "pain.short.rightParietal"
+        case .vertex: "pain.short.vertex"
+        case .occipital: "pain.short.occipital"
+        case .neck: "pain.short.neck"
+        case .wholehead: "pain.short.wholehead"
+        }
+        return language.text(key, table: "Localizable")
     }
 }
 
@@ -119,9 +158,15 @@ enum HeadViewDirection: String, CaseIterable, Identifiable {
         case .back:
             return [.occipital, .neck, .vertex]
         case .left:
-            return [.leftTemple, .leftOrbit, .leftParietal, .vertex]
+            return [.vertex, .forehead, .leftParietal, .leftTemple, .leftOrbit, .occipital, .neck]
         case .right:
-            return [.rightTemple, .rightOrbit, .rightParietal, .vertex]
+            return [.vertex, .forehead, .rightParietal, .rightTemple, .rightOrbit, .occipital, .neck]
         }
+    }
+}
+
+extension HeadViewDirection {
+    func localizedName(in language: AppLanguage = .current) -> String {
+        language.text("map.\(rawValue)", table: "Localizable")
     }
 }

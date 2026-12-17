@@ -36,8 +36,8 @@ struct SyncLogEntry: Codable, Identifiable {
         
         var displayText: String {
             switch self {
-            case .upload:   return "上传"
-            case .download: return "下载"
+            case .upload:   return Copy.text("cloud.send")
+            case .download: return Copy.text("cloud.receive")
             }
         }
         
@@ -480,19 +480,19 @@ class CloudKitManager {
         var displayText: String {
             switch self {
             case .unknown:
-                return "检查中..."
+                return Copy.text("cloud.check")
             case .disabled:
-                return "同步已关闭"
+                return Copy.text("cloud.disabled")
             case .available:
-                return "iCloud同步已启用"
+                return Copy.text("cloud.active")
             case .notSignedIn:
-                return "未登录iCloud"
+                return Copy.text("cloud.signIn")
             case .syncing:
-                return "正在同步..."
+                return Copy.text("cloud.progress")
             case .syncCompleted:
-                return "同步完成"
+                return Copy.text("cloud.done")
             case .syncFailed:
-                return "同步失败"
+                return Copy.text("cloud.error")
             }
         }
         
@@ -535,36 +535,14 @@ class CloudKitManager {
 // MARK: - 同步时间中文格式化
 
 extension Date {
-    /// 中文相对时间描述（用于同步状态卡片副标题）
     var syncRelativeString: String {
-        let interval = Date().timeIntervalSince(self)
-        
-        if interval < 60 {
-            return "刚刚"
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return "\(minutes)分钟前"
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return "\(hours)小时前"
-        } else if interval < 172800 {
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "zh_CN")
-            formatter.dateFormat = "昨天 HH:mm"
-            return formatter.string(from: self)
-        } else {
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "zh_CN")
-            formatter.dateFormat = "M月d日 HH:mm"
-            return formatter.string(from: self)
-        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = .current
+        formatter.dateTimeStyle = .named
+        return formatter.localizedString(for: self, relativeTo: Date())
     }
-    
-    /// 中文完整时间（用于同步时间详情行）
+
     var syncAbsoluteString: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年M月d日 HH:mm:ss"
-        return formatter.string(from: self)
+        formatted(date: .long, time: .standard)
     }
 }

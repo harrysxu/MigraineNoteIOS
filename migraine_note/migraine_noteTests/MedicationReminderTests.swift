@@ -5,11 +5,79 @@
 //  用药提醒功能单元测试
 //
 
+import UserNotifications
 import XCTest
 @testable import migraine_note
 
+@MainActor
 final class MedicationReminderTests: XCTestCase {
     
+    private final class TestCenter: PendingReminderCenter {
+        var status = UNAuthorizationStatus.authorized
+        var pending: [String: UNNotificationRequest] = [:]
+        var updates: [String] = []
+        var reads = 0
+
+        func authorization() async -> UNAuthorizationStatus { status }
+
+        func pendingNotificationRequests() async -> [UNNotificationRequest] {
+            reads += 1
+            return Array(pending.values)
+        }
+
+        func add(_ request: UNNotificationRequest) async throws {
+            updates.append(request.identifier)
+            pending[request.identifier] = request
+        }
+    }
+
+    func testLanguageRefreshOnlyReplacesAuthorizedPendingRecurringRequests() async throws {
+        let manager = MedicationReminderManager.shared
+        let previous = manager.reminders
+        defer { manager.reminders = previous }
+        let time = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        var active = MedicationReminder(medicationName: "虚构药 A", dosage: 1.25, unit: "mg",
+                                        times: [time, time.addingTimeInterval(3600)], weekdays: [1, 2])
+        var disabled = MedicationReminder(medicationName: "虚构药 B", times: [time])
+        let center = TestCenter()
+        let original = MedicationReminderManager.requests(for: active, language: .simplified)
+        let disabledRequest = try XCTUnwrap(MedicationReminderManager.requests(for: disabled, language: .simplified).first)
+        disabled.isEnabled = false
+        // One request is no longer pending, another is not a repeating calendar notification.
+        let oneShot = UNNotificationRequest(identifier: original[2].identifier, content: original[2].content,
+                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 90, repeats: false))
+        for request in [original[0], original[1], oneShot, disabledRequest] {
+            center.pending[request.identifier] = request
+        }
+        let originalIDs = Set(center.pending.keys)
+        // The existing trigger is authoritative even if the local timezone changed.
+        active.times[0].addTimeInterval(7200)
+        manager.reminders = [active, disabled]
+        for status in [UNAuthorizationStatus.denied, .notDetermined] {
+            center.status = status
+            await manager.refreshPendingLanguage(center: center, language: .english)
+        }
+        XCTAssertEqual(center.reads, 0)
+        XCTAssertTrue(center.updates.isEmpty)
+        center.status = .authorized
+        for language in [AppLanguage.english, .japanese, .traditional, .simplified] {
+            center.updates.removeAll()
+            for _ in 0..<2 {
+                await manager.refreshPendingLanguage(center: center, language: language, locale: language.locale)
+            }
+            XCTAssertEqual(Set(center.pending.keys), originalIDs)
+            XCTAssertEqual(center.updates, original.prefix(2).map(\.identifier))
+            for request in original.prefix(2) {
+                let updated = try XCTUnwrap(center.pending[request.identifier])
+                XCTAssertEqual(updated.trigger, request.trigger)
+                XCTAssertEqual(updated.content.title, language.text("reminder.title"))
+                XCTAssertEqual(updated.content.body, "虚构药 A 1.25mg")
+            }
+        }
+        XCTAssertEqual(center.pending[oneShot.identifier], oneShot)
+        XCTAssertEqual(center.pending[disabledRequest.identifier], disabledRequest)
+    }
+
     // MARK: - MedicationReminder Model Tests
     
     func testMedicationReminderInit() {
@@ -36,7 +104,7 @@ final class MedicationReminderTests: XCTestCase {
             weekdays: []
         )
         
-        XCTAssertEqual(reminder.repeatDescription, "每天")
+        XCTAssertEqual(reminder.repeatDescription, Copy.text("reminder.everyDay"))
     }
     
     func testRepeatDescription_SpecificDays() {
@@ -45,7 +113,10 @@ final class MedicationReminderTests: XCTestCase {
             weekdays: [2, 4, 6] // 周一、周三、周五
         )
         
-        XCTAssertEqual(reminder.repeatDescription, "周一、周三、周五")
+        let symbols = Calendar.current.shortStandaloneWeekdaySymbols
+        let separator = AppLanguage.current == .english ? ", " : "、"
+        XCTAssertEqual(reminder.repeatDescription, [symbols[1], symbols[3], symbols[5]].joined(separator: separator))
+        XCTAssertEqual(reminder.weekdays, [2, 4, 6])
     }
     
     func testRepeatDescription_Weekend() {
@@ -54,7 +125,11 @@ final class MedicationReminderTests: XCTestCase {
             weekdays: [1, 7] // 周日、周六
         )
         
-        XCTAssertEqual(reminder.repeatDescription, "周日、周六")
+        let symbols = Calendar.current.shortStandaloneWeekdaySymbols
+        let order = Calendar.current.firstWeekday == 1 ? [symbols[0], symbols[6]] : [symbols[6], symbols[0]]
+        let separator = AppLanguage.current == .english ? ", " : "、"
+        XCTAssertEqual(reminder.repeatDescription, order.joined(separator: separator))
+        XCTAssertEqual(reminder.weekdays, [1, 7])
     }
     
     func testTimeDescription() {
@@ -67,8 +142,8 @@ final class MedicationReminderTests: XCTestCase {
         )
         
         let desc = reminder.timeDescription
-        XCTAssertTrue(desc.contains("08:30"))
-        XCTAssertTrue(desc.contains("20:00"))
+        XCTAssertTrue(desc.contains(time1.shortTime()))
+        XCTAssertTrue(desc.contains(time2.shortTime()))
     }
     
     func testMedicationReminderCodable() throws {

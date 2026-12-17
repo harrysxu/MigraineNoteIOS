@@ -82,6 +82,10 @@ final class MedicationLog {
         let unitStr = unit ?? medication?.unit ?? "mg"
         return "\(self.dosage)\(unitStr)"
     }
+
+    var localizedDosageString: String {
+        DoseText.string(dosage) + (unit ?? medication?.unit ?? "mg")
+    }
     
     // 便捷属性：药物名称
     var displayName: String {

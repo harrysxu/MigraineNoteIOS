@@ -10,6 +10,21 @@ import SwiftData
 @testable import migraine_note
 
 final class WeatherSnapshotTests: XCTestCase {
+    func testCachedWeatherCanBeAttachedToDifferentRecords() {
+        let weather = WeatherSnapshot()
+        weather.pressure = 1010
+        weather.humidity = 0.55
+        weather.location = "模拟位置"
+        let second = weather.detachedCopy()
+        XCTAssertNotEqual(weather.id, second.id)
+        XCTAssertEqual(weather.timestamp, second.timestamp)
+        XCTAssertEqual(weather.pressure, second.pressure)
+        XCTAssertEqual(weather.location, second.location)
+        XCTAssertNil(second.attackRecord)
+        second.humidity = 0.3
+        XCTAssertEqual(weather.humidity, 0.55)
+    }
+
     
     // MARK: - 初始化测试
     
@@ -134,7 +149,7 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.pressureTrend = .falling
         
         XCTAssertNotNil(snapshot.riskWarning)
-        XCTAssertTrue(snapshot.riskWarning!.contains("气压下降明显"))
+        XCTAssertEqual(snapshot.riskWarning, Copy.text("weather.pressureNote"))
     }
     
     func testRiskWarning_HighHumidity_ReturnsWarning() {
@@ -144,7 +159,7 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.temperature = 25
         
         XCTAssertNotNil(snapshot.riskWarning)
-        XCTAssertTrue(snapshot.riskWarning!.contains("高湿度"))
+        XCTAssertEqual(snapshot.riskWarning, Copy.text("weather.humidityNote"))
     }
     
     func testRiskWarning_HighTemperature_ReturnsWarning() {
@@ -153,7 +168,7 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.humidity = 50
         snapshot.pressure = 1013
         
-        XCTAssertTrue(snapshot.riskWarning!.contains("高温"))
+        XCTAssertEqual(snapshot.riskWarning, Copy.text("weather.heatNote"))
     }
     
     func testRiskWarning_LowTemperature_ReturnsWarning() {
@@ -162,7 +177,7 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.humidity = 50
         snapshot.pressure = 1013
         
-        XCTAssertTrue(snapshot.riskWarning!.contains("保暖"))
+        XCTAssertEqual(snapshot.riskWarning, Copy.text("weather.coldNote"))
     }
     
     // MARK: - warnings 数组测试
@@ -194,13 +209,28 @@ final class WeatherSnapshotTests: XCTestCase {
         snapshot.humidity = 50
         snapshot.pressure = 1013
         
-        let hasHighTemp = snapshot.warnings.contains { $0.contains("高温") }
-        let hasLowTemp = snapshot.warnings.contains { $0.contains("保暖") }
+        let hasHighTemp = snapshot.warnings.contains(Copy.text("weather.heatNote"))
+        let hasLowTemp = snapshot.warnings.contains(Copy.text("weather.coldNote"))
         
         XCTAssertTrue(hasHighTemp)
         XCTAssertFalse(hasLowTemp)
     }
     
+    func testWeatherTranslationKeepsOriginalValueAndPlace() {
+        let snapshot = WeatherSnapshot()
+        snapshot.condition = "雷阵雨"
+        snapshot.location = "Fixture 霧"
+        XCTAssertEqual(WeatherSnapshot.conditionName(snapshot.condition, in: .english), "Thunderstorms")
+        XCTAssertEqual(WeatherSnapshot.conditionName(snapshot.condition, in: .japanese), "雷雨")
+        XCTAssertEqual(WeatherSnapshot.conditionName(snapshot.condition, in: .traditional), "雷陣雨")
+        XCTAssertEqual(snapshot.condition, "雷阵雨")
+        for language in AppLanguage.allCases {
+            XCTAssertEqual(WeatherSnapshot.conditionName(snapshot.location, in: language), "Fixture 霧")
+        }
+        XCTAssertEqual(PressureTrend.falling.localizedName(in: .english), "Falling")
+        XCTAssertEqual(PressureTrend.falling.rawValue, "下降")
+    }
+
     // MARK: - PressureTrend 枚举测试
     
     func testPressureTrend_AllCases() {

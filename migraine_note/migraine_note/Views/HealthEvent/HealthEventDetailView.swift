@@ -40,11 +40,11 @@ struct HealthEventDetailView: View {
                 .padding(16)
             }
             .background(Color.backgroundPrimary.ignoresSafeArea())
-            .navigationTitle("事件详情")
+            .navigationTitle(Copy.text("event.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(Copy.text("common.done")) {
                         dismiss()
                     }
                 }
@@ -66,17 +66,17 @@ struct HealthEventDetailView: View {
                     .clipShape(Circle())
                 
                 // 事件类型
-                Text(event.eventType.rawValue)
+                Text(event.eventType.localizedName)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                 
                 // 日期时间
                 VStack(spacing: 4) {
-                    Text(event.eventDate.formatted(date: .long, time: .omitted))
+                    Text(event.eventDate.fullDate())
                         .font(.body)
                         .foregroundStyle(Color.textSecondary)
                     
-                    Text(event.eventDate.formatted(date: .omitted, time: .shortened))
+                    Text(event.eventDate.shortTime())
                         .font(.subheadline)
                         .foregroundStyle(Color.textTertiary)
                 }
@@ -94,14 +94,14 @@ struct HealthEventDetailView: View {
                 HStack {
                     Image(systemName: "pills.fill")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("用药信息")
+                    Text(Copy.text("event.details"))
                         .font(.headline)
                 }
                 
                 Divider()
                 
                 if event.medicationLogs.isEmpty {
-                    Text("暂无用药信息")
+                    Text(Copy.text("event.missing"))
                         .font(.subheadline)
                         .foregroundStyle(Color.textTertiary)
                 } else {
@@ -110,19 +110,19 @@ struct HealthEventDetailView: View {
                             VStack(spacing: 12) {
                                 if event.medicationLogs.count > 1 {
                                     HStack {
-                                        Text("药物 \(index + 1)")
+                                        Text(Copy.format("event.medicationIndex", Int64(index + 1)))
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(Color.textSecondary)
                                         Spacer()
                                     }
                                 }
                                 
-                                InfoRow(label: "药物名称", value: medLog.displayName)
-                                InfoRow(label: "剂量", value: medLog.dosageString)
-                                InfoRow(label: "服用时间", value: medLog.timeTaken.formatted(date: .omitted, time: .shortened))
+                                InfoRow(label: Copy.text("med.name"), value: medLog.localizedName())
+                                InfoRow(label: Copy.text("med.dose"), value: medLog.localizedDosageString)
+                                InfoRow(label: Copy.text("med.when"), value: medLog.timeTaken.shortTime())
                                 
                                 if let medication = medLog.medication {
-                                    InfoRow(label: "药物分类", value: medication.category.rawValue)
+                                    InfoRow(label: Copy.text("event.category"), value: medication.category.localizedName)
                                 }
                             }
                             
@@ -144,7 +144,7 @@ struct HealthEventDetailView: View {
                 HStack {
                     Image(systemName: "leaf.fill")
                         .foregroundStyle(Color.statusSuccess)
-                    Text("治疗信息")
+                    Text(Copy.text("event.treatmentInfo"))
                         .font(.headline)
                 }
                 
@@ -152,12 +152,12 @@ struct HealthEventDetailView: View {
                 
                 VStack(spacing: 12) {
                     if let type = event.tcmTreatmentType {
-                        InfoRow(label: "治疗类型", value: type)
+                        InfoRow(label: Copy.text("event.treatment"), value: type)
                     }
                     
                     if let duration = event.tcmDuration, duration > 0 {
                         let minutes = Int(duration / 60)
-                        InfoRow(label: "治疗时长", value: "\(minutes)分钟")
+                        InfoRow(label: Copy.text("event.duration"), value: Copy.counted("unit.minutes", minutes))
                     }
                 }
             }
@@ -172,7 +172,7 @@ struct HealthEventDetailView: View {
                 HStack {
                     Image(systemName: "cross.case.fill")
                         .foregroundStyle(Color.statusInfo)
-                    Text("手术信息")
+                    Text(Copy.text("event.surgery"))
                         .font(.headline)
                 }
                 
@@ -180,15 +180,15 @@ struct HealthEventDetailView: View {
                 
                 VStack(spacing: 12) {
                     if let name = event.surgeryName {
-                        InfoRow(label: "手术名称", value: name)
+                        InfoRow(label: Copy.text("event.procedure"), value: name)
                     }
                     
                     if let hospital = event.hospitalName {
-                        InfoRow(label: "医院", value: hospital)
+                        InfoRow(label: Copy.text("event.hospital"), value: hospital)
                     }
                     
                     if let doctor = event.doctorName {
-                        InfoRow(label: "医生", value: doctor)
+                        InfoRow(label: Copy.text("event.doctor"), value: doctor)
                     }
                 }
             }
@@ -203,7 +203,7 @@ struct HealthEventDetailView: View {
                 HStack {
                     Image(systemName: "note.text")
                         .foregroundStyle(Color.accentSecondary)
-                    Text("备注")
+                    Text(Copy.text("detail.notes"))
                         .font(.headline)
                 }
                 

@@ -18,7 +18,7 @@ struct LoadingView: View {
         case progress    // 系统进度条
     }
     
-    init(message: String = "加载中...", style: LoadingStyle = .rotating) {
+    init(message: String = Copy.text("premium.loading"), style: LoadingStyle = .rotating) {
         self.message = message
         self.style = style
     }
@@ -28,7 +28,7 @@ struct LoadingView: View {
             switch style {
             case .rotating:
                 if #available(iOS 18.0, *) {
-                    Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90")
+                    Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: 48))
                         .foregroundStyle(
                             LinearGradient(
@@ -205,7 +205,7 @@ struct ErrorStateView: View {
             
             if let retryAction = retryAction {
                 PrimaryButton(
-                    title: "重试",
+                    title: Copy.text("cycle.retry"),
                     action: retryAction
                 )
                 .frame(maxWidth: 200)

@@ -132,8 +132,52 @@ final class RecordingViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.canSave)
     }
     
+    @MainActor
+    func testDraftStaysOutOfHistoryUntilSave() async throws {
+        let records = FetchDescriptor<AttackRecord>()
+        viewModel.startRecording()
+        XCTAssertNil(viewModel.currentAttack?.modelContext)
+        XCTAssertEqual(try modelContext.fetchCount(records), 0)
+        viewModel.cancelRecording()
+        XCTAssertEqual(try modelContext.fetchCount(records), 0)
+
+        viewModel.startRecording()
+        viewModel.selectedPainIntensity = 6
+        viewModel.selectedPainLocations = [.forehead]
+        let draftID = viewModel.currentAttack?.id
+        try await viewModel.saveRecording()
+        let saved = try modelContext.fetch(records)
+        XCTAssertEqual(saved.count, 1)
+        XCTAssertEqual(saved.first?.id, draftID)
+        XCTAssertFalse(viewModel.canSave)
+    }
+
+    @MainActor
+    func testInvalidTimeRangeDoesNotOverwriteExistingAttack() async throws {
+        let attack = createAttack(in: modelContext, startTime: dateAgo(days: 1), painIntensity: 5,
+                                  painLocations: [.forehead])
+        viewModel.loadExistingAttack(attack)
+        viewModel.selectedPainIntensity = 9
+        viewModel.isOngoing = false
+        XCTAssertFalse(viewModel.canSave)
+        viewModel.endTime = attack.startTime.addingTimeInterval(-60)
+        XCTAssertFalse(viewModel.canSave)
+        do {
+            try await viewModel.saveRecording()
+            XCTFail("结束时间早于开始时间时不应保存")
+        } catch RecordingViewModel.RecordingError.invalidInput {
+            XCTAssertEqual(attack.painIntensity, 5)
+            XCTAssertNil(attack.endTime)
+        }
+        viewModel.endTime = attack.startTime
+        XCTAssertTrue(viewModel.canSave)
+        try await viewModel.saveRecording()
+        XCTAssertEqual(try modelContext.fetchCount(FetchDescriptor<AttackRecord>()), 1)
+        XCTAssertEqual(attack.painIntensity, 9)
+    }
+
     // MARK: - loadExistingAttack 测试
-    
+
     func testLoadExistingAttack() {
         let attack = createAttack(in: modelContext, startTime: dateAgo(days: 3),
                                    endTime: dateAgo(days: 3).addingTimeInterval(7200),

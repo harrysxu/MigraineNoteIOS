@@ -217,20 +217,9 @@ struct MinimumTouchTargetModifier: ViewModifier {
 extension Int {
     /// 将疼痛强度转换为VoiceOver友好的描述
     var painIntensityDescription: String {
-        switch self {
-        case 0:
-            return "无疼痛"
-        case 1...3:
-            return "轻度疼痛，\(self)分"
-        case 4...6:
-            return "中度疼痛，\(self)分"
-        case 7...9:
-            return "重度疼痛，\(self)分"
-        case 10:
-            return "极重度疼痛，10分"
-        default:
-            return "\(self)分"
-        }
+        guard self > 0 else { return Copy.text("record.notRated") }
+        let score = Copy.format("a11y.score", Int64(self))
+        return score + " · " + PainIntensity(value: self).description
     }
 }
 
@@ -242,15 +231,12 @@ extension TimeInterval {
         let hours = Int(self) / 3600
         let minutes = (Int(self) % 3600) / 60
         
-        var parts: [String] = []
-        if hours > 0 {
-            parts.append("\(hours)小时")
+        if hours > 0, minutes > 0 {
+            return Copy.format("detail.hoursAndMinutes", Int64(hours), Int64(minutes))
         }
-        if minutes > 0 {
-            parts.append("\(minutes)分钟")
-        }
-        
-        return parts.isEmpty ? "少于1分钟" : parts.joined(separator: "")
+        if hours > 0 { return Copy.counted("a11y.hours", hours) }
+        if minutes > 0 { return Copy.counted("unit.minutes", minutes) }
+        return Copy.text("home.lessThanMinute")
     }
 }
 

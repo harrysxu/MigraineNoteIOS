@@ -17,13 +17,13 @@ struct SettingsView: View {
                         SettingRow(
                             icon: themeManager.currentTheme.icon,
                             iconColor: Color.accentPrimary,
-                            title: "主题设置",
-                            subtitle: themeManager.currentTheme.rawValue
+                            title: Copy.text("profile.theme"),
+                            subtitle: themeManager.currentTheme.localizedName
                         )
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text("外观")
+                    Text(Copy.text("prefs.appearance"))
                 }
                 
                 // 数据与隐私
@@ -34,8 +34,8 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "location.fill",
                             iconColor: .blue,
-                            title: "位置服务",
-                            subtitle: "追踪天气诱因"
+                            title: Copy.text("prefs.location"),
+                            subtitle: Copy.text("prefs.conditions")
                         )
                     }
                     .buttonStyle(.plain)
@@ -46,8 +46,8 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "icloud.fill",
                             iconColor: .cyan,
-                            title: "iCloud 同步",
-                            subtitle: "多设备协同"
+                            title: Copy.text("premium.sync"),
+                            subtitle: Copy.text("prefs.multiple")
                         )
                     }
                     .buttonStyle(.plain)
@@ -58,15 +58,15 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "heart.fill",
                             iconColor: .pink,
-                            title: "Apple 健康",
-                            subtitle: "经期数据读取（HealthKit）"
+                            title: Copy.text("profile.health"),
+                            subtitle: Copy.text("prefs.cycle")
                         )
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text("数据与隐私")
+                    Text(Copy.text("profile.privacy"))
                 } footer: {
-                    Text("所有数据存储在您的iCloud私有数据库，仅您本人可访问。")
+                    Text(Copy.text("prefs.storage"))
                 }
                 
                 // 功能设置
@@ -77,8 +77,8 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "tag.fill",
                             iconColor: Color.accentPrimary,
-                            title: "标签管理",
-                            subtitle: "自定义症状、诱因、药物标签"
+                            title: Copy.text("profile.manage"),
+                            subtitle: Copy.text("prefs.customLabels")
                         )
                     }
                     .buttonStyle(.plain)
@@ -89,13 +89,13 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "slider.horizontal.3",
                             iconColor: .purple,
-                            title: "个性化配置",
-                            subtitle: "定制专属体验"
+                            title: Copy.text("prefs.personal"),
+                            subtitle: Copy.text("prefs.personalHint")
                         )
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text("功能设置")
+                    Text(Copy.text("prefs.features"))
                 }
                 
                 // 关于
@@ -106,16 +106,16 @@ struct SettingsView: View {
                         SettingRow(
                             icon: "info.circle.fill",
                             iconColor: .gray,
-                            title: "关于应用",
-                            subtitle: "版本与帮助"
+                            title: Copy.text("prefs.aboutApp"),
+                            subtitle: Copy.text("prefs.help")
                         )
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text("关于")
+                    Text(Copy.text("prefs.about"))
                 }
             }
-            .navigationTitle("设置")
+            .navigationTitle(Copy.text("prefs.settings"))
         }
     }
 }
@@ -169,30 +169,30 @@ struct LocationSettingsView: View {
             Section {
                 InfoCard {
                     VStack(alignment: .leading, spacing: AppSpacing.small) {
-                        Text("位置服务")
+                        Text(Copy.text("prefs.location"))
                             .font(.headline)
                             .foregroundColor(Color.accentPrimary)
-                        Text("允许访问位置信息以获取天气数据，帮助分析环境诱因。")
+                        Text(Copy.text("prefs.locationInfo"))
                             .font(.body)
                             .foregroundColor(.secondary)
                     }
                 }
             }
             
-            Section("功能说明") {
-                Label("记录发作时的天气状况", systemImage: "cloud.sun.fill")
-                Label("气压变化趋势分析", systemImage: "gauge.high")
-                Label("湿度和温度追踪", systemImage: "thermometer.medium")
+            Section(Copy.text("prefs.uses")) {
+                Label(Copy.text("prefs.weather"), systemImage: "cloud.sun.fill")
+                Label(Copy.text("prefs.pressure"), systemImage: "gauge.high")
+                Label(Copy.text("prefs.humidity"), systemImage: "thermometer.medium")
             }
             
             Section {
                 Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
-                    Label("打开系统设置", systemImage: "gear")
+                    Label(Copy.text("prefs.system"), systemImage: "gear")
                         .frame(maxWidth: .infinity)
                 }
             }
         }
-        .navigationTitle("位置服务")
+        .navigationTitle(Copy.text("prefs.location"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -211,16 +211,16 @@ struct CloudSyncSettingsView: View {
             Section {
                 Toggle(isOn: $syncSettingsManager.isSyncEnabled) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("启用iCloud同步")
+                        Text(Copy.text("prefs.enable"))
                             .font(.body)
-                        Text("关闭后数据仅保存在本地设备")
+                        Text(Copy.text("prefs.local"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
                 .tint(Color.accentPrimary)
             } footer: {
-                Text("更改此设置后需要重启应用才能生效")
+                Text(Copy.text("prefs.restart"))
                     .font(.caption)
                     .foregroundColor(.orange)
             }
@@ -253,7 +253,7 @@ struct CloudSyncSettingsView: View {
             if SyncSettingsManager.isSyncCurrentlyEnabled() {
                 Section {
                     HStack {
-                        Label("上次同步", systemImage: "clock.arrow.circlepath")
+                        Label(Copy.text("prefs.last"), systemImage: "clock.arrow.circlepath")
                             .foregroundColor(.secondary)
                         Spacer()
                         if let lastSync = cloudKitManager.lastSyncDate {
@@ -266,7 +266,7 @@ struct CloudSyncSettingsView: View {
                                     .foregroundStyle(.tertiary)
                             }
                         } else {
-                            Text("等待首次同步")
+                            Text(Copy.text("prefs.waiting"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -278,32 +278,32 @@ struct CloudSyncSettingsView: View {
             Section {
                 InfoCard {
                     VStack(alignment: .leading, spacing: AppSpacing.small) {
-                        Text("iCloud同步")
+                        Text(Copy.text("prefs.cloud"))
                             .font(.headline)
                             .foregroundColor(Color.accentPrimary)
-                        Text("您的所有数据通过iCloud自动同步到您的所有Apple设备，并保存在您的私有数据库中。")
+                        Text(Copy.text("prefs.syncInfo"))
                             .font(.body)
                             .foregroundColor(.secondary)
                     }
                 }
             }
             
-            Section("同步说明") {
-                Label("自动跨设备同步", systemImage: "icloud.fill")
-                Label("iCloud 私有数据库同步", systemImage: "lock.shield.fill")
-                Label("私有数据库存储", systemImage: "externaldrive.fill.badge.person.crop")
-                Label("离线优先设计", systemImage: "wifi.slash")
+            Section(Copy.text("prefs.syncHelp")) {
+                Label(Copy.text("prefs.auto"), systemImage: "icloud.fill")
+                Label(Copy.text("prefs.private"), systemImage: "lock.shield.fill")
+                Label(Copy.text("prefs.privateStorage"), systemImage: "externaldrive.fill.badge.person.crop")
+                Label(Copy.text("prefs.offline"), systemImage: "wifi.slash")
             }
             
-            Section("隐私保护") {
+            Section(Copy.text("prefs.privacy")) {
                 VStack(alignment: .leading, spacing: AppSpacing.small) {
-                    Text("✓ 数据仅存储在您的iCloud账户")
+                    Text(Copy.text("prefs.privateNote"))
                         .font(.caption)
-                    Text("✓ 开发者无法访问您的数据")
+                    Text(Copy.text("prefs.account"))
                         .font(.caption)
-                    Text("✓ 未经授权的第三方无法访问")
+                    Text(Copy.text("prefs.sharing"))
                         .font(.caption)
-                    Text("✓ 重视健康数据隐私保护")
+                    Text(Copy.text("prefs.checkFile"))
                         .font(.caption)
                 }
                 .foregroundColor(.secondary)
@@ -319,7 +319,7 @@ struct CloudSyncSettingsView: View {
                                 Image(systemName: "doc.text.magnifyingglass")
                                     .font(.title2)
                                     .foregroundStyle(.tertiary)
-                                Text("暂无同步记录")
+                                Text(Copy.text("prefs.empty"))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -333,10 +333,10 @@ struct CloudSyncSettingsView: View {
                     }
                 } header: {
                     HStack {
-                        Text("同步日志")
+                        Text(Copy.text("prefs.log"))
                         Spacer()
                         if !cloudKitManager.syncLogs.isEmpty {
-                            Button("清除") {
+                            Button(Copy.text("prefs.clear")) {
                                 withAnimation {
                                     cloudKitManager.clearSyncLogs()
                                 }
@@ -357,13 +357,13 @@ struct CloudSyncSettingsView: View {
                     } label: {
                         HStack {
                             Image(systemName: "gear")
-                            Text("打开系统设置")
+                            Text(Copy.text("prefs.system"))
                         }
                     }
                 }
             }
         }
-        .navigationTitle("iCloud同步")
+        .navigationTitle(Copy.text("prefs.cloud"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             cloudKitManager.checkICloudStatus()
@@ -378,14 +378,14 @@ struct CloudSyncSettingsView: View {
                 cloudKitManager.checkICloudStatus()
             }
         }
-        .alert("需要重启应用", isPresented: $showRestartAlert) {
-            Button("稍后", role: .cancel) { }
-            Button("立即重启") {
+        .alert(Copy.text("prefs.mustRestart"), isPresented: $showRestartAlert) {
+            Button(Copy.text("prefs.later"), role: .cancel) { }
+            Button(Copy.text("prefs.now")) {
                 // 退出应用，用户需要手动重启
                 exit(0)
             }
         } message: {
-            Text("更改同步设置后需要重启应用才能生效。您可以稍后手动重启，或现在立即重启。")
+            Text(Copy.text("prefs.restartBody"))
         }
     }
     
@@ -394,34 +394,34 @@ struct CloudSyncSettingsView: View {
     @ViewBuilder
     private var syncStatusSubtitle: some View {
         if cloudKitManager.syncStatus == .disabled {
-            Text("数据仅保存在本地设备")
+            Text(Copy.text("prefs.localOnly"))
                 .font(.caption)
                 .foregroundColor(.secondary)
         } else if cloudKitManager.syncStatus == .syncFailed {
-            Text(cloudKitManager.errorMessage ?? "同步时遇到问题，将自动重试")
+            Text(cloudKitManager.errorMessage ?? Copy.text("prefs.retry"))
                 .font(.caption)
                 .foregroundColor(.red)
                 .lineLimit(2)
         } else if cloudKitManager.syncStatus == .syncing {
-            Text("正在与iCloud同步数据...")
+            Text(Copy.text("prefs.syncing"))
                 .font(.caption)
                 .foregroundColor(.blue)
         } else if cloudKitManager.syncStatus == .notSignedIn {
-            Text("请在系统设置中登录iCloud")
+            Text(Copy.text("prefs.signIn"))
                 .font(.caption)
                 .foregroundColor(.orange)
         } else if cloudKitManager.isICloudAvailable {
             if let lastSync = cloudKitManager.lastSyncDate {
-                Text("上次同步：\(lastSync.syncRelativeString)")
+                Text("\(Copy.text("prefs.last")) · \(lastSync.syncRelativeString)")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
-                Text("已就绪，等待首次同步...")
+                Text(Copy.text("prefs.ready"))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
         } else {
-            Text("检查iCloud状态中...")
+            Text(Copy.text("prefs.checking"))
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
@@ -452,7 +452,7 @@ struct SyncLogRow: View {
                         .font(.subheadline.weight(.medium))
                     
                     if !entry.succeeded {
-                        Text("失败")
+                        Text(Copy.text("prefs.failed"))
                             .font(.caption2.weight(.medium))
                             .foregroundColor(.white)
                             .padding(.horizontal, 4)
@@ -503,12 +503,12 @@ struct FeatureSettingsView: View {
     
     var body: some View {
         List {
-            Section("功能开关") {
+            Section(Copy.text("prefs.toggle")) {
                 Toggle(isOn: $enableTCMFeatures) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("中医功能")
+                        Text(Copy.text("prefs.tcm"))
                             .font(.body)
-                        Text("显示中医症状、诱因和证候分析")
+                        Text(Copy.text("prefs.tcmHint"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -530,9 +530,9 @@ struct FeatureSettingsView: View {
                 )) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("天气追踪")
+                            Text(Copy.text("prefs.track"))
                                 .font(.body)
-                            Text("自动记录发作时的天气状况")
+                            Text(Copy.text("prefs.trackHint"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -544,18 +544,18 @@ struct FeatureSettingsView: View {
             }
             
             Section {
-                Picker("评分标准", selection: $painScoreStyle) {
-                    Text("VAS视觉模拟评分（0-10）").tag(PainScoreStyle.vas)
-                    Text("NRS数字评分（0-10）").tag(PainScoreStyle.nrs)
+                Picker(Copy.text("prefs.scale"), selection: $painScoreStyle) {
+                    Text(Copy.text("prefs.vas")).tag(PainScoreStyle.vas)
+                    Text(Copy.text("prefs.nrs")).tag(PainScoreStyle.nrs)
                 }
                 .pickerStyle(.inline)
             } header: {
-                Text("疼痛评分方式")
+                Text(Copy.text("prefs.pain"))
             } footer: {
-                Text("VAS和NRS都是国际通用的疼痛评分标准，范围均为0-10分。")
+                Text(Copy.text("prefs.scales"))
             }
         }
-        .navigationTitle("功能配置")
+        .navigationTitle(Copy.text("prefs.featureConfig"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let profile = userProfile {
@@ -590,9 +590,9 @@ struct HealthDataSettingsView: View {
                         .foregroundStyle(.pink)
                     
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Apple 健康集成")
+                        Text(Copy.text("prefs.health"))
                             .font(.headline)
-                        Text("通过 HealthKit 读取您的经期数据")
+                        Text(Copy.text("prefs.read"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -600,24 +600,24 @@ struct HealthDataSettingsView: View {
                 .padding(.vertical, 4)
             }
             
-            Section("连接状态") {
+            Section(Copy.text("prefs.connection")) {
                 HStack {
-                    Label("HealthKit 可用", systemImage: "checkmark.circle.fill")
+                    Label(Copy.text("prefs.available"), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(cycleManager.isAvailable ? .green : .secondary)
                     Spacer()
-                    Text(cycleManager.isAvailable ? "支持" : "不支持")
+                    Text(cycleManager.isAvailable ? Copy.text("prefs.supported") : Copy.text("prefs.unsupported"))
                         .foregroundStyle(.secondary)
                 }
                 
                 HStack {
-                    Label("数据授权", systemImage: cycleManager.isAuthorized ? "lock.open.fill" : "lock.fill")
+                    Label(Copy.text("prefs.access"), systemImage: cycleManager.isAuthorized ? "lock.open.fill" : "lock.fill")
                         .foregroundStyle(cycleManager.isAuthorized ? .green : .orange)
                     Spacer()
                     if cycleManager.isAuthorized {
-                        Text("已授权")
+                        Text(Copy.text("prefs.requested"))
                             .foregroundStyle(.secondary)
                     } else {
-                        Button("授权访问") {
+                        Button(Copy.text("prefs.request")) {
                             Task {
                                 await cycleManager.requestAuthorization()
                             }
@@ -628,39 +628,39 @@ struct HealthDataSettingsView: View {
             }
             
             Section {
-                Label("经期流量数据（只读）", systemImage: "calendar.circle")
+                Label(Copy.text("prefs.flow"), systemImage: "calendar.circle")
                 
                 HStack {
-                    Text("用途")
+                    Text(Copy.text("prefs.purpose"))
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("对照月经周期与头痛记录")
+                    Text(Copy.text("prefs.compare"))
                         .foregroundStyle(.secondary)
                         .font(.subheadline)
                 }
                 
                 HStack {
-                    Text("数据写入")
+                    Text(Copy.text("prefs.writes"))
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("不写入任何数据")
+                    Text(Copy.text("prefs.none"))
                         .foregroundStyle(.secondary)
                         .font(.subheadline)
                 }
             } header: {
-                Text("读取的数据类型")
+                Text(Copy.text("prefs.types"))
             } footer: {
-                Text("本应用仅从 Apple 健康读取经期数据，用于和头痛记录做时间对照。不会向 Apple 健康写入任何数据。")
+                Text(Copy.text("prefs.readOnly"))
             }
             
             Section {
-                Label("所有数据仅在设备本地处理", systemImage: "iphone")
-                Label("不会上传至任何服务器", systemImage: "xmark.icloud")
-                Label("不包含任何广告和追踪代码", systemImage: "hand.raised.fill")
+                Label(Copy.text("prefs.onDevice"), systemImage: "iphone")
+                Label(Copy.text("prefs.upload"), systemImage: "xmark.icloud")
+                Label(Copy.text("prefs.ads"), systemImage: "hand.raised.fill")
             } header: {
-                Text("隐私保护")
+                Text(Copy.text("prefs.privacy"))
             } footer: {
-                Text("经期数据的处理完全在您的设备上进行，开发者和任何第三方都无法访问。")
+                Text(Copy.text("prefs.manageHealth"))
             }
             
             if !premiumManager.isPremium {
@@ -669,7 +669,7 @@ struct HealthDataSettingsView: View {
                         showSubscription = true
                     } label: {
                         HStack {
-                            Label("升级高级版查看记录对照", systemImage: "crown.fill")
+                            Label(Copy.text("prefs.upgrade"), systemImage: "crown.fill")
                                 .foregroundStyle(.orange)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -678,11 +678,11 @@ struct HealthDataSettingsView: View {
                         }
                     }
                 } footer: {
-                    Text("经期记录对照功能需要高级版。升级后可在「数据」页面查看经期与头痛记录的时间对照。")
+                    Text(Copy.text("prefs.upgradeHint"))
                 }
             }
         }
-        .navigationTitle("Apple 健康")
+        .navigationTitle(Copy.text("profile.health"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showSubscription) {
             SubscriptionView()
@@ -723,10 +723,10 @@ struct AboutView: View {
                         .sensoryFeedback(.impact, trigger: logoTapCount)
                         #endif
                     
-                    Text("头痛管家")
+                    Text(Copy.text("app.name"))
                         .font(.title2.bold())
                     
-                    Text("版本 \(appVersion) (\(buildNumber))")
+                    Text("\(Copy.text("prefs.version")) \(appVersion) (\(buildNumber))")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     
@@ -743,81 +743,81 @@ struct AboutView: View {
                 .padding(.vertical, AppSpacing.large)
             }
             
-            Section("应用介绍") {
-                Text("一款头痛记录与健康数据整理工具，帮助您记录发作、用药、天气和就诊沟通所需信息。")
+            Section(Copy.text("prefs.intro")) {
+                Text(Copy.text("prefs.purposeApp"))
                     .font(.body)
                     .foregroundColor(.secondary)
             }
             
-            Section("主要特性") {
-                Label("完整的发作记录流程", systemImage: "pencil.and.list.clipboard")
-                Label("WeatherKit天气追踪", systemImage: "cloud.sun.fill")
-                Label("急性用药频次提醒", systemImage: "exclamationmark.triangle.fill")
-                Label("Apple 健康经期记录对照", systemImage: "heart.circle.fill")
-                Label("记录统计图表", systemImage: "chart.bar.fill")
-                Label("PDF 数据导出", systemImage: "doc.fill")
-                Label("iCloud跨设备同步", systemImage: "icloud.fill")
+            Section(Copy.text("prefs.main")) {
+                Label(Copy.text("prefs.entry"), systemImage: "pencil.and.list.clipboard")
+                Label(Copy.text("prefs.weatherKit"), systemImage: "cloud.sun.fill")
+                Label(Copy.text("prefs.frequency"), systemImage: "exclamationmark.triangle.fill")
+                Label(Copy.text("prefs.periods"), systemImage: "heart.circle.fill")
+                Label(Copy.text("prefs.charts"), systemImage: "chart.bar.fill")
+                Label(Copy.text("prefs.pdf"), systemImage: "doc.fill")
+                Label(Copy.text("prefs.devices"), systemImage: "icloud.fill")
             }
             
-            Section("Apple 健康集成") {
+            Section(Copy.text("prefs.health")) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("本应用通过 HealthKit 读取 Apple 健康中的经期数据，用于和头痛记录做时间对照。")
+                    Text(Copy.text("prefs.flowInfo"))
                         .font(.body)
                         .foregroundColor(.secondary)
-                    Text("仅读取经期流量数据，不向 Apple 健康写入任何数据。所有数据仅在设备本地处理。")
+                    Text(Copy.text("prefs.noWrites"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
             }
             
-            Section("天气数据来源") {
+            Section(Copy.text("prefs.weatherSource")) {
                 WeatherAttribution(style: .full)
             }
             
-            Section("技术栈") {
+            Section(Copy.text("prefs.tech")) {
                 HStack {
-                    Text("UI框架")
+                    Text(Copy.text("prefs.ui"))
                     Spacer()
                     Text("SwiftUI")
                         .foregroundColor(.secondary)
                 }
                 
                 HStack {
-                    Text("数据持久化")
+                    Text(Copy.text("prefs.persistence"))
                     Spacer()
                     Text("SwiftData")
                         .foregroundColor(.secondary)
                 }
                 
                 HStack {
-                    Text("最低系统要求")
+                    Text(Copy.text("prefs.minimum"))
                     Spacer()
-                    Text("iOS 17.0+")
+                    Text("iOS 17.6+")
                         .foregroundColor(.secondary)
                 }
             }
             
-            Section("隐私承诺") {
-                Text("您的所有健康数据仅存储在您的iCloud私有数据库，开发者和任何第三方都无法访问您的数据。本应用不含任何广告和追踪代码。")
+            Section(Copy.text("prefs.privacyTitle")) {
+                Text(Copy.text("prefs.privacyNote"))
                     .font(.body)
                     .foregroundColor(.secondary)
             }
             
             Section {
                 Link(destination: URL(string: "https://harrysxu.github.io/MigraineNoteIOS/pages/support.html")!) {
-                    Label("使用指南", systemImage: "book.fill")
+                    Label(Copy.text("prefs.guide"), systemImage: "book.fill")
                 }
                 
                 Link(destination: URL(string: "https://github.com/harrysxu/MigraineNoteIOS")!) {
-                    Label("开源代码", systemImage: "chevron.left.forwardslash.chevron.right")
+                    Label(Copy.text("prefs.code"), systemImage: "chevron.left.forwardslash.chevron.right")
                 }
                 
                 Link(destination: URL(string: "mailto:ailehuoquan@163.com")!) {
-                    Label("联系我们", systemImage: "envelope.fill")
+                    Label(Copy.text("prefs.contact"), systemImage: "envelope.fill")
                 }
             }
         }
-        .navigationTitle("关于")
+        .navigationTitle(Copy.text("prefs.about"))
         .navigationBarTitleDisplayMode(.inline)
         #if DEBUG
         .navigationDestination(isPresented: $showTestView) {

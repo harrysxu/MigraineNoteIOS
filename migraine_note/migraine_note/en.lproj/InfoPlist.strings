@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Migraine Note";
+"NSLocationWhenInUseUsageDescription" = "With your permission, Migraine Note uses your location to request local weather and place names from Apple for your diary. The sample report does not need your location.";
+"NSHealthShareUsageDescription" = "With your permission, Migraine Note reads period data from Apple Health to compare dates with headache entries on this device. The sample report does not need access.";
+"NSHealthUpdateUsageDescription" = "Migraine Note compares period and headache dates on this device and does not write to Apple Health.";

@@ -26,653 +26,175 @@ struct ProfileView: View {
     @State private var isClearingData = false
     @State private var cachedMonthlyMedDays: Int = 0
     @State private var showSubscription = false
-    @State private var cycleManager = MenstrualCycleManager.shared
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
-                    // 我的信息入口
-                    userProfileCard
-                    
-                    // 订阅状态 / 升级入口
-                    premiumStatusCard
-                    
-                    // 药箱快速入口
-                    medicationSummaryCard
-                    
-                    // Apple 健康集成（始终可见，不受 Premium 限制）
-                    appleHealthCard
-                    
-                    // 设置功能区域
-                    settingsSections
+            List {
+                Section {
+                    NavigationLink {
+                        UserProfileEditView()
+                    } label: {
+                        profileLabel(profiles.first?.name?.isEmpty == false ? profiles.first?.name ?? Copy.text("profile.details") : Copy.text("profile.details"),
+                                     detail: Copy.text("profile.info"), icon: "person.crop.circle", color: .journalTint)
+                    }
+                    if premiumManager.isPremium {
+                        profileLabel(Copy.text("premium.paid"), detail: premiumManager.statusDescription, icon: "checkmark.seal", color: .indigo)
+                    } else {
+                        Button { showSubscription = true } label: {
+                            HStack {
+                                profileLabel(Copy.text("premium.title"), detail: Copy.text("profile.buy"), icon: "crown", color: .indigo)
+                                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Color.secondary)
+                            }
+                        }
+                        .accessibilityIdentifier("profile.upgrade")
+                    }
                 }
-                .padding(Spacing.md)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Section(Copy.text("profile.reportSection", in: .current)) {
+                    NavigationLink {
+                        SampleReportView()
+                    } label: {
+                        profileLabel(Copy.text("sample.open", in: .current),
+                                     detail: Copy.text("profile.sampleDetail", in: .current),
+                                     icon: "doc.text.magnifyingglass")
+                    }
+                    .accessibilityIdentifier("profile.sampleReport")
+                    NavigationLink {
+                        PersonalDataExportView()
+                    } label: {
+                        profileLabel(Copy.text("export.mine"), detail: Copy.text("profile.formats"), icon: "square.and.arrow.up", premium: true)
+                    }
+                    .accessibilityIdentifier("profile.personalExport")
+                }
+                Section(Copy.text("profile.med")) {
+                    NavigationLink {
+                        MedicationListView()
+                    } label: {
+                        profileLabel(Copy.text("profile.cabinet"), detail: medicationSummary, icon: "pills", color: .blue)
+                    }
+                    if mohRisk != .none {
+                        Label(mohRiskMessage, systemImage: "info.circle")
+                            .font(.footnote)
+                            .foregroundStyle(Color.journalMuted)
+                    }
+                    NavigationLink {
+                        MedicationReminderView().premiumGated(feature: .medicationReminder)
+                    } label: {
+                        profileLabel(Copy.text("reminder.title"), icon: "bell", color: .blue, premium: true)
+                    }
+                }
+                Section(Copy.text("profile.preferences")) {
+                    NavigationLink { ThemeSettingsView() } label: {
+                        profileLabel(Copy.text("profile.theme"), detail: themeManager.currentTheme.localizedName, icon: "circle.lefthalf.filled", color: .indigo)
+                    }
+                    NavigationLink { FeatureSettingsView() } label: {
+                        profileLabel(Copy.text("profile.custom"), icon: "slider.horizontal.3", color: .indigo)
+                    }
+                    NavigationLink {
+                        LanguageSettingsView()
+                    } label: {
+                        profileLabel(Copy.text("settings.language", in: .current),
+                                     detail: AppLanguage.current.menuName,
+                                     icon: "globe", color: .indigo)
+                    }
+                    .accessibilityIdentifier("profile.languageSettings")
+                    NavigationLink { LabelManagementView().premiumGated(feature: .customLabels) } label: {
+                        profileLabel(Copy.text("profile.manage"), icon: "tag", color: .indigo, premium: true)
+                    }
+                }
+                Section(Copy.text("profile.privacy")) {
+                    NavigationLink { HealthDataSettingsView() } label: {
+                        profileLabel(Copy.text("profile.health"), detail: Copy.text("profile.compare"), icon: "heart", color: .pink)
+                    }
+                    .accessibilityIdentifier("profile.health")
+                    NavigationLink { LocationSettingsView() } label: {
+                        profileLabel(Copy.text("profile.location"), detail: Copy.text("profile.weather"), icon: "location", color: .blue)
+                    }
+                    .accessibilityIdentifier("profile.location")
+                    NavigationLink { CloudSyncSettingsView().premiumGated(feature: .iCloudSync) } label: {
+                        profileLabel(Copy.text("premium.sync"), icon: "icloud", color: .blue, premium: true)
+                    }
+                }
+                Section {
+                    NavigationLink { AboutView() } label: {
+                        profileLabel(Copy.text("profile.about"), icon: "info.circle", color: .secondary)
+                    }
+                }
+                Section {
+                    Button(role: .destructive) {
+                        deleteConfirmText = ""
+                        showResetDataConfirm = true
+                    } label: {
+                        Label(Copy.text("profile.reset"), systemImage: "trash").frame(minHeight: 44)
+                    }
+                    .disabled(isClearingData)
+                }
             }
-            .background(Color.backgroundPrimary.ignoresSafeArea())
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
+            .listStyle(.insetGrouped)
+            .navigationTitle(Copy.text("nav.profile", in: .current))
+            .sheet(isPresented: $showSubscription) { SubscriptionView() }
         }
         .onAppear {
             cloudKitManager.checkICloudStatus()
             loadMonthlyMedicationDays()
         }
-        .alert("重置所有数据", isPresented: $showResetDataConfirm) {
-            TextField("请输入 delete 确认", text: $deleteConfirmText)
+        .alert(Copy.text("profile.reset"), isPresented: $showResetDataConfirm) {
+            TextField(Copy.text("profile.delete"), text: $deleteConfirmText)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            Button("取消", role: .cancel) {
+            Button(Copy.text("record.cancel"), role: .cancel) {
                 deleteConfirmText = ""
             }
-            Button("确认重置", role: .destructive) {
+            Button(Copy.text("profile.resetAction"), role: .destructive) {
                 if deleteConfirmText.lowercased() == "delete" {
                     performResetAllData()
                 }
                 deleteConfirmText = ""
             }
         } message: {
-            Text("此操作将删除所有发作记录、药物数据、健康事件和自定义标签，但会保留默认标签等初始化信息。\n\n请输入 delete 确认此操作。")
+            Text("profile.confirm")
         }
-        .alert("数据已重置", isPresented: $showClearDataSuccess) {
-            Button("确定", role: .cancel) { }
+        .alert(Copy.text("profile.resetDone"), isPresented: $showClearDataSuccess) {
+            Button(Copy.text("common.confirm"), role: .cancel) { }
         } message: {
-            Text("数据已重置，默认标签已恢复。")
+            Text(Copy.text("profile.resetInfo"))
         }
     }
     
-    // MARK: - 订阅状态卡片
+    // MARK: - 设置项
     
-    private var premiumStatusCard: some View {
-        Button {
-            if !premiumManager.isPremium {
-                showSubscription = true
-            }
-        } label: {
-            EmotionalCard(style: premiumManager.isPremium ? .elevated : .default) {
-                HStack(spacing: 12) {
-                    Image(systemName: premiumManager.isPremium ? "crown.fill" : "crown")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            LinearGradient(
-                                colors: premiumManager.isPremium
-                                    ? [Color.orange, Color.yellow]
-                                    : [Color.gray, Color.gray.opacity(0.7)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .clipShape(Circle())
-                    
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(premiumManager.isPremium ? "高级版" : "升级高级版")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Color.textPrimary)
-                        
-                        Text(premiumManager.isPremium ? premiumManager.statusDescription : "解锁全部记录工具")
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    
-                    Spacer()
-                    
-                    if !premiumManager.isPremium {
-                        Text("Pro")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                LinearGradient(
-                                    colors: [Color.orange, Color.yellow],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .cornerRadius(20)
-                    }
-                }
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sheet(isPresented: $showSubscription) {
-            SubscriptionView()
-        }
+    private var medicationSummary: String {
+        let summary = Copy.format("profile.summary", Int64(medications.count), Int64(monthlyMedicationDays))
+        guard lowInventoryCount > 0 else { return summary }
+        return summary + " · " + Copy.format("profile.low", Int64(lowInventoryCount))
     }
-    
-    // MARK: - 药箱摘要卡片
-    
-    private var medicationSummaryCard: some View {
-        NavigationLink {
-            MedicationListView()
-        } label: {
-            EmotionalCard(style: mohRisk != .none ? .warning : .default) {
-                VStack(alignment: .leading, spacing: 16) {
-                    // 标题行
-                    HStack {
-                        HStack(spacing: 12) {
-                            Image(systemName: "cross.case.fill")
-                                .font(.title2)
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .background(Color.accentPrimary)
-                                .clipShape(Circle())
-                            
-                            Text("药箱管理")
-                                .font(.title3.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        
-                        Spacer()
-                        
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    
-                    // 统计卡片网格 - 2x1
-                    HStack(spacing: 12) {
-                        // 药物总数卡片
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "pill.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.accentPrimary)
-                                Text("药物总数")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                            
-                            Text("\(medications.count)")
-                                .font(.system(size: 28, weight: .bold))
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.backgroundPrimary)
-                        .cornerRadius(12)
-                        
-                        // 用药天数卡片
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "calendar")
-                                    .font(.caption)
-                                    .foregroundStyle(mohRisk != .none ? Color.statusWarning : Color.accentPrimary)
-                                Text("本月急性用药")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                            
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text("\(monthlyMedicationDays)")
-                                    .font(.system(size: 28, weight: .bold))
-                                    .foregroundStyle(mohRisk != .none ? Color.statusWarning : Color.textPrimary)
-                                Text("天")
-                                    .font(.subheadline)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(mohRisk != .none ? Color.statusWarning.opacity(0.1) : Color.backgroundPrimary)
-                        .cornerRadius(12)
-                    }
-                    
-                    // 急性用药频次提示
-                    if mohRisk != .none {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.subheadline)
-                                .foregroundStyle(mohRiskColor)
-                            Text(mohRiskMessage)
-                                .font(.caption)
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(mohRiskColor.opacity(0.15))
-                        .cornerRadius(10)
-                    }
-                    
-                    // 库存预警
-                    if lowInventoryCount > 0 {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.circle.fill")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.statusWarning)
-                            Text("\(lowInventoryCount)种药物库存不足")
-                                .font(.caption)
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.statusWarning.opacity(0.1))
-                        .cornerRadius(10)
-                    }
+
+    private func profileLabel(_ title: String, detail: String? = nil, icon: String,
+                              color: Color = .journalTint, premium: Bool = false) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.body.weight(.medium))
+                .foregroundStyle(color)
+                .frame(width: 36, height: 36)
+                .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.body.weight(.medium)).foregroundStyle(Color.textPrimary)
+                if let detail {
+                    Text(detail).font(.subheadline).foregroundStyle(Color.journalMuted)
                 }
+            }
+            if premium && !premiumManager.isPremium {
+                Spacer(minLength: 4)
+                Image(systemName: "lock").font(.footnote).foregroundStyle(Color.journalMuted)
+                    .accessibilityLabel(Copy.text("profile.lock"))
             }
         }
-        .buttonStyle(PlainButtonStyle())
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .combine)
     }
-    
-    // MARK: - 我的信息卡片
-    
-    private var userProfileCard: some View {
-        let profile = profiles.first
-        let subtitle: String = {
-            if let name = profile?.name, !name.isEmpty {
-                return name
-            }
-            return "点击填写个人信息"
-        }()
-        
-        return NavigationLink {
-            UserProfileEditView()
-        } label: {
-            EmotionalCard(style: .default) {
-                HStack(spacing: 12) {
-                    Image(systemName: "person.text.rectangle.fill")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            LinearGradient(
-                                colors: [Color.accentPrimary, Color.accentPrimary.opacity(0.7)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .clipShape(Circle())
-                    
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("我的信息")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Color.textPrimary)
-                        
-                        Text(subtitle)
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    
-                    Spacer()
-                    
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(Color.textTertiary)
-                }
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    // MARK: - Apple 健康卡片
-    
-    private var appleHealthCard: some View {
-        NavigationLink {
-            HealthDataSettingsView()
-        } label: {
-            EmotionalCard(style: .default) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "heart.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(
-                                LinearGradient(
-                                    colors: [.pink, .pink.opacity(0.7)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .clipShape(Circle())
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Apple 健康")
-                                .font(.title3.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
-                            
-                            Text("通过 HealthKit 读取经期数据")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        
-                        Spacer()
-                        
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    
-                    // 连接状态
-                    HStack(spacing: 16) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 6) {
-                                Image(systemName: cycleManager.isAvailable ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(cycleManager.isAvailable ? Color.statusSuccess : Color.textTertiary)
-                                Text("HealthKit")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                            
-                            Text(cycleManager.isAvailable ? "可用" : "不支持")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.backgroundPrimary)
-                        .cornerRadius(10)
-                        
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 6) {
-                                Image(systemName: cycleManager.isAuthorized ? "lock.open.fill" : "lock.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(cycleManager.isAuthorized ? Color.statusSuccess : Color.statusWarning)
-                                Text("数据授权")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                            
-                            Text(cycleManager.isAuthorized ? "已授权" : "未授权")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.backgroundPrimary)
-                        .cornerRadius(10)
-                    }
-                    
-                    if !cycleManager.isAuthorized && cycleManager.isAvailable {
-                        Button {
-                            Task {
-                                await cycleManager.requestAuthorization()
-                            }
-                        } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: "heart.text.square.fill")
-                                    .font(.subheadline)
-                                Text("授权读取经期数据")
-                                    .font(.subheadline.weight(.medium))
-                            }
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(Color.pink)
-                            .cornerRadius(10)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    
-                    // 功能说明
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "calendar.circle")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                            Text("读取经期流量数据（只读，不写入）")
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        HStack(spacing: 6) {
-                            Image(systemName: "chart.line.uptrend.xyaxis")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                            Text("对照月经周期与头痛记录")
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        HStack(spacing: 6) {
-                            Image(systemName: "lock.shield.fill")
-                                .font(.caption)
-                                .foregroundStyle(Color.statusSuccess)
-                            Text("所有数据仅在本地处理，不上传")
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.backgroundPrimary)
-                    .cornerRadius(10)
-                }
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    // MARK: - 设置功能区域
-    
-    private var settingsSections: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            // 外观设置
-            EmotionalCard(style: .default) {
-                NavigationLink {
-                    ThemeSettingsView()
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: themeManager.currentTheme.icon)
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .frame(width: 36, height: 36)
-                            .background(Color.accentPrimary)
-                            .clipShape(Circle())
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("主题设置")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(Color.textPrimary)
-                            
-                            Text(themeManager.currentTheme.rawValue)
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        
-                        Spacer()
-                        
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    .padding(.vertical, 12)
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // 数据与隐私
-            EmotionalCard(style: .default) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("数据与隐私")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, Spacing.sm)
-                    
-                    NavigationLink {
-                        LocationSettingsView()
-                    } label: {
-                        SettingRow(
-                            icon: "location.fill",
-                            iconColor: .blue,
-                            title: "位置服务"
-                        )
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Divider()
-                        .padding(.leading, 44)
-                    
-                    NavigationLink {
-                        CloudSyncSettingsView()
-                            .premiumGated(feature: .iCloudSync)
-                    } label: {
-                        HStack {
-                            SettingRow(
-                                icon: "icloud.fill",
-                                iconColor: .cyan,
-                                title: "iCloud 同步"
-                            )
-                            PremiumBadge()
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Divider()
-                        .padding(.leading, 44)
-                    
-                    NavigationLink {
-                        DataExportView()
-                            .premiumGated(feature: .dataExport)
-                    } label: {
-                        HStack {
-                            SettingRow(
-                                icon: "square.and.arrow.up.fill",
-                                iconColor: .green,
-                                title: "数据导出"
-                            )
-                            PremiumBadge()
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Divider()
-                        .padding(.leading, 44)
-                    
-                    Button {
-                        showResetDataConfirm = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "trash.fill")
-                                .font(.title3)
-                                .foregroundStyle(.white)
-                                .frame(width: 36, height: 36)
-                                .background(Color.red)
-                                .clipShape(Circle())
-                            
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("重置所有数据")
-                                    .font(.body.weight(.medium))
-                                    .foregroundStyle(Color.red)
-                                
-                                Text("恢复到初始状态")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textTertiary)
-                            }
-                            
-                            Spacer()
-                            
-                            if isClearingData {
-                                ProgressView()
-                            }
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isClearingData)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // 功能设置
-            EmotionalCard(style: .default) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("功能设置")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.bottom, Spacing.sm)
-                    
-                    NavigationLink {
-                        LabelManagementView()
-                            .premiumGated(feature: .customLabels)
-                    } label: {
-                        HStack {
-                            SettingRow(
-                                icon: "tag.fill",
-                                iconColor: .blue,
-                                title: "标签管理"
-                            )
-                            PremiumBadge()
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Divider()
-                        .padding(.leading, 44)
-                    
-                    NavigationLink {
-                        FeatureSettingsView()
-                    } label: {
-                        SettingRow(
-                            icon: "slider.horizontal.3",
-                            iconColor: .purple,
-                            title: "个性化配置"
-                        )
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Divider()
-                        .padding(.leading, 44)
-                    
-                    NavigationLink {
-                        MedicationReminderView()
-                            .premiumGated(feature: .medicationReminder)
-                    } label: {
-                        HStack {
-                            SettingRow(
-                                icon: "bell.badge.fill",
-                                iconColor: .orange,
-                                title: "用药提醒"
-                            )
-                            PremiumBadge()
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // 关于
-            EmotionalCard(style: .default) {
-                NavigationLink {
-                    AboutView()
-                } label: {
-                    SettingRow(
-                        icon: "info.circle.fill",
-                        iconColor: .gray,
-                        title: "关于应用"
-                    )
-                    .padding(.vertical, 12)
-                }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    // MARK: - 重置数据
-    
+
     private func performResetAllData() {
         isClearingData = true
         
@@ -769,31 +291,17 @@ struct ProfileView: View {
         return .none
     }
     
-    /// 急性用药频次颜色
-    private var mohRiskColor: Color {
-        switch mohRisk {
-        case .none:
-            return .clear
-        case .low:
-            return .statusWarning
-        case .medium:
-            return .statusWarning
-        case .high:
-            return .statusError
-        }
-    }
-    
     /// 急性用药频次提示文字
     private var mohRiskMessage: String {
         switch mohRisk {
         case .none:
             return ""
         case .low:
-            return "本月用药频次较高，请注意用药规律"
+            return Copy.text("profile.often")
         case .medium:
-            return "用药天数接近月度限制，请按医嘱用药"
+            return Copy.text("profile.ten")
         case .high:
-            return "用药天数已达到月度限制，请按医嘱用药"
+            return Copy.text("profile.fifteen")
         }
     }
     

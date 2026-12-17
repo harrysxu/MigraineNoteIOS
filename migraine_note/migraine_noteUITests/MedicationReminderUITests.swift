@@ -13,6 +13,7 @@ final class MedicationReminderUITests: XCTestCase {
     
     override func setUpWithError() throws {
         continueAfterFailure = false
+        app.launchArguments += ["-inMemoryTesting", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchArguments.append("-hasCompletedOnboarding")
         app.launchArguments.append("YES")
         app.launch()

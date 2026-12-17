@@ -28,10 +28,10 @@ struct TriggerLabelEditor: View {
                         HStack {
                             Image(systemName: "info.circle.fill")
                                 .foregroundStyle(AppColors.primary)
-                            Text("诱因标签管理")
+                            Text(Copy.text("label.triggers"))
                                 .font(.headline)
                         }
-                        Text("按分类管理诱因标签，默认标签可以隐藏但不能删除。")
+                        Text(Copy.text("label.triggerHint"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -65,8 +65,8 @@ struct TriggerLabelEditor: View {
         .sheet(isPresented: $showAddSheet) {
             AddTriggerLabelSheet()
         }
-        .alert("错误", isPresented: $showError) {
-            Button("确定", role: .cancel) {}
+        .alert(Copy.text("common.error"), isPresented: $showError) {
+            Button(Copy.text("common.confirm"), role: .cancel) {}
         } message: {
             Text(errorMessage)
         }
@@ -99,7 +99,7 @@ struct TriggerLabelEditor: View {
                     Image(systemName: category.systemImage)
                         .foregroundStyle(AppColors.primary)
                     
-                    Text(category.rawValue)
+                    Text(category.localizedName)
                         .font(.headline)
                         .foregroundColor(AppColors.textPrimary)
                     
@@ -167,9 +167,9 @@ struct AddTriggerLabelSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("标签信息") {
+                Section(Copy.text("label.info")) {
                     VStack(alignment: .leading, spacing: 4) {
-                        TextField("诱因名称", text: $labelName)
+                        TextField(Copy.text("label.triggerName"), text: $labelName)
                             .onChange(of: labelName) { _, newValue in
                                 // 限制输入长度
                                 if newValue.count > maxLabelLength {
@@ -185,38 +185,38 @@ struct AddTriggerLabelSheet: View {
                         }
                     }
                     
-                    Picker("分类", selection: $selectedCategory) {
+                    Picker(Copy.text("label.category"), selection: $selectedCategory) {
                         ForEach(TriggerCategory.allCases, id: \.self) { category in
-                            Label(category.rawValue, systemImage: category.systemImage)
+                            Label(category.localizedName, systemImage: category.systemImage)
                                 .tag(category)
                         }
                     }
                 }
                 
                 Section {
-                    Text("添加后，该诱因将出现在记录流程的诱因选择界面。标签长度限制为\(maxLabelLength)个字符。")
+                    Text(Copy.format("label.limit", Int64(maxLabelLength)))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
             }
-            .navigationTitle("添加诱因标签")
+            .navigationTitle(Copy.text("label.triggerAdd"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(Copy.text("record.cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(Copy.text("common.save")) {
                         saveLabel()
                     }
                     .disabled(labelName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .alert("错误", isPresented: $showError) {
-                Button("确定", role: .cancel) {}
+            .alert(Copy.text("common.error"), isPresented: $showError) {
+                Button(Copy.text("common.confirm"), role: .cancel) {}
             } message: {
                 Text(errorMessage)
             }

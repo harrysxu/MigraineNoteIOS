@@ -17,12 +17,12 @@ struct LabelManagementView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Tab 选择器
-            Picker("标签类型", selection: $selectedTab) {
+            Picker(Copy.text("label.type"), selection: $selectedTab) {
                 ForEach(LabelCategory.allCases, id: \.self) { category in
                     Text(category.displayName).tag(category)
                 }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             .padding()
             
             // Tab 内容
@@ -44,7 +44,7 @@ struct LabelManagementView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
-        .navigationTitle("标签管理")
+        .navigationTitle(Copy.text("profile.manage"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -97,6 +97,8 @@ extension Color {
     /// 柔和粉 - 用于提醒和友好信息
     static let gentlePink = Color(red: 0.910, green: 0.627, blue: 0.749) // #E8A0BF
     
+    static let actionTeal = Color(red: 0.04, green: 0.42, blue: 0.39)
+
     /// 治愈蓝绿 - 特殊品牌色
     static let accentPrimary = Color(red: 0.369, green: 0.769, blue: 0.714) // #5EC4B6
     
@@ -173,15 +175,15 @@ struct PainIntensity {
     var description: String {
         switch value {
         case 0:
-            return "无痛"
+            return Copy.text("score.noPain")
         case 1...3:
-            return "轻度疼痛"
+            return Copy.text("score.low")
         case 4...6:
-            return "中度疼痛"
+            return Copy.text("score.mid")
         case 7...9:
-            return "重度疼痛"
+            return Copy.text("score.high")
         case 10:
-            return "剧烈疼痛"
+            return Copy.text("score.max")
         default:
             return ""
         }

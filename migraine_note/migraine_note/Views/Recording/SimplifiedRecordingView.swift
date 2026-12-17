@@ -51,14 +51,16 @@ struct SimplifiedRecordingView: View {
 
     let isEditMode: Bool
     let existingAttack: AttackRecord?
-    let onCancel: (() -> Void)?
 
-    // 展开/收起状态
-    @State private var isPainExpanded = true
-    @State private var isSymptomsExpanded = false
-    @State private var isTriggersExpanded = false
-    @State private var isMedicationsExpanded = false
-    @State private var isNotesExpanded = false
+    @State private var initialized = false
+    @State private var isSaving = false
+    @State private var saveFailed = false
+
+    init(draft: RecordingViewModel) {
+        isEditMode = false
+        existingAttack = nil
+        _viewModel = State(initialValue: draft)
+    }
 
     // 标签管理 Sheet 状态
     @State private var showPainQualityManager = false
@@ -67,10 +69,9 @@ struct SimplifiedRecordingView: View {
     // 天气管理状态
     @State private var showWeatherEditor = false
 
-    init(modelContext: ModelContext, weatherManager: WeatherManager? = nil, existingAttack: AttackRecord? = nil, onCancel: (() -> Void)? = nil) {
+    init(modelContext: ModelContext, weatherManager: WeatherManager? = nil, existingAttack: AttackRecord? = nil) {
         self.isEditMode = existingAttack != nil
         self.existingAttack = existingAttack
-        self.onCancel = onCancel
 
         if let attack = existingAttack {
             let vm = RecordingViewModel(modelContext: modelContext, editingAttack: attack, weatherManager: weatherManager)
@@ -87,39 +88,20 @@ struct SimplifiedRecordingView: View {
                 VStack(spacing: 16) {
                     RecordingComfortHeader(
                         isComfortMode: $isComfortMode,
-                        isEditMode: isEditMode,
-                        completedKeyItems: completedKeyItems
+                        hasIntensity: viewModel.selectedPainIntensity > 0,
+                        hasLocation: !viewModel.selectedPainLocations.isEmpty
                     )
 
-                    // 时间信息（始终显示）
+                    VStack(alignment: .leading, spacing: 12) {
+                        HorizontalPainSlider(value: $viewModel.selectedPainIntensity)
+                        Divider()
+                        HeadMapView(selectedLocations: $viewModel.selectedPainLocations)
+                    }
+                    .journalPanel()
+
                     timeSection
 
-                    // 天气信息卡片
-                    WeatherCard(
-                        weather: viewModel.currentWeatherSnapshot,
-                        isLoading: viewModel.isLoadingWeather,
-                        showTimeChangedWarning: viewModel.hasStartTimeChanged && !viewModel.isWeatherManuallyEdited,
-                        onRefresh: {
-                            Task {
-                                await viewModel.refreshWeather()
-                            }
-                        },
-                        onEdit: {
-                            showWeatherEditor = true
-                        },
-                        onFetch: {
-                            Task {
-                                await viewModel.fetchWeatherForCurrentTime()
-                            }
-                        }
-                    )
-
-                    // 疼痛评估（默认展开）
-                    CollapsibleSection(
-                        title: "疼痛评估",
-                        icon: "waveform.path.ecg",
-                        isExpandedByDefault: true
-                    ) {
+                    CollapsibleSection(title: Copy.text("record.painQuality", in: .current), icon: "waveform.path.ecg", isExpandedByDefault: false) {
                         painAssessmentContent
                     }
 
@@ -160,6 +142,25 @@ struct SimplifiedRecordingView: View {
                     }
 
                     // 备注（可折叠，默认收起）
+                    WeatherCard(
+                        weather: viewModel.currentWeatherSnapshot,
+                        isLoading: viewModel.isLoadingWeather,
+                        showTimeChangedWarning: viewModel.hasStartTimeChanged && !viewModel.isWeatherManuallyEdited,
+                        onRefresh: {
+                            Task {
+                                await viewModel.refreshWeather()
+                            }
+                        },
+                        onEdit: {
+                            showWeatherEditor = true
+                        },
+                        onFetch: {
+                            Task {
+                                await viewModel.fetchWeatherForCurrentTime()
+                            }
+                        }
+                    )
+
                     CollapsibleSection(
                         title: notesSectionTitle,
                         icon: "note.text",
@@ -168,12 +169,7 @@ struct SimplifiedRecordingView: View {
                         notesContent
                     }
 
-                    // 保存提示
-                    if !viewModel.canSave {
-                        warningBanner
-                    }
-
-                    Spacer(minLength: 100)
+                    Spacer(minLength: 16)
                 }
                 .padding(16)
             }
@@ -181,12 +177,14 @@ struct SimplifiedRecordingView: View {
             // 底部保存按钮
             footerView
         }
-        .background(Color.backgroundPrimary.ignoresSafeArea())
+        .background(Color.journalCanvas.ignoresSafeArea())
         .preferredColorScheme(isComfortMode ? .dark : nil)
-        .navigationTitle("")
+        .navigationTitle(Copy.text(isEditMode ? "record.editTitle" : "home.log", in: .current))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(true) // 禁用下滑关闭,强制使用取消按钮
         .onAppear {
+            guard !initialized else { return }
+            initialized = true
             if let attack = existingAttack {
                 viewModel.loadExistingAttack(attack)
                 // 编辑模式：使用记录中的天气，不自动获取
@@ -198,9 +196,10 @@ struct SimplifiedRecordingView: View {
                 }
             }
         }
-        .onChange(of: viewModel.startTime) { oldValue, newValue in
-            // 时间改变时，天气卡片会自动显示提示
-            // hasStartTimeChanged 会自动更新
+        .alert("record.saveFailed", isPresented: $saveFailed) {
+            Button("record.continueEditing", role: .cancel) {}
+        } message: {
+            Text("record.storageRetry")
         }
         .sheet(isPresented: $showPainQualityManager) {
             NavigationStack {
@@ -229,30 +228,26 @@ struct SimplifiedRecordingView: View {
 
     private var symptomsSectionTitle: String {
         let count = viewModel.selectedSymptomNames.count + (viewModel.hasAura ? viewModel.selectedAuraTypeNames.count : 0)
-        return count > 0 ? "症状记录 (\(count)项)" : "症状记录"
+        return count > 0 ? Copy.format("record.symptomsCount", in: .current, count) : Copy.text("record.symptoms", in: .current)
     }
 
     private var triggersSectionTitle: String {
         let count = viewModel.selectedTriggers.count
-        return count > 0 ? "相关因素 (\(count)项)" : "相关因素"
+        return count > 0 ? Copy.format("record.triggersCount", in: .current, count) : Copy.text("record.triggers", in: .current)
     }
 
     private var medicationsSectionTitle: String {
         let count = viewModel.selectedMedications.count
-        return count > 0 ? "用药记录 (\(count)项)" : "用药记录"
+        return count > 0 ? Copy.format("record.medicationsCount", in: .current, count) : Copy.text("record.medications", in: .current)
     }
 
     private var nonPharmSectionTitle: String {
         let count = viewModel.selectedNonPharmacological.count
-        return count > 0 ? "非药物干预 (\(count)项)" : "非药物干预"
+        return count > 0 ? Copy.format("record.interventionsCount", in: .current, count) : Copy.text("record.intervention", in: .current)
     }
 
     private var notesSectionTitle: String {
-        return viewModel.notes.isEmpty ? "备注" : "备注 (已填写)"
-    }
-
-    private var completedKeyItems: Int {
-        1 + (viewModel.selectedPainIntensity > 0 ? 1 : 0) + (!viewModel.selectedPainLocations.isEmpty ? 1 : 0)
+        return viewModel.notes.isEmpty ? Copy.text("record.notes", in: .current) : Copy.text("record.notesCompleted", in: .current)
     }
 
     // MARK: - Time Section
@@ -261,81 +256,59 @@ struct SimplifiedRecordingView: View {
         EmotionalCard(style: .default) {
             VStack(alignment: .leading, spacing: 16) {
                 // 开始时间
-                HStack(spacing: 12) {
-                    Image(systemName: "clock.fill")
-                        .foregroundStyle(Color.accentPrimary)
-                    Text("开始时间")
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Label { Text("record.startTime") } icon: { Image(systemName: "clock.fill") }
                         .font(.subheadline.weight(.medium))
-                    Spacer()
+                        .foregroundStyle(Color.textPrimary)
+                        .accessibilityHidden(true)
                     DatePicker(
-                        "",
+                        "record.startTime",
                         selection: $viewModel.startTime,
+                        in: ...(!viewModel.isOngoing ? min(viewModel.endTime ?? .now, .now) : .now),
                         displayedComponents: [.date, .hourAndMinute]
                     )
                     .labelsHidden()
+
                 }
 
                 Divider()
 
-                // 状态切换
-                HStack(spacing: 12) {
-                    Button {
-                        viewModel.isOngoing = true
-                        viewModel.endTime = nil
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "play.circle.fill")
-                            Text("进行中")
+                Picker("record.attackStatus", selection: Binding(
+                    get: { viewModel.isOngoing },
+                    set: { ongoing in
+                        viewModel.isOngoing = ongoing
+                        if !ongoing && viewModel.endTime == nil {
+                            viewModel.endTime = max(viewModel.startTime, Date())
                         }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(viewModel.isOngoing ? .white : Color.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(viewModel.isOngoing ? Color.accentPrimary : Color.backgroundSecondary)
-                        .cornerRadius(8)
                     }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        viewModel.isOngoing = false
-                        if viewModel.endTime == nil {
-                            viewModel.endTime = Date()
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "stop.circle.fill")
-                            Text("已结束")
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(!viewModel.isOngoing ? .white : Color.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(!viewModel.isOngoing ? Color.accentPrimary : Color.backgroundSecondary)
-                        .cornerRadius(8)
-                    }
-                    .buttonStyle(.plain)
+                )) {
+                    Text("record.ongoing").tag(true)
+                    Text("record.ended").tag(false)
                 }
+                .pickerStyle(.segmented)
 
                 // 结束时间（仅在已结束时显示）
                 if !viewModel.isOngoing {
                     Divider()
 
-                    HStack(spacing: 12) {
-                        Image(systemName: "flag.checkered.circle.fill")
-                            .foregroundStyle(Color.statusSuccess)
-                        Text("结束时间")
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Label { Text("record.endTime") } icon: { Image(systemName: "flag.checkered.circle.fill") }
                             .font(.subheadline.weight(.medium))
-                        Spacer()
+                            .foregroundStyle(Color.textPrimary)
+                            .accessibilityHidden(true)
                         DatePicker(
-                            "",
+                            "record.endTime",
                             selection: Binding(
                                 get: { viewModel.endTime ?? Date() },
                                 set: { viewModel.endTime = $0 }
                             ),
-                            in: viewModel.startTime...,
+                            in: viewModel.startTime...max(viewModel.startTime, .now),
                             displayedComponents: [.date, .hourAndMinute]
                         )
                         .labelsHidden()
+                        if !viewModel.validTimeRange {
+                            Text("record.invalidTime").foregroundStyle(.red)
+                        }
                     }
                 }
             }
@@ -345,39 +318,12 @@ struct SimplifiedRecordingView: View {
     // MARK: - Pain Assessment Content
 
     private var painAssessmentContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // 疼痛强度
-            VStack(spacing: 12) {
-                HorizontalPainSlider(
-                    value: $viewModel.selectedPainIntensity,
-                    range: 0...10,
-                    isDragging: .constant(false)
-                )
-            }
-
-            Divider()
-
-            // 疼痛部位
+        Group {
             VStack(alignment: .leading, spacing: 12) {
-                Text("疼痛部位")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.textSecondary)
-
-                HeadMapView(selectedLocations: $viewModel.selectedPainLocations)
-            }
-
-            Divider()
-
-            // 疼痛性质
-            VStack(alignment: .leading, spacing: 12) {
-                Text("疼痛性质")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Color.textSecondary)
-
                 FlowLayout(spacing: 8) {
                     ForEach(painQualityLabels, id: \.id) { label in
                         SelectableChip(
-                            label: label.displayName,
+                            label: LabelDisplay.title(label),
                             isSelected: Binding(
                                 get: { viewModel.selectedPainQualityNames.contains(label.displayName) },
                                 set: { isSelected in
@@ -409,14 +355,14 @@ struct SimplifiedRecordingView: View {
         VStack(alignment: .leading, spacing: 16) {
             // 先兆
             VStack(alignment: .leading, spacing: 12) {
-                Text("先兆类型")
+                Text("record.auraType")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
 
                 FlowLayout(spacing: 8) {
                     ForEach(auraLabels, id: \.id) { label in
                         SelectableChip(
-                            label: label.displayName,
+                            label: LabelDisplay.title(label),
                             isSelected: Binding(
                                 get: { viewModel.selectedAuraTypeNames.contains(label.displayName) },
                                 set: { isSelected in
@@ -444,14 +390,14 @@ struct SimplifiedRecordingView: View {
 
             // 西医症状
             VStack(alignment: .leading, spacing: 12) {
-                Text("伴随症状")
+                Text("record.associatedSymptoms")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.textSecondary)
 
                 FlowLayout(spacing: 8) {
                     ForEach(westernSymptoms, id: \.id) { label in
                         SelectableChip(
-                            label: label.displayName,
+                            label: LabelDisplay.title(label),
                             isSelected: Binding(
                                 get: { viewModel.selectedSymptomNames.contains(label.displayName) },
                                 set: { isSelected in
@@ -480,7 +426,7 @@ struct SimplifiedRecordingView: View {
             // 中医症状
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("中医症状")
+                    Text("record.tcmSymptoms")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.textSecondary)
                     Spacer()
@@ -492,7 +438,7 @@ struct SimplifiedRecordingView: View {
                 FlowLayout(spacing: 8) {
                     ForEach(tcmSymptoms, id: \.id) { label in
                         SelectableChip(
-                            label: label.displayName,
+                            label: LabelDisplay.title(label),
                             isSelected: Binding(
                                 get: { viewModel.selectedSymptomNames.contains(label.displayName) },
                                 set: { isSelected in
@@ -528,9 +474,12 @@ struct SimplifiedRecordingView: View {
                 // 始终显示该区块，即使没有标签（用户可以添加自定义标签）
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
-                        Text(categoryEmoji(for: category))
-                            .font(.title3)
-                        Text(category.rawValue)
+                        Image(systemName: category.systemImage)
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(Color.journalTint)
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
+                        Text(category.localizedName)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -538,7 +487,7 @@ struct SimplifiedRecordingView: View {
                     FlowLayout(spacing: 8) {
                         ForEach(categoryTriggers, id: \.id) { label in
                             SelectableChip(
-                                label: label.displayName,
+                                label: LabelDisplay.title(label),
                                 isSelected: Binding(
                                     get: { viewModel.selectedTriggers.contains(label.displayName) },
                                     set: { isSelected in
@@ -582,7 +531,7 @@ struct SimplifiedRecordingView: View {
                 HStack {
                     Image(systemName: "plus.circle.fill")
                         .foregroundStyle(Color.accentPrimary)
-                    Text("添加用药")
+                    Text("record.addMedication")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.accentPrimary)
                 }
@@ -603,10 +552,10 @@ struct SimplifiedRecordingView: View {
                 ForEach(Array(viewModel.selectedMedications.enumerated()), id: \.offset) { index, medInfo in
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(medInfo.medication?.name ?? medInfo.customName ?? "未知药物")
+                            Text(medInfo.medication?.name ?? medInfo.customName ?? Copy.text("med.unknown"))
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(Color.textPrimary)
-                            Text("\(String(format: "%.0f", medInfo.dosage))\(medInfo.unit) - \(medInfo.timeTaken.shortTime())")
+                            Text("\(DoseText.string(medInfo.dosage))\(medInfo.unit) - \(medInfo.timeTaken.shortTime())")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -625,7 +574,7 @@ struct SimplifiedRecordingView: View {
                     }
                 }
             } else {
-                Text("未记录用药")
+                Text("record.noMedication")
                     .font(.subheadline)
                     .foregroundStyle(Color.textTertiary)
             }
@@ -639,7 +588,7 @@ struct SimplifiedRecordingView: View {
             FlowLayout(spacing: 8) {
                 ForEach(interventionLabels, id: \.id) { label in
                     SelectableChip(
-                        label: label.displayName,
+                        label: LabelDisplay.title(label),
                         isSelected: Binding(
                             get: { viewModel.selectedNonPharmacological.contains(label.displayName) },
                             set: { isSelected in
@@ -678,53 +627,37 @@ struct SimplifiedRecordingView: View {
             )
     }
 
-    // MARK: - Warning Banner
-
-    private var warningBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "info.circle.fill")
-                .foregroundStyle(Color.statusInfo)
-            Text("请先填写疼痛强度和部位，方便之后回顾")
-                .font(.subheadline)
-                .foregroundStyle(Color.textPrimary)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.statusInfo.opacity(0.1))
-        .cornerRadius(12)
-    }
-
     // MARK: - Footer
+
+    private var saveLabel: String {
+        if isSaving { return Copy.text("record.saving", in: .current) }
+        if viewModel.selectedPainIntensity == 0 && viewModel.selectedPainLocations.isEmpty { return Copy.text("record.chooseBoth", in: .current) }
+        if viewModel.selectedPainIntensity == 0 { return Copy.text("record.chooseIntensity", in: .current) }
+        if viewModel.selectedPainLocations.isEmpty { return Copy.text("record.chooseLocation", in: .current) }
+        if !viewModel.validTimeRange { return Copy.text("record.checkTime", in: .current) }
+        return Copy.text(isEditMode ? "record.edit" : "record.save", in: .current)
+    }
 
     private var footerView: some View {
         VStack(spacing: 0) {
             Divider()
 
             PrimaryButton(
-                title: viewModel.canSave ? (isEditMode ? "保存修改" : "保存记录") : "填写关键项后保存",
+                title: saveLabel,
                 action: {
                     saveAndDismiss()
                 },
-                isEnabled: viewModel.canSave
+                isEnabled: viewModel.canSave && !isSaving,
+                isLoading: isSaving
             )
+            .multilineTextAlignment(.center)
+            .accessibilityIdentifier("record.save")
             .padding(16)
         }
         .background(Color.backgroundSecondary)
     }
 
     // MARK: - Helpers
-
-    private func categoryEmoji(for category: TriggerCategory) -> String {
-        switch category {
-        case .food: return "🍜"
-        case .environment: return "🌦️"
-        case .sleep: return "😴"
-        case .stress: return "💼"
-        case .hormone: return "🌸"
-        case .lifestyle: return "🏃"
-        case .tcm: return "🌿"
-        }
-    }
 
     // 带标签管理按钮的章节标题
     private func sectionTitleWithManageButton(
@@ -744,7 +677,7 @@ struct SimplifiedRecordingView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "gear")
                         .font(.caption)
-                    Text("管理")
+                    Text("record.manage")
                         .font(.caption)
                 }
                 .foregroundStyle(Color.accentPrimary)
@@ -753,25 +686,22 @@ struct SimplifiedRecordingView: View {
     }
 
     private func saveAndDismiss() {
-        guard viewModel.canSave else { return }
-
+        guard viewModel.canSave, !isSaving else { return }
+        isSaving = true
         Task {
+            defer { isSaving = false }
             do {
                 try await viewModel.saveRecording()
                 await MainActor.run {
                     let generator = UINotificationFeedbackGenerator()
                     generator.notificationOccurred(.success)
+                    AppToastManager.shared.showSuccess(Copy.text(isEditMode ? "record.changesSaved" : "record.saved", in: .current))
                     dismiss()
                 }
             } catch {
-                print("保存失败: \(error)")
+                saveFailed = true
             }
         }
-    }
-
-    func handleCancel() {
-        viewModel.cancelRecording()
-        onCancel?()
     }
 }
 
@@ -785,7 +715,7 @@ struct SimplifiedRecordingView: View {
                 SimplifiedRecordingView(modelContext: modelContext)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("取消") {}
+                            Button("record.cancel") {}
                         }
                     }
             }

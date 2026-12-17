@@ -70,7 +70,7 @@ struct BatchAnalyticsResult {
         var mild = 0, moderate = 0, severe = 0
         for attack in attacks {
             switch attack.painIntensity {
-            case 0...3: mild += 1
+            case 1...3: mild += 1
             case 4...6: moderate += 1
             case 7...10: severe += 1
             default: break
@@ -207,9 +207,7 @@ struct BatchAnalyticsResult {
         
         // --- 汇总统计（一次计算，多处复用）---
         let attackDaysCount = Set(attacks.map { calendar.startOfDay(for: $0.startTime) }).count
-        let averagePainIntensity: Double = totalAttacks > 0
-            ? Double(attacks.reduce(0) { $0 + $1.painIntensity }) / Double(totalAttacks)
-            : 0
+        let averagePainIntensity = ReportSummary.averageIntensity(attacks.lazy.map(\.painIntensity)) ?? 0
         let detailedMedStats = DetailedMedicationStatistics.calculate(
             attacks: attacks,
             healthEvents: healthEvents,
@@ -269,7 +267,7 @@ class AnalyticsEngine {
         }
         
         let totalDays = attacks.count
-        let averagePain = attacks.reduce(0.0) { $0 + Double($1.painIntensity) } / Double(attacks.count)
+        let averagePain = ReportSummary.averageIntensity(attacks.lazy.map(\.painIntensity)) ?? 0
         
         // 计算用药天数（去重）
         let medicationDays = Set(
@@ -376,7 +374,7 @@ class AnalyticsEngine {
         
         for attack in attacks {
             switch attack.painIntensity {
-            case 0...3:
+            case 1...3:
                 mild += 1
             case 4...6:
                 moderate += 1
@@ -710,7 +708,7 @@ class AnalyticsEngine {
         let medicationDays = Set(healthEvents.map { calendar.startOfDay(for: $0.eventDate) })
         
         // 计算日期范围内的总天数
-        let totalDays = calendar.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+        let totalDays = ReportSummary.inclusiveDays(from: startDate, to: endDate, calendar: calendar)
         let missedDays = totalDays - medicationDays.count
         
         return MedicationAdherenceStats(
@@ -1000,11 +998,9 @@ class AnalyticsEngine {
         let afterAttackDays = Set(afterAttacks.map { calendar.startOfDay(for: $0.startTime) }).count
         
         // 计算平均强度
-        let beforeAvgIntensity = beforeAttacks.isEmpty ? 0 : 
-            Double(beforeAttacks.reduce(0) { $0 + $1.painIntensity }) / Double(beforeAttacks.count)
-        let afterAvgIntensity = afterAttacks.isEmpty ? 0 : 
-            Double(afterAttacks.reduce(0) { $0 + $1.painIntensity }) / Double(afterAttacks.count)
-        
+        let beforeAvgIntensity = ReportSummary.averageIntensity(beforeAttacks.lazy.map(\.painIntensity)) ?? 0
+        let afterAvgIntensity = ReportSummary.averageIntensity(afterAttacks.lazy.map(\.painIntensity)) ?? 0
+
         return TreatmentCorrelationResult(
             treatmentStartDate: treatmentDate,
             beforeAttackDays: beforeAttackDays,

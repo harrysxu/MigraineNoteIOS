@@ -41,7 +41,7 @@ struct ThemeSettingsView: View {
                             
                             // 文本
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(theme.rawValue)
+                                Text(theme.localizedName)
                                     .font(.body.weight(.medium))
                                     .foregroundColor(AppColors.textPrimary)
                                 
@@ -65,7 +65,7 @@ struct ThemeSettingsView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("选择主题")
+                Text(Copy.text("appearance.choose"))
             }
             
             // 预览区域
@@ -76,16 +76,16 @@ struct ThemeSettingsView: View {
                         HStack {
                             Image(systemName: "bolt.fill")
                                 .foregroundStyle(AppColors.primary)
-                            Text("头痛发作")
+                            Text(Copy.text("record.attack"))
                                 .font(.headline)
                                 .foregroundColor(AppColors.textPrimary)
                             Spacer()
-                            Text("强度 7")
+                            Text(Copy.text("appearance.score"))
                                 .font(.caption)
                                 .foregroundColor(AppColors.textSecondary)
                         }
                         
-                        Text("2026年2月3日 14:30")
+                        Text(Date.now.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.dateLocale)))
                             .font(.caption)
                             .foregroundColor(AppColors.textTertiary)
                         
@@ -93,14 +93,14 @@ struct ThemeSettingsView: View {
                             .background(AppColors.divider)
                         
                         HStack(spacing: AppSpacing.small) {
-                            Label("恶心", systemImage: "circle.fill")
+                            Label(Copy.text("symptom.nausea"), systemImage: "circle.fill")
                                 .font(.caption)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(AppColors.backgroundTertiary)
                                 .cornerRadius(6)
                             
-                            Label("畏光", systemImage: "circle.fill")
+                            Label(Copy.text("symptom.photophobia"), systemImage: "circle.fill")
                                 .font(.caption)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -115,7 +115,7 @@ struct ThemeSettingsView: View {
                     
                     // 按钮示例
                     HStack(spacing: AppSpacing.medium) {
-                        Button("主按钮") { }
+                        Button(Copy.text("appearance.primary")) { }
                             .font(.body.weight(.semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -123,7 +123,7 @@ struct ThemeSettingsView: View {
                             .background(AppColors.primary)
                             .cornerRadius(AppSpacing.cornerRadiusDefault)
                         
-                        Button("次按钮") { }
+                        Button(Copy.text("appearance.secondary")) { }
                             .font(.body.weight(.semibold))
                             .foregroundColor(AppColors.primary)
                             .frame(maxWidth: .infinity)
@@ -140,7 +140,7 @@ struct ThemeSettingsView: View {
                         VStack(spacing: 4) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(AppColors.success)
-                            Text("成功")
+                            Text(Copy.text("appearance.success"))
                                 .font(.caption2)
                         }
                         .frame(maxWidth: .infinity)
@@ -148,7 +148,7 @@ struct ThemeSettingsView: View {
                         VStack(spacing: 4) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(AppColors.warning)
-                            Text("警告")
+                            Text(Copy.text("appearance.warning"))
                                 .font(.caption2)
                         }
                         .frame(maxWidth: .infinity)
@@ -156,7 +156,7 @@ struct ThemeSettingsView: View {
                         VStack(spacing: 4) {
                             Image(systemName: "xmark.octagon.fill")
                                 .foregroundStyle(AppColors.error)
-                            Text("错误")
+                            Text(Copy.text("common.error"))
                                 .font(.caption2)
                         }
                         .frame(maxWidth: .infinity)
@@ -164,7 +164,7 @@ struct ThemeSettingsView: View {
                         VStack(spacing: 4) {
                             Image(systemName: "info.circle.fill")
                                 .foregroundStyle(AppColors.info)
-                            Text("信息")
+                            Text(Copy.text("appearance.info"))
                                 .font(.caption2)
                         }
                         .frame(maxWidth: .infinity)
@@ -172,41 +172,41 @@ struct ThemeSettingsView: View {
                     .foregroundColor(AppColors.textSecondary)
                 }
             } header: {
-                Text("主题预览")
+                Text(Copy.text("appearance.preview"))
             } footer: {
-                Text("预览当前主题下的界面效果")
+                Text(Copy.text("appearance.previewInfo"))
             }
             
             // 说明
             Section {
                 VStack(alignment: .leading, spacing: AppSpacing.small) {
-                    Label("自动适配", systemImage: "checkmark.circle.fill")
+                    Label(Copy.text("appearance.automatic"), systemImage: "checkmark.circle.fill")
                         .foregroundColor(AppColors.success)
-                    Text("界面会自动适配您选择的主题模式")
+                    Text(Copy.text("appearance.autoInfo"))
                         .font(.caption)
                         .foregroundColor(AppColors.textTertiary)
                 }
                 
                 VStack(alignment: .leading, spacing: AppSpacing.small) {
-                    Label("护眼设计", systemImage: "eye.fill")
+                    Label(Copy.text("appearance.comfort"), systemImage: "eye.fill")
                         .foregroundColor(AppColors.info)
-                    Text("深色模式可在暗光环境下保护眼睛")
+                    Text(Copy.text("appearance.darkInfo"))
                         .font(.caption)
                         .foregroundColor(AppColors.textTertiary)
                 }
                 
                 VStack(alignment: .leading, spacing: AppSpacing.small) {
-                    Label("跟随系统", systemImage: "gear")
+                    Label(Copy.text("theme.system"), systemImage: "gear")
                         .foregroundColor(AppColors.textSecondary)
-                    Text("选择跟随系统时,将根据系统时间自动切换")
+                    Text(Copy.text("appearance.systemInfo"))
                         .font(.caption)
                         .foregroundColor(AppColors.textTertiary)
                 }
             } header: {
-                Text("主题说明")
+                Text(Copy.text("appearance.about"))
             }
         }
-        .navigationTitle("主题设置")
+        .navigationTitle(Copy.text("profile.theme"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

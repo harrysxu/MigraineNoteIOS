@@ -9,11 +9,17 @@
 import SwiftUI
 import SwiftData
 import CoreData
+import Combine
 
 struct AttackListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var typeSize
     
     @State private var viewModel = AttackListViewModel()
+    @State private var showRecording = false
+    @State private var weatherManager = WeatherManager()
+    @State private var pendingDeletion: TimelineItemType?
+    @State private var confirmDeletion = false
     @State private var showingFilterSheet = false
     @State private var selectedAttack: AttackRecord?
     @State private var selectedHealthEvent: HealthEvent?
@@ -23,36 +29,66 @@ struct AttackListView: View {
     
     var body: some View {
         NavigationStack {
-            ZStack {
-                // 背景色
-                AppColors.background.ignoresSafeArea()
-                
-                if !viewModel.hasAnyData {
-                    emptyStateView
-                } else {
+            Group {
+                if viewModel.hasAnyData {
                     timelineListContent
-                }
-            }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingFilterSheet = true
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                            .foregroundStyle(Color.accentPrimary)
+                        .searchable(text: $viewModel.searchText, prompt: Copy.text("history.search"))
+                } else {
+                    ContentUnavailableView {
+                        Label(Copy.text("history.empty"), systemImage: "list.bullet.clipboard")
+                    } description: {
+                        Text(Copy.text("history.addHint"))
+                    } actions: {
+                        Button(Copy.text("home.log")) { showRecording = true }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .tint(Color.actionTeal)
+                            .accessibilityIdentifier("history.new")
                     }
                 }
             }
-            .searchable(text: $viewModel.searchText, prompt: "搜索症状、诱因或用药")
+            .background(Color.journalCanvas.ignoresSafeArea())
+            .navigationTitle(Copy.text("nav.entries"))
+            .toolbar {
+                if viewModel.hasAnyData {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showingFilterSheet = true } label: {
+                            Image(systemName: "line.3.horizontal.decrease.circle")
+                        }
+                        .accessibilityLabel(Copy.text("history.filters"))
+                        .accessibilityIdentifier("history.filter")
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showRecording = true } label: {
+                            Image(systemName: "plus")
+                        }
+                        .accessibilityLabel(Copy.text("history.new"))
+                        .accessibilityIdentifier("history.new")
+                    }
+                }
+            }
+            .sheet(isPresented: $showRecording, onDismiss: { viewModel.loadData() }) {
+                RecordingSheetView(modelContext: modelContext, weatherManager: weatherManager,
+                                   isPresented: $showRecording, onDismiss: {})
+            }
+            .alert(Copy.text("history.remove"), isPresented: $confirmDeletion) {
+                Button(Copy.text("record.cancel"), role: .cancel) { pendingDeletion = nil }
+                Button(Copy.text("common.delete"), role: .destructive) {
+                    guard let item = pendingDeletion else { return }
+                    deleteTimelineItem(item)
+                    pendingDeletion = nil
+                    viewModel.loadData()
+                }
+            } message: {
+                Text(Copy.text("history.permanent"))
+            }
             .sheet(isPresented: $showingFilterSheet) {
                 FilterSheetView(viewModel: viewModel)
             }
-            .sheet(item: $selectedAttack) { attack in
+            .sheet(item: $selectedAttack, onDismiss: { viewModel.loadData() }) { attack in
                 AttackDetailView(attack: attack)
             }
-            .sheet(item: $selectedHealthEvent) { event in
+            .sheet(item: $selectedHealthEvent, onDismiss: { viewModel.loadData() }) { event in
                 HealthEventDetailView(event: event)
             }
             .onAppear {
@@ -78,7 +114,10 @@ struct AttackListView: View {
                 viewModel.scheduleLoadData()
             }
             // 监听远程数据变化（CloudKit 同步）→ 防抖后重新加载
-            .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)
+                    .receive(on: DispatchQueue.main)
+            ) { _ in
                 dataVersion += 1
             }
             .onChange(of: dataVersion) { _, _ in
@@ -87,88 +126,80 @@ struct AttackListView: View {
         }
     }
     
-    // MARK: - Empty State
-    
-    private var emptyStateView: some View {
-        VStack(spacing: AppSpacing.large) {
-            Image(systemName: "list.bullet.clipboard")
-                .font(.system(size: 80))
-                .foregroundStyle(AppColors.textSecondary.opacity(0.5))
-            
-            Text("暂无记录")
-                .appFont(.title)
-                .foregroundStyle(AppColors.textPrimary)
-            
-            Text("开始记录您的第一次偏头痛发作")
-                .appFont(.body)
-                .foregroundStyle(AppColors.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, AppSpacing.extraLarge)
-    }
-    
-    // MARK: - List Content
-    
     private var timelineListContent: some View {
-        ScrollView {
-            LazyVStack(spacing: AppSpacing.medium) {
-                let items = viewModel.cachedTimelineItems
-                
-                if items.isEmpty {
-                    noResultsView
-                } else {
-                    // 按年份分组
-                    let groupedItems = Dictionary(grouping: items) { item in
-                        item.year
+        List {
+            Section {
+                Button { showingFilterSheet = true } label: {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+                    layout {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("\(timeLabel) · \(viewModel.recordTypeFilter.localizedName)")
+                                .font(.headline).foregroundStyle(Color.textPrimary)
+                            Text("\(viewModel.sortOption.localizedName) · \(Copy.counted("history.count", viewModel.cachedTimelineItems.count))")
+                                .font(.subheadline).foregroundStyle(Color.journalMuted)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(Copy.text("history.filter")).font(.subheadline.weight(.semibold))
                     }
-                    .sorted { sortYears($0.key, $1.key) }
-                    
-                    ForEach(groupedItems, id: \.key) { year, yearItems in
-                        VStack(alignment: .leading, spacing: AppSpacing.small) {
-                            // 年份标题
-                            Text(String(format: "%d年", year))
-                                .appFont(.title3)
-                                .foregroundStyle(AppColors.textPrimary)
-                                .fontWeight(.semibold)
-                                .padding(.horizontal, AppSpacing.medium)
-                                .padding(.top, AppSpacing.small)
-                            
-                            // 该年份的记录
-                            ForEach(yearItems) { item in
-                                timelineItemRow(for: item)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                        Button(role: .destructive) {
-                                            deleteTimelineItem(item)
-                                        } label: {
-                                            Label("删除", systemImage: "trash")
-                                        }
-                                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("history.options")
+            }
+            if viewModel.cachedTimelineItems.isEmpty {
+                ContentUnavailableView {
+                    Label(Copy.text("history.none"), systemImage: "magnifyingglass")
+                } description: {
+                    Text(Copy.text("history.tryAgain"))
+                } actions: {
+                    Button(Copy.text("history.clear")) {
+                        viewModel.resetFilters()
+                        viewModel.filterOption = .lastYear
+                        viewModel.loadData()
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("history.clear")
+                }
+                .listRowBackground(Color.clear)
+            } else {
+                Section {
+                    ForEach(viewModel.cachedTimelineItems) { item in
+                        Button {
+                            switch item {
+                            case .attack(let attack): selectedAttack = attack
+                            case .healthEvent(let event): selectedHealthEvent = event
+                            }
+                        } label: {
+                            JournalRecordRow(item: item)
+                                .padding(.vertical, 5)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("history.item")
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                pendingDeletion = item
+                                confirmDeletion = true
+                            } label: {
+                                Label(Copy.text("common.delete"), systemImage: "trash")
                             }
                         }
                     }
                 }
             }
-            .padding(.horizontal, AppSpacing.medium)
-            .padding(.vertical, AppSpacing.small)
         }
+        .listStyle(.insetGrouped)
+        .padding(.bottom, typeSize.isAccessibilitySize ? Spacing.xs : 0)
+        .scrollDismissesKeyboard(.interactively)
     }
-    
-    @ViewBuilder
-    private func timelineItemRow(for item: TimelineItemType) -> some View {
-        switch item {
-        case .attack(let attack):
-            AttackRowView(attack: attack)
-                .onTapGesture {
-                    selectedAttack = attack
-                }
-        case .healthEvent(let event):
-            HealthEventRowView(event: event)
-                .onTapGesture {
-                    selectedHealthEvent = event
-                }
+
+    private var timeLabel: String {
+        guard viewModel.filterOption == .custom, let range = viewModel.selectedDateRange else {
+            return viewModel.filterOption.localizedName
         }
+        return "\(range.start.fullDate()) – \(range.end.fullDate())"
     }
-    
+
     private func deleteTimelineItem(_ item: TimelineItemType) {
         switch item {
         case .attack(let attack):
@@ -179,135 +210,6 @@ struct AttackListView: View {
         }
     }
     
-    private var noResultsView: some View {
-        VStack(spacing: AppSpacing.medium) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 50))
-                .foregroundStyle(AppColors.textSecondary.opacity(0.5))
-            
-            Text("未找到匹配的记录")
-                .appFont(.headline)
-                .foregroundStyle(AppColors.textPrimary)
-            
-            Text("尝试调整搜索或筛选条件")
-                .appFont(.body)
-                .foregroundStyle(AppColors.textSecondary)
-        }
-        .padding(.top, AppSpacing.extraLarge * 2)
-    }
-    
-    // MARK: - Helper Methods
-    
-    /// 根据排序选项对年份进行排序
-    private func sortYears(_ year1: Int, _ year2: Int) -> Bool {
-        switch viewModel.sortOption {
-        case .dateDescending:
-            return year1 > year2  // 最新优先：2026, 2025, 2024...
-        case .dateAscending:
-            return year1 < year2  // 最早优先：2024, 2025, 2026...
-        case .intensityDescending, .durationDescending:
-            // 按疼痛强度或持续时间排序时，年份仍按降序（最新年份在前）
-            return year1 > year2
-        }
-    }
-    
-    /// 根据排序选项对年份内的记录进行排序
-    private func sortYearAttacks(_ attacks: [AttackRecord]) -> [AttackRecord] {
-        switch viewModel.sortOption {
-        case .dateDescending:
-            return attacks.sorted { $0.startTime > $1.startTime }
-        case .dateAscending:
-            return attacks.sorted { $0.startTime < $1.startTime }
-        case .intensityDescending:
-            return attacks.sorted { $0.painIntensity > $1.painIntensity }
-        case .durationDescending:
-            return attacks.sorted { $0.durationOrElapsed > $1.durationOrElapsed }
-        }
-    }
-}
-
-// MARK: - Attack Row View
-
-struct AttackRowView: View {
-    let attack: AttackRecord
-    
-    private var intensityColor: Color {
-        PainIntensity.from(attack.painIntensity).color
-    }
-    
-    var body: some View {
-        HStack(spacing: 16) {
-            // 左侧疼痛强度指示器
-            VStack(spacing: 4) {
-                Text("\(attack.painIntensity)")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(intensityColor)
-                
-                Text("强度")
-                    .font(.caption2)
-                    .foregroundStyle(AppColors.textTertiary)
-            }
-            .frame(width: 56, height: 56)
-            .background(intensityColor.opacity(0.15))
-            .cornerRadius(12)
-            
-            // 中间内容
-            VStack(alignment: .leading, spacing: 4) {
-                Text(attack.startTime.smartFormatted())
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(AppColors.textPrimary)
-                
-                HStack(spacing: 8) {
-                    if let duration = calculateDuration() {
-                        HStack(spacing: 4) {
-                            Image(systemName: "clock")
-                                .font(.caption2)
-                            Text(duration)
-                        }
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                    }
-                    
-                    if attack.medicationCount > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "pills")
-                                .font(.caption2)
-                            Text("\(attack.medicationCount)次用药")
-                        }
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-            }
-            
-            Spacer()
-            
-            // 右侧箭头
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .foregroundStyle(AppColors.textTertiary)
-        }
-        .padding(12)
-        .background(AppColors.surface)
-        .cornerRadius(12)
-        .shadow(color: AppColors.shadowColor, radius: AppSpacing.shadowRadiusSmall)
-    }
-    
-    private func calculateDuration() -> String? {
-        guard let endTime = attack.endTime else { return nil }
-        let duration = endTime.timeIntervalSince(attack.startTime)
-        
-        let hours = Int(duration) / 3600
-        let minutes = (Int(duration) % 3600) / 60
-        
-        if hours > 0 {
-            return "\(hours)h\(minutes)m"
-        } else if minutes > 0 {
-            return "\(minutes)m"
-        } else {
-            return nil
-        }
-    }
 }
 
 // MARK: - Filter Sheet View
@@ -323,10 +225,10 @@ struct FilterSheetView: View {
         NavigationStack {
             Form {
                 // 记录类型
-                Section("记录类型") {
-                    Picker("类型", selection: $viewModel.recordTypeFilter) {
+                Section(Copy.text("history.types")) {
+                    Picker(Copy.text("history.type"), selection: $viewModel.recordTypeFilter) {
                         ForEach(AttackListViewModel.RecordTypeFilter.allCases, id: \.self) { filter in
-                            Label(filter.rawValue, systemImage: filter.systemImage)
+                            Label(filter.localizedName, systemImage: filter.systemImage)
                                 .tag(filter)
                         }
                     }
@@ -334,10 +236,10 @@ struct FilterSheetView: View {
                 }
                 
                 // 时间范围
-                Section("时间范围") {
-                    Picker("筛选", selection: $viewModel.filterOption) {
+                Section(Copy.text("export.range")) {
+                    Picker(Copy.text("history.filter"), selection: $viewModel.filterOption) {
                         ForEach(AttackListViewModel.FilterOption.allCases, id: \.self) { option in
-                            Label(option.rawValue, systemImage: option.systemImage)
+                            Label(option.localizedName, systemImage: option.systemImage)
                                 .tag(option)
                         }
                     }
@@ -346,11 +248,11 @@ struct FilterSheetView: View {
                     // 自定义日期范围选择器
                     if viewModel.filterOption == .custom {
                         VStack(spacing: AppSpacing.small) {
-                            DatePicker("开始日期", 
-                                       selection: $customStartDate, 
+                            DatePicker(Copy.text("history.from"),
+                                       selection: $customStartDate, in: ...customEndDate,
                                        displayedComponents: .date)
-                            DatePicker("结束日期", 
-                                       selection: $customEndDate, 
+                            DatePicker(Copy.text("history.to"),
+                                       selection: $customEndDate, in: customStartDate...,
                                        displayedComponents: .date)
                         }
                         .padding(.vertical, AppSpacing.small)
@@ -358,10 +260,10 @@ struct FilterSheetView: View {
                 }
                 
                 // 排序方式
-                Section("排序方式") {
-                    Picker("排序", selection: $viewModel.sortOption) {
+                Section(Copy.text("history.sortBy")) {
+                    Picker(Copy.text("history.sort"), selection: $viewModel.sortOption) {
                         ForEach(AttackListViewModel.SortOption.allCases, id: \.self) { option in
-                            Label(option.rawValue, systemImage: option.systemImage)
+                            Label(option.localizedName, systemImage: option.systemImage)
                                 .tag(option)
                         }
                     }
@@ -370,17 +272,17 @@ struct FilterSheetView: View {
                 
                 // 重置按钮
                 Section {
-                    Button("重置所有筛选") {
+                    Button(Copy.text("history.reset")) {
                         viewModel.resetFilters()
                     }
                     .foregroundStyle(AppColors.warning)
                 }
             }
-            .navigationTitle("筛选和排序")
+            .navigationTitle(Copy.text("history.filters"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") {
+                    Button(Copy.text("common.done")) {
                         dismiss()
                     }
                 }
@@ -416,81 +318,6 @@ struct FilterSheetView: View {
                 end: normalized.end
             )
         }
-    }
-}
-
-// MARK: - Health Event Row View
-
-struct HealthEventRowView: View {
-    let event: HealthEvent
-    
-    private var eventColor: Color {
-        switch event.eventType {
-        case .medication:
-            return Color.accentPrimary
-        case .tcmTreatment:
-            return Color.statusSuccess
-        case .surgery:
-            return Color.statusInfo
-        }
-    }
-    
-    var body: some View {
-        HStack(spacing: 16) {
-            // 左侧事件类型图标
-            VStack(spacing: 4) {
-                Image(systemName: event.eventType.icon)
-                    .font(.system(size: 24))
-                    .foregroundStyle(eventColor)
-                
-                Text(event.eventType.rawValue)
-                    .font(.caption2)
-                    .foregroundStyle(AppColors.textTertiary)
-            }
-            .frame(width: 56, height: 56)
-            .background(eventColor.opacity(0.15))
-            .cornerRadius(12)
-            
-            // 中间内容
-            VStack(alignment: .leading, spacing: 4) {
-                Text(event.displayTitle)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(AppColors.textPrimary)
-                
-                HStack(spacing: 8) {
-                    // 时间
-                    HStack(spacing: 4) {
-                        Image(systemName: "clock")
-                            .font(.caption2)
-                        Text(event.eventDate.smartFormatted())
-                    }
-                    .font(.caption)
-                    .foregroundStyle(AppColors.textSecondary)
-                    
-                    // 详细信息
-                    if let detail = event.displayDetail {
-                        HStack(spacing: 4) {
-                            Image(systemName: "info.circle")
-                                .font(.caption2)
-                            Text(detail)
-                        }
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-            }
-            
-            Spacer()
-            
-            // 右侧箭头
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .foregroundStyle(AppColors.textTertiary)
-        }
-        .padding(12)
-        .background(AppColors.surface)
-        .cornerRadius(12)
-        .shadow(color: AppColors.shadowColor, radius: AppSpacing.shadowRadiusSmall)
     }
 }
 

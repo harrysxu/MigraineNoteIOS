@@ -15,6 +15,7 @@ final class migraine_noteUITests: XCTestCase {
         continueAfterFailure = false
         
         // 跳过Onboarding
+        app.launchArguments += ["-inMemoryTesting", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launchArguments.append("-hasCompletedOnboarding")
         app.launchArguments.append("YES")
         app.launch()

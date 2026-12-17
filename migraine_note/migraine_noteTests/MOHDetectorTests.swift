@@ -97,7 +97,7 @@ final class MOHDetectorTests: XCTestCase {
         let med = createMedication(in: modelContext, name: "布洛芬", category: .nsaid)
         
         for i in 0..<16 {
-            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i), painIntensity: 5)
+            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i, hour: 0), painIntensity: 5)
             createMedicationLog(in: modelContext, medication: med, dosage: 400, attack: attack)
             attacks.append(attack)
         }
@@ -127,13 +127,13 @@ final class MOHDetectorTests: XCTestCase {
         let triptan = createMedication(in: modelContext, name: "舒马曲普坦", category: .triptan)
         
         for i in 0..<5 {
-            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i), painIntensity: 5)
+            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i, hour: 0), painIntensity: 5)
             createMedicationLog(in: modelContext, medication: nsaid, dosage: 400, attack: attack)
             attacks.append(attack)
         }
         
         for i in 5..<8 {
-            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i), painIntensity: 6)
+            let attack = createAttack(in: modelContext, startTime: dateAgo(days: i, hour: 0), painIntensity: 6)
             createMedicationLog(in: modelContext, medication: triptan, dosage: 50, attack: attack)
             attacks.append(attack)
         }

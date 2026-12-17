@@ -1,0 +1,96 @@
+{
+  "identifier": "B1B9F5AD-6E72-4F92-B4D9-DE56807D22BA",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "18",
+      "familyShareable": false,
+      "internalID": "70290101",
+      "localizations": [
+        {
+          "description": "Local test fixture",
+          "displayName": "测试买断",
+          "locale": "en_US"
+        },
+        {
+          "description": "仅用于本地测试",
+          "displayName": "测试买断",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "com.xxl.migraine_note.pro.lifetime",
+      "referenceName": "测试买断",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "zh_CN",
+    "_storefront": "CHN",
+    "_failTransactionsEnabled": false
+  },
+  "subscriptionGroups": [
+    {
+      "id": "70290001",
+      "localizations": [],
+      "name": "Local report tests",
+      "subscriptions": [
+        {
+          "displayPrice": "3",
+          "familyShareable": false,
+          "internalID": "70290102",
+          "localizations": [
+            {
+              "description": "Local test fixture",
+              "displayName": "测试月付",
+              "locale": "en_US"
+            },
+            {
+              "description": "仅用于本地测试",
+              "displayName": "测试月付",
+              "locale": "zh_CN"
+            }
+          ],
+          "productID": "com.xxl.migraine_note.pro.monthly",
+          "referenceName": "测试月付",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 1,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "70290001"
+        },
+        {
+          "displayPrice": "8",
+          "familyShareable": false,
+          "internalID": "70290103",
+          "localizations": [
+            {
+              "description": "Local test fixture",
+              "displayName": "测试年付",
+              "locale": "en_US"
+            },
+            {
+              "description": "仅用于本地测试",
+              "displayName": "测试年付",
+              "locale": "zh_CN"
+            }
+          ],
+          "productID": "com.xxl.migraine_note.pro.yearly_2",
+          "referenceName": "测试年付",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 1,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1Y",
+          "subscriptionGroupID": "70290001"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

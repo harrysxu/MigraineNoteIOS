@@ -35,6 +35,8 @@ class RecordingViewModel: MedicationManaging {
     var selectedTriggers: [String] = []
 
     var selectedMedications: [(medication: Medication?, customName: String?, dosage: Double, unit: String, timeTaken: Date)] = []
+    // Keep a stable identity even for two identical doses taken at the same time.
+    private var medicationLogIDs: [UUID?] = []
     var selectedNonPharmacological: Set<String> = []
     var notes: String = ""
 
@@ -64,12 +66,8 @@ class RecordingViewModel: MedicationManaging {
     // MARK: - 开始记录
 
     func startRecording() {
-        let attack = AttackRecord(startTime: startTime)
-        modelContext.insert(attack)
-        currentAttack = attack
-
-        // 重置所有临时数据
         resetTemporaryData()
+        currentAttack = AttackRecord(startTime: startTime)
     }
 
     // MARK: - 天气管理
@@ -184,12 +182,14 @@ class RecordingViewModel: MedicationManaging {
         self.selectedTriggers = attack.triggers.map { $0.name }
 
         // 加载用药记录
-        self.selectedMedications = attack.medications.map { log in
+        let logs = attack.medications
+        medicationLogIDs = logs.map(\.id)
+        self.selectedMedications = logs.map { log in
             (
                 medication: log.medication,
                 customName: log.medication == nil ? log.medicationName : nil,
                 dosage: log.dosage,
-                unit: log.unit ?? "mg",
+                unit: log.unit ?? log.medication?.unit ?? "mg",
                 timeTaken: log.takenAt
             )
         }
@@ -204,37 +204,22 @@ class RecordingViewModel: MedicationManaging {
     // MARK: - 保存记录
 
     func saveRecording() async throws {
+        guard canSave else { throw RecordingError.invalidInput }
         let attack: AttackRecord
 
         if isEditMode, let existingAttack = currentAttack {
             // 编辑模式：更新现有记录
             attack = existingAttack
 
-            // 清除旧的关联数据
-            for symptom in attack.symptoms {
-                modelContext.delete(symptom)
-            }
-            attack.symptoms.removeAll()
-
-            for trigger in attack.triggers {
-                modelContext.delete(trigger)
-            }
-            attack.triggers.removeAll()
-
-            for medLog in attack.medications {
-                modelContext.delete(medLog)
-            }
-            attack.medications.removeAll()
-
             // 清除旧的天气数据
-            if let oldWeather = attack.weatherSnapshot {
+            if let oldWeather = attack.weatherSnapshot, oldWeather !== currentWeatherSnapshot {
                 modelContext.delete(oldWeather)
                 attack.weatherSnapshot = nil
             }
         } else {
             // 新建模式：创建新记录
             attack = currentAttack ?? AttackRecord(startTime: startTime)
-            if currentAttack == nil {
+            if attack.modelContext == nil {
                 modelContext.insert(attack)
             }
         }
@@ -254,59 +239,82 @@ class RecordingViewModel: MedicationManaging {
 
         // 设置疼痛评估
         attack.painIntensity = selectedPainIntensity
-        attack.painLocation = selectedPainLocations.map { $0.rawValue }
-        // 保存疼痛性质名称（支持自定义）
-        attack.painQuality = Array(selectedPainQualityNames)
-
-        // 设置先兆（根据是否选择了先兆类型自动确定）
-        attack.hasAura = !selectedAuraTypeNames.isEmpty
-        attack.auraTypes = Array(selectedAuraTypeNames)
+        // Keep stored order and unrecognized legacy values when editing other fields.
+        let locations = Set(selectedPainLocations.map(\.rawValue))
+        let unrecognized = attack.painLocation.filter { PainLocation(rawValue: $0) == nil }
+        attack.painLocation = reconcile(attack.painLocation, with: locations.union(unrecognized))
+        attack.painQuality = reconcile(attack.painQuality, with: selectedPainQualityNames)
+        if !isEditMode || Set(attack.auraTypes) != selectedAuraTypeNames {
+            attack.hasAura = !selectedAuraTypeNames.isEmpty
+            attack.auraTypes = reconcile(attack.auraTypes, with: selectedAuraTypeNames)
+            if selectedAuraTypeNames.isEmpty { attack.auraDuration = nil }
+        }
         if !selectedAuraTypeNames.isEmpty, let duration = auraDuration {
-            attack.auraDuration = duration * 60 // 转换为秒
-        } else if selectedAuraTypeNames.isEmpty {
-            attack.auraDuration = nil
+            attack.auraDuration = duration * 60
         }
 
-        // 添加症状（从选中的名称创建）
-        for symptomName in selectedSymptomNames {
-            // 尝试转换为 SymptomType，如果失败则作为自定义症状
-            if let symptomType = SymptomType(rawValue: symptomName) {
-                let symptom = Symptom(type: symptomType)
-                attack.symptoms.append(symptom)
-                modelContext.insert(symptom)
-            } else {
-                // 自定义症状
-                let symptom = Symptom(type: .nausea) // 使用默认类型
-                symptom.typeRawValue = symptomName // 直接设置为自定义值
-                attack.symptoms.append(symptom)
-                modelContext.insert(symptom)
-            }
+        let removedSymptoms = attack.symptoms.filter { !selectedSymptomNames.contains($0.typeRawValue) }
+        if !removedSymptoms.isEmpty {
+            attack.symptoms.removeAll { !selectedSymptomNames.contains($0.typeRawValue) }
+            for symptom in removedSymptoms { modelContext.delete(symptom) }
+        }
+        for name in selectedSymptomNames.subtracting(attack.symptoms.map(\.typeRawValue)).sorted() {
+            let symptom = Symptom(storedName: name)
+            attack.symptoms.append(symptom)
+            modelContext.insert(symptom)
         }
 
-        // 添加诱因
-        for triggerName in selectedTriggers {
-            // 从预定义库中查找类别
-            let category = TriggerLibrary.allTriggers[triggerName] ?? .lifestyle
-            let trigger = Trigger(category: category, specificType: triggerName)
+        let removedTriggers = attack.triggers.filter { !selectedTriggers.contains($0.specificType) }
+        if !removedTriggers.isEmpty {
+            attack.triggers.removeAll { !selectedTriggers.contains($0.specificType) }
+            for trigger in removedTriggers { modelContext.delete(trigger) }
+        }
+        for name in selectedTriggers where !attack.triggers.contains(where: { $0.specificType == name }) {
+            let trigger = Trigger(category: TriggerLibrary.allTriggers[name] ?? .lifestyle, specificType: name)
             attack.triggers.append(trigger)
             modelContext.insert(trigger)
         }
 
-        // 添加用药记录
-        for medInfo in selectedMedications {
-            let medLog = MedicationLog(dosage: medInfo.dosage, timeTaken: medInfo.timeTaken)
-            medLog.medication = medInfo.medication
-            medLog.unit = medInfo.unit
-            // 如果没有关联药物，保存自定义名称
-            if medInfo.medication == nil, let customName = medInfo.customName {
-                medLog.medicationName = customName
-            }
-            attack.medications.append(medLog)
-            modelContext.insert(medLog)
+        let retained = Set(medicationLogIDs.compactMap { $0 })
+        let removedLogs = attack.medications.filter { !retained.contains($0.id) }
+        if !removedLogs.isEmpty {
+            attack.medications.removeAll { !retained.contains($0.id) }
+            for log in removedLogs where log.healthEvent == nil { modelContext.delete(log) }
         }
+        for (index, entry) in selectedMedications.enumerated() {
+            if medicationLogIDs.indices.contains(index),
+               let id = medicationLogIDs[index],
+               let existingLog = attack.medications.first(where: { $0.id == id }) {
+                // Legacy rows can have a name as well as a link, and a nil unit.
+                // An unrelated edit must not persist the presentation fallback.
+                let changedDrug = existingLog.medication?.id != entry.medication?.id
+                let displayedUnit = existingLog.unit ?? existingLog.medication?.unit ?? "mg"
+                if changedDrug {
+                    existingLog.medication = entry.medication
+                    existingLog.medicationName = entry.medication == nil ? entry.customName : nil
+                } else if entry.medication == nil, existingLog.medicationName != entry.customName {
+                    existingLog.medicationName = entry.customName
+                }
+                if changedDrug || displayedUnit != entry.unit { existingLog.unit = entry.unit }
+                if existingLog.dosage != entry.dosage { existingLog.dosage = entry.dosage }
+                if existingLog.timeTaken != entry.timeTaken { existingLog.timeTaken = entry.timeTaken }
+                continue
+            }
 
-        // 保存非药物干预（合并预设的和自定义的）
-        attack.nonPharmInterventionList = Array(selectedNonPharmacological) + customNonPharmacological
+            let log = MedicationLog(dosage: entry.dosage, timeTaken: entry.timeTaken)
+            log.medication = entry.medication
+            log.unit = entry.unit
+            log.medicationName = entry.medication == nil ? entry.customName : nil
+            attack.medications.append(log)
+            modelContext.insert(log)
+            if medicationLogIDs.indices.contains(index) { medicationLogIDs[index] = log.id }
+            else { medicationLogIDs.append(log.id) }
+        }
+        attack.medicationCount = attack.medications.count
+
+        attack.nonPharmInterventionList = reconcile(
+            attack.nonPharmInterventionList, with: selectedNonPharmacological.union(customNonPharmacological)
+        )
 
         // 备注
         attack.notes = notes.isEmpty ? nil : notes
@@ -321,6 +329,10 @@ class RecordingViewModel: MedicationManaging {
         }
     }
 
+
+    private func reconcile(_ original: [String], with selected: Set<String>) -> [String] {
+        original.filter(selected.contains) + selected.subtracting(original).sorted()
+    }
 
     // MARK: - 步骤导航
 
@@ -351,9 +363,16 @@ class RecordingViewModel: MedicationManaging {
         }
     }
 
+    enum RecordingError: Error {
+        case invalidInput
+    }
+
+    var validTimeRange: Bool {
+        isOngoing || (endTime.map { $0 >= startTime } ?? false)
+    }
+
     var canSave: Bool {
-        // 至少需要疼痛强度和部位
-        return selectedPainIntensity > 0 && !selectedPainLocations.isEmpty
+        (1...10).contains(selectedPainIntensity) && !selectedPainLocations.isEmpty && validTimeRange
     }
 
     // MARK: - 辅助方法
@@ -376,6 +395,7 @@ class RecordingViewModel: MedicationManaging {
         selectedTriggers = []
 
         selectedMedications = []
+        medicationLogIDs = []
         selectedNonPharmacological = []
         notes = ""
     }
@@ -412,6 +432,7 @@ class RecordingViewModel: MedicationManaging {
         unit: String = "mg",
         timeTaken: Date = Date()
     ) {
+        medicationLogIDs.append(nil)
         selectedMedications.append((
             medication: medication,
             customName: customName,
@@ -422,7 +443,8 @@ class RecordingViewModel: MedicationManaging {
     }
 
     func removeMedication(at index: Int) {
-        guard index < selectedMedications.count else { return }
+        guard selectedMedications.indices.contains(index) else { return }
+        if medicationLogIDs.indices.contains(index) { medicationLogIDs.remove(at: index) }
         selectedMedications.remove(at: index)
     }
 
@@ -470,7 +492,7 @@ class RecordingViewModel: MedicationManaging {
     /// 取消记录 - 删除已创建但未保存的记录
     func cancelRecording() {
         // 只在非编辑模式下删除记录
-        if !isEditMode, let attack = currentAttack {
+        if !isEditMode, let attack = currentAttack, attack.modelContext != nil {
             modelContext.delete(attack)
             try? modelContext.save()
         }
@@ -498,19 +520,19 @@ enum RecordingStep: Int, CaseIterable {
     var title: String {
         switch self {
         case .timeAndDuration:
-            return "时间与状态"
+            return Copy.text("record.timeStep")
         case .painAssessment:
-            return "疼痛评估"
+            return Copy.text("record.painStep")
         case .symptoms:
-            return "症状与先兆"
+            return Copy.text("record.symptomStep")
         case .triggers:
-            return "可能的诱因"
+            return Copy.text("record.triggers")
         case .interventions:
-            return "干预措施"
+            return Copy.text("record.actionStep")
         }
     }
 
     var stepNumber: String {
-        "步骤 \(rawValue + 1)/\(RecordingStep.allCases.count)"
+        Copy.format("record.step", Int64(rawValue + 1), Int64(RecordingStep.allCases.count))
     }
 }

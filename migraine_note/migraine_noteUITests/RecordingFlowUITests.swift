@@ -7,52 +7,47 @@
 
 import XCTest
 
+@MainActor
 final class RecordingFlowUITests: XCTestCase {
-    
     let app = XCUIApplication()
-    
-    override func setUpWithError() throws {
+
+    private func launch() {
         continueAfterFailure = false
-        app.launchArguments.append("-hasCompletedOnboarding")
-        app.launchArguments.append("YES")
+        app.launchArguments = [
+            "-inMemoryTesting", "-hasCompletedOnboarding", "YES", "-debug_premium_override", "NO",
+            "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"
+        ]
         app.launch()
+        XCTAssertTrue(app.buttons["home.record"].waitForExistence(timeout: 5))
     }
-    
-    // MARK: - 记录流程基本测试
-    
-    @MainActor
+
     func testRecordingFlow_CanNavigateToRecordPage() throws {
-        let tabBar = app.tabBars.firstMatch
-        guard tabBar.waitForExistence(timeout: 5) else {
-            XCTFail("Tab栏未出现")
-            return
-        }
-        
-        tabBar.buttons["记录"].tap()
-        sleep(1)
-        
-        // 验证已切换到记录页面
-        XCTAssertTrue(tabBar.buttons["记录"].isSelected)
+        launch()
+        let history = app.tabBars.buttons["记录"]
+        history.tap()
+        XCTAssertTrue(history.isSelected)
+        let add = app.buttons["history.new"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(app.buttons["record.save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["record.save"].isEnabled)
+        try app.performAccessibilityAudit(for: [.hitRegion, .sufficientElementDescription])
     }
-    
-    @MainActor
-    func testRecordingFlow_CancelButton() throws {
-        // 尝试找到添加按钮进入记录流程
-        let tabBar = app.tabBars.firstMatch
-        guard tabBar.waitForExistence(timeout: 5) else { return }
-        
-        // 寻找添加/记录按钮
-        let addButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] '记录'"))
-        if addButtons.count > 0 {
-            addButtons.firstMatch.tap()
-            sleep(1)
-            
-            // 尝试找取消按钮
-            let cancelButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] '取消'"))
-            if cancelButtons.count > 0 {
-                cancelButtons.firstMatch.tap()
-                sleep(1)
-            }
-        }
+
+    func testRecordingFlow_CancelButton() {
+        launch()
+        app.buttons["home.record"].tap()
+        let rating = app.buttons["record.intensity.6"]
+        XCTAssertTrue(rating.waitForExistence(timeout: 5))
+        rating.tap()
+        app.buttons["取消"].tap()
+        app.alerts.buttons["继续编辑"].tap()
+        XCTAssertTrue(rating.isSelected)
+        app.buttons["取消"].tap()
+        app.alerts.buttons["放弃记录"].tap()
+        XCTAssertTrue(app.buttons["home.record"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["记录"].tap()
+        XCTAssertTrue(app.buttons["history.new"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["history.item"].exists)
     }
 }

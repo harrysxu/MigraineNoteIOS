@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "頭痛管家";
+"NSLocationWhenInUseUsageDescription" = "經您同意，頭痛管家會使用您的位置向 Apple 查詢當地天氣及地名，方便回顧發作時的環境。查看報告範例不需定位。";
+"NSHealthShareUsageDescription" = "經您同意，頭痛管家會讀取 Apple 健康中的經期資料，在此裝置與頭痛紀錄比對日期。查看報告範例不需授權。";
+"NSHealthUpdateUsageDescription" = "頭痛管家只在此裝置比對經期資料與頭痛紀錄，不會將資料寫入 Apple 健康。";

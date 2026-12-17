@@ -1,0 +1,296 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "attackDetails": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part 3: Detailed migraine attacks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第3部：片頭痛発作の詳細"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三部分：偏头痛发作详细记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三部分：偏頭痛發作詳細記錄"
+          }
+        }
+      }
+    },
+    "attackHeaders": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record ID,Start date,Start time,End date,End time,Duration (hours),Pain intensity (0-10),Pain location,Pain quality,Has aura,Aura types,Aura duration (minutes),Symptoms,Symptom severity,Triggers,Trigger category,Medication,Dosage,Medication efficacy,Side effects,Non-drug interventions,Weather,TCM pattern,Notes,Created at"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録ID,発作日,発作時刻,終了日,終了時刻,持続時間(時間),痛みの強さ(0-10),痛む部位,痛みの性質,前兆あり,前兆の種類,前兆持続時間(分),随伴症状,症状の重症度,誘因,誘因カテゴリ,服薬,用量,薬の効果,副作用,非薬物介入,天気,中医学証候,メモ,作成日時"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录ID,发作日期,发作时间,结束日期,结束时间,持续时长(小时),疼痛强度(0-10),疼痛部位,疼痛性质,有先兆,先兆类型,先兆持续时间(分钟),伴随症状,症状严重程度,诱因,诱因类别,用药,用药剂量,用药疗效,副作用,非药物干预,天气情况,中医证候,备注,创建时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄ID,發作日期,發作時間,結束日期,結束時間,持續時長(小時),疼痛強度(0-10),疼痛部位,疼痛性質,有先兆,先兆類型,先兆持續時間(分鐘),伴隨症狀,症狀嚴重程度,誘因,誘因類別,用藥,用藥劑量,用藥療效,副作用,非藥物介入,天氣情況,中醫證候,備註,建立時間"
+          }
+        }
+      }
+    },
+    "attackSummary": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part 1: Migraine attack summary"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第1部：片頭痛発作の集計"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一部分：偏头痛发作统计"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一部分：偏頭痛發作統計"
+          }
+        }
+      }
+    },
+    "dateRange": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date range"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集計期間"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统计时间范围"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計時間範圍"
+          }
+        }
+      }
+    },
+    "eventHeaders": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event ID,Event type,Date,Time,Medication,Dosage,TCM treatment,Treatment duration (minutes),Procedure,Hospital,Clinician,Notes,Created at"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イベントID,イベント種別,日付,時刻,薬剤名,用量,中医学治療,治療時間(分),手術名,病院,医師,メモ,作成日時"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事件ID,事件类型,日期,时间,药物名称,剂量,中医治疗类型,治疗时长(分钟),手术名称,医院,医生,备注,创建时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事件ID,事件類型,日期,時間,藥物名稱,劑量,中醫治療類型,治療時長(分鐘),手術名稱,醫院,醫生,備註,建立時間"
+          }
+        }
+      }
+    },
+    "generatedAt": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generated at"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成日時"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "產生時間"
+          }
+        }
+      }
+    },
+    "healthDetails": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part 4: Detailed health events"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第4部：健康イベントの詳細"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四部分：健康事件详细记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四部分：健康事件詳細記錄"
+          }
+        }
+      }
+    },
+    "healthSummary": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part 2: Health event summary"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第2部：健康イベントの集計"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二部分：健康事件统计"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二部分：健康事件統計"
+          }
+        }
+      }
+    },
+    "profile": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロフィール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户档案"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用者檔案"
+          }
+        }
+      }
+    },
+    "title": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete health record summary"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康記録の概要"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整健康记录摘要"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整健康記錄摘要"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

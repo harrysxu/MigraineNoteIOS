@@ -32,7 +32,7 @@ struct MedicationListView: View {
                     medicationListContent
                 }
             }
-            .navigationTitle("药箱")
+            .navigationTitle(Copy.text("med.box"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -44,18 +44,18 @@ struct MedicationListView: View {
                     }
                 }
             }
-            .searchable(text: $viewModel.searchText, prompt: "搜索药物名称或类别")
+            .searchable(text: $viewModel.searchText, prompt: Copy.text("med.searchBoth"))
             .sheet(isPresented: $showingAddSheet) {
                 AddMedicationView()
             }
             .sheet(item: $selectedMedication) { medication in
                 MedicationDetailView(medication: medication)
             }
-            .alert("确认删除药物", isPresented: $showDeleteConfirmation) {
-                Button("取消", role: .cancel) {
+            .alert(Copy.text("med.removeTitle"), isPresented: $showDeleteConfirmation) {
+                Button(Copy.text("record.cancel"), role: .cancel) {
                     medicationToDelete = nil
                 }
-                Button("删除", role: .destructive) {
+                Button(Copy.text("common.delete"), role: .destructive) {
                     if let medication = medicationToDelete {
                         viewModel.deleteMedication(medication, from: modelContext)
                     }
@@ -63,7 +63,7 @@ struct MedicationListView: View {
                 }
             } message: {
                 if let medication = medicationToDelete {
-                    Text("确定要从药箱中删除「\(medication.name)」吗？相关的用药记录不会被删除。")
+                    Text(Copy.format("med.removeNamed", medication.name))
                 }
             }
         }
@@ -77,11 +77,11 @@ struct MedicationListView: View {
                 .font(.system(size: 80))
                 .foregroundStyle(AppColors.textSecondary.opacity(0.5))
             
-            Text("药箱是空的")
+            Text(Copy.text("med.empty"))
                 .appFont(.title)
                 .foregroundStyle(AppColors.textPrimary)
             
-            Text("添加您常用的药物以便快速记录")
+            Text(Copy.text("med.emptyAdd"))
                 .appFont(.body)
                 .foregroundStyle(AppColors.textSecondary)
                 .multilineTextAlignment(.center)
@@ -89,7 +89,7 @@ struct MedicationListView: View {
             Button {
                 showingAddSheet = true
             } label: {
-                Label("添加药物", systemImage: "plus.circle.fill")
+                Label(Copy.text("med.add"), systemImage: "plus.circle.fill")
                     .appFont(.headline)
                     .foregroundStyle(.white)
                     .padding(.horizontal, AppSpacing.large)
@@ -125,7 +125,7 @@ struct MedicationListView: View {
                                 medicationToDelete = medication
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("删除", systemImage: "trash")
+                                Label(Copy.text("common.delete"), systemImage: "trash")
                             }
                         }
                     }
@@ -142,11 +142,11 @@ struct MedicationListView: View {
                 .font(.system(size: 50))
                 .foregroundStyle(AppColors.textSecondary.opacity(0.5))
             
-            Text("未找到匹配的药物")
+            Text(Copy.text("med.none"))
                 .appFont(.headline)
                 .foregroundStyle(AppColors.textPrimary)
             
-            Text("尝试调整搜索或筛选条件")
+            Text(Copy.text("med.searchHint"))
                 .appFont(.body)
                 .foregroundStyle(AppColors.textSecondary)
         }
@@ -180,7 +180,7 @@ struct MedicationCardView: View {
                         .appFont(.headline)
                         .foregroundStyle(AppColors.textPrimary)
                     
-                    Label(medication.category.rawValue, systemImage: "pills")
+                    Label(medication.category.localizedName, systemImage: "pills")
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
                 }
@@ -188,7 +188,7 @@ struct MedicationCardView: View {
                 Spacer()
                 
                 // 类型标签
-                Text(medication.isAcute ? "急性" : "预防")
+                Text(medication.isAcute ? Copy.text("med.acute") : Copy.text("med.prevent"))
                     .appFont(.caption)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -202,10 +202,10 @@ struct MedicationCardView: View {
             // 剂量和库存
             HStack(spacing: AppSpacing.large) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("标准剂量")
+                    Text(Copy.text("med.standard"))
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
-                    Text("\(medication.standardDosage, specifier: "%.1f") \(medication.unit)")
+                    Text("\(DoseText.string(medication.standardDosage)) \(medication.unit)")
                         .appFont(.body)
                         .foregroundStyle(AppColors.textPrimary)
                 }
@@ -213,7 +213,7 @@ struct MedicationCardView: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("库存")
+                    Text(Copy.text("med.stock"))
                         .appFont(.caption)
                         .foregroundStyle(AppColors.textSecondary)
                     HStack(spacing: 4) {
@@ -235,17 +235,17 @@ struct MedicationCardView: View {
                 
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("本月使用")
+                        Text(Copy.text("med.month"))
                             .appFont(.caption)
                             .foregroundStyle(AppColors.textSecondary)
                         
                         HStack(spacing: 6) {
-                            Text("\(usageDays) 天")
+                            Text("\(Copy.format("export.daysValue", Int64(usageDays)))")
                                 .appFont(.body)
                                 .foregroundStyle(AppColors.textPrimary)
                             
                             if let limit = medication.monthlyLimit {
-                                Text("/ \(limit) 天")
+                                Text("/ \(Copy.format("export.daysValue", Int64(limit)))")
                                     .appFont(.caption)
                                     .foregroundStyle(AppColors.textSecondary)
                                 

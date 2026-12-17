@@ -134,7 +134,7 @@ final class CalendarViewModelTests: XCTestCase {
     }
     
     func testGetMaxPainIntensity() {
-        let today = Date()
+        let today = Calendar.current.startOfDay(for: Date()).addingTimeInterval(9 * 3600)
         createAttack(in: modelContext, startTime: today, painIntensity: 5)
         createAttack(in: modelContext, startTime: today.addingTimeInterval(3600), painIntensity: 8)
         
@@ -182,8 +182,12 @@ final class CalendarViewModelTests: XCTestCase {
         let title = viewModel.monthTitle
         
         XCTAssertFalse(title.isEmpty)
-        XCTAssertTrue(title.contains("年"))
-        XCTAssertTrue(title.contains("月"))
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("yMMMM")
+        XCTAssertEqual(title, formatter.string(from: viewModel.currentMonth))
+        let june = makeDate(year: 2026, month: 6, day: 1)
+        XCTAssertEqual(june.monthTitle(locale: Locale(identifier: "zh_CN")), "2026年6月")
+        XCTAssertEqual(june.monthTitle(locale: Locale(identifier: "en_GB")), "June 2026")
     }
     
     // MARK: - 月度统计测试
@@ -197,6 +201,26 @@ final class CalendarViewModelTests: XCTestCase {
         }
     }
     
+    @MainActor
+    func testUnratedAttackIsCountedButDoesNotLowerAverage() throws {
+        let today = Calendar.current.startOfDay(for: Date())
+        createAttack(in: modelContext, startTime: today, painIntensity: 0)
+        viewModel.loadData()
+        let first = try XCTUnwrap(viewModel.monthlyStats)
+        XCTAssertEqual(first.averageIntensityFormatted, "—")
+        XCTAssertEqual(first.averageDurationFormatted, "—")
+        createAttack(in: modelContext, startTime: today.addingTimeInterval(60), painIntensity: 8)
+        viewModel.loadData()
+        let mixed = try XCTUnwrap(viewModel.monthlyStats)
+        XCTAssertEqual(mixed.totalAttacks, 2)
+        XCTAssertEqual(mixed.attackDays, 1)
+        XCTAssertEqual(mixed.averageIntensityFormatted, "8.0")
+        let summary = ReportSummary(attacks: viewModel.getAttacks(for: today).map(ReportAttack.init(record:)))
+        XCTAssertEqual(summary.ratedCount, 1)
+        XCTAssertEqual(summary.attackCount, 2)
+        XCTAssertEqual(summary.formattedAveragePainIntensity, "8.0/10")
+    }
+
     func testMonthlyStats_WithData() {
         createAttack(in: modelContext, startTime: Date(), painIntensity: 5)
         createAttack(in: modelContext, startTime: Date().addingTimeInterval(3600), painIntensity: 7)

@@ -58,7 +58,7 @@ struct WeatherAttribution: View {
                 HStack(spacing: 3) {
                     Image(systemName: "cloud.sun.fill")
                         .font(.system(size: 10))
-                    Text("Weather")
+                    Text(Copy.text("settings.weather"))
                         .font(.system(size: 10))
                 }
                 .foregroundStyle(.secondary)
@@ -95,7 +95,7 @@ struct WeatherAttribution: View {
                     HStack(spacing: 6) {
                         Image(systemName: "cloud.sun.fill")
                             .font(.title3)
-                        Text("Weather")
+                        Text(Copy.text("settings.weather"))
                             .font(.title3)
                     }
                     .foregroundStyle(Color.accentPrimary)
@@ -104,14 +104,14 @@ struct WeatherAttribution: View {
                 Spacer()
             }
             
-            Text("天气数据由 Apple Weather 提供")
+            Text(Copy.text("weather.provider"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
             
             if let link = attributionLink {
                 Link(destination: link) {
                     HStack(spacing: 6) {
-                        Text("数据来源与归属")
+                        Text(Copy.text("weather.attribution"))
                             .font(.subheadline)
                         Image(systemName: "arrow.up.right")
                             .font(.caption)

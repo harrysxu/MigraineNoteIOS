@@ -27,18 +27,11 @@ struct PrimaryButton: View {
                     .foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .frame(minHeight: 56)
             .background(
                 Group {
                     if isEnabled && !isLoading {
-                        LinearGradient(
-                            colors: [
-                                Color.accentPrimary,
-                                Color.accentPrimary.opacity(0.85)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
+                        Color.actionTeal
                     } else {
                         Color.textTertiary
                     }

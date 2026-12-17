@@ -29,6 +29,7 @@ class StoreKitManager {
     enum PurchaseState: Equatable {
         case idle
         case purchasing
+        case pending
         case purchased
         case failed(String)
         case restored
@@ -47,14 +48,8 @@ class StoreKitManager {
     private init() {
         // 监听交易更新（用于处理外部购买、恢复、退款等）
         updateListenerTask = listenForTransactions()
-        
-        // 启动时检查当前订阅状态
-        Task {
-            await loadProducts()
-            await updatePurchaseStatus()
-        }
     }
-    
+
     deinit {
         updateListenerTask?.cancel()
     }
@@ -63,74 +58,109 @@ class StoreKitManager {
     
     @MainActor
     func loadProducts() async {
+        guard !isLoadingProducts, purchaseState != .purchasing else { return }
         isLoadingProducts = true
+        defer { isLoadingProducts = false }
         errorMessage = nil
         
         do {
-            let storeProducts = try await Product.products(for: StoreKitManager.allProductIds)
-            
-            // 按价格排序：月 -> 年 -> 终身
-            products = storeProducts.sorted { p1, p2 in
-                p1.price < p2.price
+            #if DEBUG && targetEnvironment(simulator)
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-inMemoryTesting") && arguments.contains("-simulateStoreOffline") {
+                throw URLError(.notConnectedToInternet)
             }
-            
-            isLoadingProducts = false
+            #endif
+            products = try await Product.products(for: StoreKitManager.allProductIds)
         } catch {
-            errorMessage = "加载产品失败：\(error.localizedDescription)"
-            isLoadingProducts = false
+            products = []
+            errorMessage = Copy.text("premium.loadError")
         }
     }
-    
+
     // MARK: - 购买产品
     
     @MainActor
-    func purchase(_ product: Product) async {
+    private func purchase(_ product: Product) async {
         purchaseState = .purchasing
         errorMessage = nil
         
         do {
             let result = try await product.purchase()
             
-            switch result {
-            case .success(let verification):
-                let transaction = try checkVerified(verification)
-
-                await transaction.finish()
-
-                // 重新读取当前权益，只有确认已解锁后才展示成功状态
-                await updatePurchaseStatus()
-
-                if PremiumManager.shared.isPremium,
-                   PremiumManager.shared.currentPurchaseType?.productId == transaction.productID {
-                    purchaseState = .purchased
-                } else {
-                    purchaseState = .idle
-                    errorMessage = "购买已处理，但尚未确认高级版权益。请稍后重试或使用恢复购买。"
-                }
-                
-            case .userCancelled:
-                purchaseState = .idle
-                
-            case .pending:
-                purchaseState = .idle
-                errorMessage = "购买正在处理中，请稍后查看"
-                
-            @unknown default:
-                purchaseState = .idle
-            }
+            try await handlePurchaseResult(result)
+        } catch StoreKitError.userCancelled {
+            purchaseState = .idle
         } catch {
             purchaseState = .failed(error.localizedDescription)
-            errorMessage = "购买失败：\(error.localizedDescription)"
+            errorMessage = Copy.text("premium.purchaseError")
         }
     }
-    
+
+    @MainActor
+    func handlePurchaseResult(_ result: Product.PurchaseResult) async throws {
+        switch result {
+        case .success(let verification):
+            let transaction = try checkVerified(verification)
+
+            await transaction.finish()
+
+            let confirmed = await Self.confirmEntitlement(for: transaction.productID) {
+                await self.updatePurchaseStatus()
+                let premium = PremiumManager.shared
+                return premium.isPremium ? premium.currentPurchaseType : nil
+            }
+            if confirmed {
+                purchaseState = .purchased
+            } else {
+                purchaseState = .idle
+                errorMessage = Copy.text("premium.verifyError")
+            }
+
+        case .userCancelled:
+            purchaseState = .idle
+            errorMessage = nil
+
+        case .pending:
+            purchaseState = .pending
+
+        @unknown default:
+            purchaseState = .idle
+        }
+    }
+
+    // StoreKit 可能先返回已验证的交易，随后才更新 currentEntitlements。
+    // 等待期间保持购买按钮禁用，只重读权益，不重复发起交易或主动同步。
+    @MainActor
+    static func confirmEntitlement(for productID: String, refresh: () async -> PurchaseType?) async -> Bool {
+        if await refresh()?.productId == productID { return true }
+        for delay in [100, 200, 400] {
+            do {
+                try await Task.sleep(for: .milliseconds(delay))
+            } catch {
+                return false
+            }
+            if await refresh()?.productId == productID { return true }
+        }
+        return false
+    }
+
+    // Ask to Buy 被拒绝时不会收到新交易。仅在用户明确确认后恢复选择，不自动购买。
+    @MainActor
+    func acknowledgeDeclinedRequest() {
+        guard purchaseState == .pending else { return }
+        purchaseState = .idle
+        errorMessage = nil
+    }
+
     // MARK: - 通过 PurchaseType 购买
     
     @MainActor
     func purchase(type: PurchaseType) async {
-        guard let product = products.first(where: { $0.id == type.productId }) else {
+        guard purchaseState != .purchasing, purchaseState != .pending,
+              !isLoadingProducts, !PremiumManager.shared.isPremium else { return }
+        guard let product = product(for: type) else {
             purchaseState = .idle
-            errorMessage = "未找到对应产品"
+            errorMessage = Copy.text("premium.notFound")
             return
         }
         await purchase(product)
@@ -140,8 +170,15 @@ class StoreKitManager {
     
     @MainActor
     func restorePurchases() async {
+        guard purchaseState != .purchasing else { return }
+        let awaitingApproval = purchaseState == .pending
         purchaseState = .purchasing
         errorMessage = nil
+        defer {
+            if awaitingApproval && purchaseState == .idle {
+                purchaseState = .pending
+            }
+        }
         
         do {
             try await AppStore.sync()
@@ -151,11 +188,13 @@ class StoreKitManager {
                 purchaseState = .restored
             } else {
                 purchaseState = .idle
-                errorMessage = "未找到可恢复的购买记录"
+                errorMessage = Copy.text("premium.noRestore")
             }
+        } catch StoreKitError.userCancelled {
+            purchaseState = .idle
         } catch {
             purchaseState = .idle
-            errorMessage = "恢复购买失败：\(error.localizedDescription)"
+            errorMessage = Copy.text("premium.restoreError")
         }
     }
     
@@ -172,7 +211,13 @@ class StoreKitManager {
             do {
                 let transaction = try checkVerified(result)
                 
-                if transaction.revocationDate != nil {
+                if transaction.revocationDate != nil || transaction.isUpgraded {
+                    continue
+                }
+
+                if transaction.productType == .autoRenewable,
+                   let status = await transaction.subscriptionStatus,
+                   status.state != .subscribed && status.state != .inGracePeriod {
                     continue
                 }
                 
@@ -211,6 +256,9 @@ class StoreKitManager {
             type: activePurchaseType,
             expiration: activeExpiration
         )
+        if hasActiveSubscription && purchaseState == .pending {
+            purchaseState = .purchased
+        }
     }
     
     // MARK: - 监听交易更新
@@ -248,15 +296,15 @@ class StoreKitManager {
     // MARK: - 获取产品
     
     func product(for type: PurchaseType) -> Product? {
-        products.first { $0.id == type.productId }
-    }
-    
-    /// 获取产品的本地化价格字符串
-    func localizedPrice(for type: PurchaseType) -> String {
-        if let product = product(for: type) {
-            return product.displayPrice
+        guard let product = products.first(where: { $0.id == type.productId }) else { return nil }
+
+        // 只有实际商品类型、周期与页面说明一致时才展示价格并允许购买。
+        if type == .lifetime {
+            return product.type == .nonConsumable ? product : nil
         }
-        return type.price
+        guard product.type == .autoRenewable, let period = product.subscription?.subscriptionPeriod,
+              period.value == 1, period.unit == (type == .monthly ? .month : .year) else { return nil }
+        return product
     }
 }
 
@@ -268,7 +316,7 @@ enum StoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .failedVerification:
-            return "交易验证失败"
+            return Copy.text("premium.transactionError")
         }
     }
 }

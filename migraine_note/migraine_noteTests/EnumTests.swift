@@ -180,11 +180,11 @@ final class EnumTests: XCTestCase {
     }
     
     func testLabelCategory_DisplayNames() {
-        XCTAssertEqual(LabelCategory.symptom.displayName, "症状")
-        XCTAssertEqual(LabelCategory.trigger.displayName, "诱因")
-        XCTAssertEqual(LabelCategory.painQuality.displayName, "疼痛性质")
-        XCTAssertEqual(LabelCategory.intervention.displayName, "非药物干预")
-        XCTAssertEqual(LabelCategory.aura.displayName, "先兆类型")
+        XCTAssertEqual(LabelCategory.symptom.displayName, Copy.text("record.symptoms"))
+        XCTAssertEqual(LabelCategory.trigger.displayName, Copy.text("label.trigger"))
+        XCTAssertEqual(LabelCategory.painQuality.displayName, Copy.text("record.painQuality"))
+        XCTAssertEqual(LabelCategory.intervention.displayName, Copy.text("record.intervention"))
+        XCTAssertEqual(LabelCategory.aura.displayName, Copy.text("record.auraType"))
     }
     
     func testLabelCategory_Icons() {
@@ -196,8 +196,8 @@ final class EnumTests: XCTestCase {
     // MARK: - SymptomSubcategory 测试
     
     func testSymptomSubcategory_DisplayNames() {
-        XCTAssertEqual(SymptomSubcategory.western.displayName, "西医症状")
-        XCTAssertEqual(SymptomSubcategory.tcm.displayName, "中医症状")
+        XCTAssertEqual(SymptomSubcategory.western.displayName, Copy.text("label.western"))
+        XCTAssertEqual(SymptomSubcategory.tcm.displayName, Copy.text("record.tcmSymptoms"))
     }
     
     // MARK: - CustomLabelConfig 测试

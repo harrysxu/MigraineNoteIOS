@@ -17,16 +17,20 @@ enum PremiumFeature: String, CaseIterable {
     case customLabels = "custom_labels"              // 自定义标签
     case medicationReminder = "medication_reminder"  // 用药提醒
     case weatherTracking = "weather_tracking"        // 天气追踪
+
+    static let advertisedFeatures: [PremiumFeature] = [
+        .dataExport, .advancedAnalytics, .iCloudSync, .menstrualAnalysis, .customLabels, .medicationReminder
+    ]
     
     var displayName: String {
         switch self {
-        case .advancedAnalytics: return "记录统计"
-        case .dataExport: return "数据导出"
-        case .iCloudSync: return "iCloud 同步"
-        case .menstrualAnalysis: return "经期记录对照"
-        case .customLabels: return "自定义标签"
-        case .medicationReminder: return "用药提醒"
-        case .weatherTracking: return "天气追踪"
+        case .advancedAnalytics: return Copy.text("premium.insights")
+        case .dataExport: return Copy.text("premium.exports")
+        case .iCloudSync: return Copy.text("premium.sync")
+        case .menstrualAnalysis: return Copy.text("premium.cycle")
+        case .customLabels: return Copy.text("premium.labels")
+        case .medicationReminder: return Copy.text("reminder.title")
+        case .weatherTracking: return Copy.text("premium.weather")
         }
     }
     
@@ -44,13 +48,13 @@ enum PremiumFeature: String, CaseIterable {
     
     var description: String {
         switch self {
-        case .advancedAnalytics: return "月趋势、昼夜节律、常见记录因素等图表"
-        case .dataExport: return "CSV/PDF 数据导出，方便就诊使用"
-        case .iCloudSync: return "多设备自动同步数据"
-        case .menstrualAnalysis: return "从 Apple 健康读取经期数据进行记录对照"
-        case .customLabels: return "自定义症状、诱因、疼痛性质标签"
-        case .medicationReminder: return "定时推送用药提醒通知"
-        case .weatherTracking: return "自动记录发作时的天气状况"
+        case .advancedAnalytics: return Copy.text("premium.insightsInfo")
+        case .dataExport: return Copy.text("premium.exportInfo")
+        case .iCloudSync: return Copy.text("premium.syncInfo")
+        case .menstrualAnalysis: return Copy.text("premium.cycleInfo")
+        case .customLabels: return Copy.text("premium.labelsInfo")
+        case .medicationReminder: return Copy.text("premium.reminderInfo")
+        case .weatherTracking: return Copy.text("premium.weatherInfo")
         }
     }
 }
@@ -73,39 +77,38 @@ enum PurchaseType: String, CaseIterable, Identifiable {
     
     var displayName: String {
         switch self {
-        case .monthly: return "月度订阅"
-        case .yearly: return "年度订阅"
-        case .lifetime: return "终身买断"
-        }
-    }
-    
-    var price: String {
-        switch self {
-        case .monthly: return "¥3"
-        case .yearly: return "¥8"
-        case .lifetime: return "¥18"
+        case .monthly: return Copy.text("premium.monthly")
+        case .yearly: return Copy.text("premium.yearly")
+        case .lifetime: return Copy.text("premium.lifetime")
         }
     }
     
     var period: String {
         switch self {
-        case .monthly: return "/月"
-        case .yearly: return "/年"
+        case .monthly: return Copy.text("premium.perMonth")
+        case .yearly: return Copy.text("premium.perYear")
         case .lifetime: return ""
         }
     }
     
     var subtitle: String {
         switch self {
-        case .monthly: return "按月付费，随时取消"
-        case .yearly: return "年付更划算，节省67%"
-        case .lifetime: return "一次付费，永久使用"
+        case .monthly: return Copy.text("premium.monthRenew")
+        case .yearly: return Copy.text("premium.yearRenew")
+        case .lifetime: return Copy.text("premium.once")
         }
     }
     
-    var isBestValue: Bool {
-        self == .yearly
+    func purchaseTitle(displayPrice: String, in language: AppLanguage = .current) -> String {
+        let key = switch self {
+        case .monthly: "premium.buyMonth"
+        case .yearly: "premium.buyYear"
+        case .lifetime: "premium.buyOnce"
+        }
+        return Copy.format(key, in: language, displayPrice)
     }
+
+    static let defaultPlan: PurchaseType = .yearly
 }
 
 /// 高级版状态管理单例
@@ -133,7 +136,9 @@ class PremiumManager {
     /// 测试环境：高级版状态覆盖开关
     var debugPremiumOverride: Bool? {
         didSet {
-            UserDefaults.standard.set(debugPremiumOverride, forKey: "debug_premium_override")
+            if !ProcessInfo.processInfo.arguments.contains("-inMemoryTesting") {
+                UserDefaults.standard.set(debugPremiumOverride, forKey: "debug_premium_override")
+            }
         }
     }
     #endif
@@ -155,14 +160,25 @@ class PremiumManager {
         }
         
         expirationDate = UserDefaults.standard.object(forKey: "expiration_date") as? Date
+        // 冷启动时不使用过期订阅缓存解锁。宽限期等权益由 StoreKit 当前交易确认。
+        _isPremium = _isPremium && Self.canUseCache(type: currentPurchaseType, expiration: expirationDate)
         
         #if DEBUG
-        if let override = UserDefaults.standard.object(forKey: "debug_premium_override") as? Bool {
-            debugPremiumOverride = override
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+           UserDefaults.standard.object(forKey: "debug_premium_override") != nil {
+            debugPremiumOverride = UserDefaults.standard.bool(forKey: "debug_premium_override")
         }
         #endif
     }
     
+    static func canUseCache(type: PurchaseType?, expiration: Date?, now: Date = Date()) -> Bool {
+        switch type {
+        case .lifetime: return true
+        case .monthly, .yearly: return expiration.map { $0 > now } ?? false
+        case nil: return false
+        }
+    }
+
     // MARK: - 检查某个功能是否可用
     
     func isFeatureAvailable(_ feature: PremiumFeature) -> Bool {
@@ -172,6 +188,7 @@ class PremiumManager {
     // MARK: - 更新购买状态
     
     func updatePurchaseStatus(isPremium: Bool, type: PurchaseType?, expiration: Date?) {
+        guard _isPremium != isPremium || currentPurchaseType != type || expirationDate != expiration else { return }
         _isPremium = isPremium
         currentPurchaseType = type
         expirationDate = expiration
@@ -187,25 +204,23 @@ class PremiumManager {
         if isPremium {
             #if DEBUG
             if debugPremiumOverride == true {
-                return "高级版（测试模式）"
+                return Copy.text("premium.debug")
             }
             #endif
             
             if let type = currentPurchaseType {
                 switch type {
                 case .lifetime:
-                    return "终身高级版"
+                    return Copy.text("premium.forever")
                 case .monthly, .yearly:
                     if let date = expirationDate {
-                        let formatter = DateFormatter()
-                        formatter.dateFormat = "yyyy/MM/dd"
-                        return "\(type.displayName) · \(formatter.string(from: date))到期"
+                        return Copy.format("premium.expires", type.displayName, date.fullDate())
                     }
                     return type.displayName
                 }
             }
-            return "高级版"
+            return Copy.text("premium.paid")
         }
-        return "免费版"
+        return Copy.text("premium.free")
     }
 }

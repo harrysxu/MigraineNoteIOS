@@ -9,6 +9,19 @@ import SwiftUI
 import SwiftData
 import UserNotifications
 
+/// Refresh can inspect and replace requests, but cannot prompt for permission or delete notifications.
+protocol PendingReminderCenter {
+    func authorization() async -> UNAuthorizationStatus
+    func pendingNotificationRequests() async -> [UNNotificationRequest]
+    func add(_ request: UNNotificationRequest) async throws
+}
+
+extension UNUserNotificationCenter: PendingReminderCenter {
+    func authorization() async -> UNAuthorizationStatus {
+        await notificationSettings().authorizationStatus
+    }
+}
+
 /// 用药提醒管理器
 @Observable
 class MedicationReminderManager {
@@ -92,60 +105,76 @@ class MedicationReminderManager {
     
     /// 调度单个提醒的通知
     private func scheduleNotification(for reminder: MedicationReminder) {
-        guard reminder.isEnabled else { return }
-        
+        for request in Self.requests(for: reminder) {
+            UNUserNotificationCenter.current().add(request)
+        }
+    }
+
+    static func requests(for reminder: MedicationReminder, language: AppLanguage = .current,
+                         calendar: Calendar = .current, locale: Locale = .current) -> [UNNotificationRequest] {
+        guard reminder.isEnabled else { return [] }
         let content = UNMutableNotificationContent()
-        content.title = "用药提醒"
-        content.body = "\(reminder.medicationName) \(String(format: "%.0f", reminder.dosage))\(reminder.unit)"
+        content.title = Copy.text("reminder.title", in: language)
+        content.body = reminder.medicationName
+        if reminder.dosage > 0 {
+            content.body += " \(DoseText.string(reminder.dosage, locale: locale))\(reminder.unit)"
+        }
         content.sound = .default
         content.categoryIdentifier = "MEDICATION_REMINDER"
-        
-        // 为每个提醒时间创建通知
-        for (timeIndex, time) in reminder.times.enumerated() {
-            var dateComponents = DateComponents()
-            dateComponents.hour = Calendar.current.component(.hour, from: time)
-            dateComponents.minute = Calendar.current.component(.minute, from: time)
-            
-            // 如果指定了星期几
-            if !reminder.weekdays.isEmpty {
-                for weekday in reminder.weekdays {
-                    var weekdayComponents = dateComponents
-                    weekdayComponents.weekday = weekday
-                    
-                    let identifier = "\(reminder.id.uuidString)_\(timeIndex)_\(weekday)"
-                    let trigger = UNCalendarNotificationTrigger(dateMatching: weekdayComponents, repeats: true)
-                    let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-                    
-                    UNUserNotificationCenter.current().add(request)
-                }
-            } else {
-                // 每天提醒
-                let identifier = "\(reminder.id.uuidString)_\(timeIndex)"
-                let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
-                let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-                
-                UNUserNotificationCenter.current().add(request)
+        let days: [Int?] = reminder.weekdays.isEmpty ? [nil] : Set(reminder.weekdays)
+            .filter { (1...7).contains($0) }.sorted().map(Optional.some)
+        var requests = [UNNotificationRequest]()
+        for (index, time) in reminder.times.enumerated() {
+            for day in days {
+                var components = calendar.dateComponents([.hour, .minute], from: time)
+                components.weekday = day
+                let id = "\(reminder.id.uuidString)_\(index)" + (day.map { "_\($0)" } ?? "")
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+                requests.append(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+            }
+        }
+        return requests
+    }
+
+    /// Replace only pending, enabled reminders. Do not prompt or replay missed notifications.
+    @MainActor
+    func refreshPendingLanguage() async {
+        await refreshPendingLanguage(center: UNUserNotificationCenter.current(), language: .current)
+    }
+
+    func refreshPendingLanguage(
+        center: any PendingReminderCenter,
+        language: AppLanguage,
+        locale: Locale = .current
+    ) async {
+        guard reminders.contains(where: \.isEnabled) else { return }
+        let status = await center.authorization()
+        guard status == .authorized || status == .provisional else { return }
+        let pending = await center.pendingNotificationRequests()
+        let byID = Dictionary(uniqueKeysWithValues: pending.map { ($0.identifier, $0) })
+        for reminder in reminders where reminder.isEnabled {
+            for request in Self.requests(for: reminder, language: language, locale: locale) {
+                guard !Task.isCancelled, reminders.contains(reminder),
+                      let old = byID[request.identifier],
+                      old.content.categoryIdentifier == "MEDICATION_REMINDER",
+                      let trigger = old.trigger as? UNCalendarNotificationTrigger,
+                      trigger.repeats, trigger.nextTriggerDate() != nil,
+                      old.content.title != request.content.title || old.content.body != request.content.body else { continue }
+                let update = UNNotificationRequest(identifier: old.identifier, content: request.content, trigger: trigger)
+                try? await center.add(update)
             }
         }
     }
-    
-    /// 取消单个提醒的所有通知
+
     private func cancelNotification(for reminder: MedicationReminder) {
-        let center = UNUserNotificationCenter.current()
-        // 获取所有该提醒的通知标识符
-        center.getPendingNotificationRequests { requests in
-            let identifiers = requests
-                .filter { $0.identifier.hasPrefix(reminder.id.uuidString) }
-                .map(\.identifier)
-            center.removePendingNotificationRequests(withIdentifiers: identifiers)
-        }
+        var active = reminder
+        active.isEnabled = true
+        let identifiers = Self.requests(for: active).map(\.identifier)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
     }
-    
+
     /// 重新调度所有提醒
     func rescheduleAllReminders() {
-        // 先清除所有
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-        
         // 重新调度已启用的提醒
         for reminder in reminders where reminder.isEnabled {
             scheduleNotification(for: reminder)
@@ -158,8 +187,8 @@ class MedicationReminderManager {
     func checkAndNotifyMOHRisk(acuteMedicationDays: Int) {
         if acuteMedicationDays >= 10 {
             let content = UNMutableNotificationContent()
-            content.title = "急性用药频次提醒"
-            content.body = "本月急性用药已记录 \(acuteMedicationDays) 天，请按医嘱用药。"
+            content.title = Copy.text("reminder.moh")
+            content.body = Copy.format("reminder.mohInfo", Int64(acuteMedicationDays))
             content.sound = .default
             content.categoryIdentifier = "MOH_WARNING"
             
@@ -179,8 +208,8 @@ class MedicationReminderManager {
         
         for medication in lowStock {
             let content = UNMutableNotificationContent()
-            content.title = "药物库存不足"
-            content.body = "\(medication.name) 仅剩 \(medication.inventory) \(medication.unit)，请及时补充。"
+            content.title = Copy.text("reminder.low")
+            content.body = Copy.format("reminder.lowInfo", medication.name, String(medication.inventory), medication.unit)
             content.sound = .default
             content.categoryIdentifier = "LOW_INVENTORY"
             
@@ -246,22 +275,14 @@ struct MedicationReminder: Identifiable, Codable, Equatable {
     
     /// 显示用的时间描述
     var timeDescription: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return times.map { formatter.string(from: $0) }.joined(separator: ", ")
+        times.map { $0.shortTime() }.joined(separator: ", ")
     }
-    
-    /// 显示用的重复描述
+
     var repeatDescription: String {
-        if weekdays.isEmpty {
-            return "每天"
-        }
-        
-        let weekdayNames = ["日", "一", "二", "三", "四", "五", "六"]
-        let selectedNames = weekdays.sorted().compactMap { day -> String? in
-            guard day >= 1, day <= 7 else { return nil }
-            return "周\(weekdayNames[day - 1])"
-        }
-        return selectedNames.joined(separator: "、")
+        if weekdays.isEmpty { return Copy.text("reminder.everyDay") }
+        let labels = WeekLayout.labels()
+        return WeekLayout.order(first: Calendar.current.firstWeekday)
+            .filter { weekdays.contains($0) }.map { labels[$0 - 1] }
+            .joined(separator: AppLanguage.current == .english ? ", " : "、")
     }
 }
