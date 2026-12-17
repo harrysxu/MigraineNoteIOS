@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,6 +101,7 @@
         a:hover { text-decoration: underline; }
         .back-link { display: inline-block; margin-bottom: 24px; font-size: 14px; }
     </style>
+    <link rel="stylesheet" href="languages.css">
 </head>
 <body>
     <div class="header">
@@ -109,6 +110,12 @@
     </div>
 
     <div class="container">
+        <nav class="languages" aria-label="语言">
+        <a href="support.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a>
+        <a href="en/support.html" hreflang="en" lang="en">English</a>
+        <a href="zh-Hant/support.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>
+        <a href="ja/support.html" hreflang="ja" lang="ja">日本語</a>
+    </nav>
         <a href="index.html" class="back-link">← 返回首页</a>
 
         <h2>应用简介</h2>
@@ -123,7 +130,7 @@
             <div class="feature-card">
                 <div class="icon">🌤️</div>
                 <h4>天气追踪</h4>
-                <p>自动记录天气数据，便于回顾</p>
+                <p>允许定位后可记录天气，便于回顾</p>
             </div>
             <div class="feature-card">
                 <div class="icon">📊</div>
@@ -133,7 +140,7 @@
             <div class="feature-card">
                 <div class="icon">📄</div>
                 <h4>数据导出</h4>
-                <p>支持 CSV 和 PDF 格式导出</p>
+                <p>高级版可导出个人 CSV 和 PDF</p>
             </div>
             <div class="feature-card">
                 <div class="icon">💊</div>
@@ -143,7 +150,7 @@
             <div class="feature-card">
                 <div class="icon">☁️</div>
                 <h4>iCloud 同步</h4>
-                <p>多设备数据自动同步</p>
+                <p>高级版可选多设备同步</p>
             </div>
         </div>
 
@@ -151,17 +158,21 @@
 
         <div class="faq-item">
             <h3>如何记录一次偏头痛发作？</h3>
-            <p>在首页点击"开始记录"按钮即可开始记录。您可以记录疼痛强度（0-10级）、疼痛部位、症状、诱因、用药情况等信息。发作结束后点击"结束发作"记录结束时间。</p>
+            <p>在首页点“快速开始”，发作结束时点“快速结束”，稍后可补充详情。也可以点“记录头痛”，选择 1 至 10 分的强度和至少一个部位后保存。记录时可开启低刺激模式。</p>
         </div>
 
         <div class="faq-item">
+            <h3>怎样切换语言？</h3>
+            <p>先保存正在编辑的记录。从“我的”点“App 语言”，前往 iOS 设置选择语言，再重新打开 App。可在预览或导出 PDF 时单独选择报告语言，包括简英和繁英双语。CSV 默认使用原有简中格式，也可另选语言。药名及自填文字保留原文。</p>
+        </div>
+        <div class="faq-item">
             <h3>如何导出数据给医生？</h3>
-            <p>进入"我的"页面，点击"数据导出"，选择时间范围和导出格式（CSV 或 PDF）。PDF 格式适合打印或就诊沟通使用。此功能为高级版功能。</p>
+            <p>在“我的”中可免费离线查看复诊报告示例，内容均为虚构记录。要导出个人数据，请点“导出我的记录”，选择时间范围和格式。CSV 适合表格整理，PDF 适合打印和就诊沟通。导出个人记录需要高级版。</p>
         </div>
 
         <div class="faq-item">
             <h3>iCloud 同步如何使用？</h3>
-            <p>进入"设置 → iCloud 同步"，开启同步开关即可。数据将自动同步到您的 iCloud 私有数据库，您的所有 Apple 设备都可以访问。开启后需要重启应用生效。注意：iCloud 同步为高级版功能。</p>
+            <p>进入“我的 → iCloud 同步”，开启同步开关即可。数据将自动同步到您的 iCloud 私有数据库，您的所有 Apple 设备都可以访问。开启后需要重启应用生效。注意：iCloud 同步为高级版功能。</p>
         </div>
 
         <div class="faq-item">
@@ -171,7 +182,7 @@
 
         <div class="faq-item">
             <h3>天气功能需要什么权限？</h3>
-            <p>天气追踪功能需要"使用期间"的位置权限，用于获取您所在位置的天气数据。位置信息仅在本地使用，不会上传到任何服务器。您可以在"设置 → 位置服务"中管理权限。</p>
+            <p>点选首页的“允许定位并获取天气”后，可授权应用在使用期间用您的位置向 Apple 查询当地天气和地名。您可以在系统设置中关闭定位。拒绝定位不影响记录头痛或查看报告示例。</p>
         </div>
 
         <div class="faq-item">
@@ -181,17 +192,17 @@
 
         <div class="faq-item">
             <h3>我的数据安全吗？</h3>
-            <p>非常安全。所有数据仅存储在您的设备和您个人的 iCloud 私有数据库中，开发者和任何第三方都无法访问。本应用不含广告和追踪代码。详情请查看我们的<a href="privacy-policy.html">隐私政策</a>。</p>
+            <p>个人记录保存在设备上，开启同步后也会保存在您的 iCloud 私有数据库。导出的文件可能包含个人档案和健康记录，请在分享前确认接收方。详情请查看我们的<a href="privacy-policy.html">隐私政策</a>。</p>
         </div>
 
         <div class="faq-item">
             <h3>如何恢复已购买的高级版？</h3>
-            <p>进入"我的"页面，点击"高级版"卡片进入订阅页面，在底部点击"恢复购买"即可恢复之前的购买记录。请确保使用的是与之前购买时相同的 Apple ID。</p>
+            <p>进入"我的"页面，点击“升级高级版”进入方案页面，再点击“恢复购买”即可恢复之前的购买记录。请确保使用的是与之前购买时相同的 Apple ID。</p>
         </div>
 
         <div class="faq-item">
             <h3>如何删除所有数据？</h3>
-            <p>进入"我的"页面，找到"重置所有数据"选项，确认后将清除所有本地和 iCloud 中的数据。请注意此操作不可撤销。</p>
+            <p>进入"我的"页面，找到"重置所有数据"选项，确认前请核对即将删除的记录。删除可能同步到其他设备，已分享的副本仍会保留。请注意此操作不可撤销。</p>
         </div>
 
         <h2>联系我们</h2>
