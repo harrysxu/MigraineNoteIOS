@@ -54,3 +54,7 @@ Pull requests should include:
 ## Agent-Specific Instructions
 
 Keep edits focused and avoid committing generated Xcode user data such as `xcuserdata/`, `.xcuserstate`, `DerivedData/`, or `.DS_Store`. Do not change app entitlements, bundle identifiers, or deployment targets unless the task explicitly requires it.
+
+## Simulator Usage
+
+Run no more than two simulators for the same project at a time. When a simulator is no longer needed, shut it down and delete it promptly to conserve memory and storage.
