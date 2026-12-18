@@ -1,0 +1,59 @@
+import SwiftData
+import XCTest
+@testable import migraine_note
+
+@MainActor
+final class UpgradeSeedTests: XCTestCase {
+    func testSeedLegacyDevice() throws {
+        guard ["FIXTURE_DEVICE_1", "FIXTURE_DEVICE_2"].contains(ProcessInfo.processInfo.environment["SIMULATOR_UDID"] ?? ""),
+              Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String == "1.9",
+              !SyncSettingsManager.isSyncCurrentlyEnabled() else {
+            XCTFail("Expected isolated legacy fixture simulator")
+            return
+        }
+        let schema = Schema([AttackRecord.self, Symptom.self, Trigger.self, MedicationLog.self,
+                             Medication.self, WeatherSnapshot.self, UserProfile.self,
+                             CustomLabelConfig.self, HealthEvent.self])
+        let storage = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: [storage])
+        let context = container.mainContext
+        guard try context.fetchCount(FetchDescriptor<AttackRecord>()) == 0,
+              try context.fetchCount(FetchDescriptor<UserProfile>()) == 0,
+              try context.fetchCount(FetchDescriptor<Medication>()) == 0,
+              try context.fetchCount(FetchDescriptor<HealthEvent>()) == 0 else {
+            XCTFail("Old test store was not empty")
+            return
+        }
+        let profile = UserProfile()
+        profile.name = "升级验收样本"
+        context.insert(profile)
+        let label = CustomLabelConfig(category: "symptom", labelKey: "upgrade_qa_19", displayName: "模拟标签")
+        context.insert(label)
+        let medicine = createMedication(in: context, name: "模拟药物QA", inventory: 17)
+        let start = Date().addingTimeInterval(-36 * 3600)
+        let entry = createCompletedAttack(in: context, startTime: start, durationHours: 2, painIntensity: 7)
+        entry.painLocation = [PainLocation.forehead.rawValue]
+        entry.notes = "历史样本 QA19"
+        let symptom = createSymptom(in: context, attack: entry)
+        symptom.typeRawValue = "颈部僵硬"
+        context.insert(AttackRecord(startTime: Date().addingTimeInterval(-1200)))
+        createTrigger(in: context, specificType: "模拟诱因", attack: entry)
+        let weather = createWeatherSnapshot(in: context, location: "模拟城市")
+        entry.weatherSnapshot = weather
+        createMedicationLog(in: context, medication: medicine, dosage: 1.25, timeTaken: start, attack: entry)
+        let event = createHealthEvent(in: context, eventType: .medication,
+                                      eventDate: start.addingTimeInterval(36000), notes: "模拟事件 QA19")
+        createMedicationLog(in: context, medication: medicine, dosage: 2, timeTaken: event.eventDate, healthEvent: event)
+        let old = createCompletedAttack(in: context, startTime: Date().addingTimeInterval(-400 * 86400),
+                                        durationHours: 1, painIntensity: 4)
+        old.painLocation = [PainLocation.leftTemple.rawValue]
+        old.notes = "跨年样本 QA19"
+        try context.save()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<AttackRecord>()), 3)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<MedicationLog>()), 2)
+        UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
+        UserDefaults.standard.set(true, forKey: "recording_comfort_mode")
+        UserDefaults.standard.set("深色模式", forKey: "app_theme")
+        UserDefaults.standard.synchronize()
+    }
+}

@@ -1,0 +1,6 @@
+time_utc	url	http	id	version	locales	count
+2026-12-17T12:32:06+00:00	https://itunes.apple.com/lookup?country=cn&id=6759094355&entity=software	200				0
+2026-12-17T12:32:07+00:00	https://apps.apple.com/cn/app/id6759094355	404				
+2026-12-17T12:32:07+00:00	https://itunes.apple.com/lookup?country=us&id=6759094355&entity=software	200	6759094355	1.9.1	ZH	1
+2026-12-17T12:32:10+00:00	https://itunes.apple.com/lookup?country=tw&id=6759094355&entity=software	200	6759094355	1.9.1	ZH	1
+2026-12-17T12:32:12+00:00	https://itunes.apple.com/lookup?country=jp&id=6759094355&entity=software	200	6759094355	1.9.1	ZH	1

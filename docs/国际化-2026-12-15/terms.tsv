@@ -1,0 +1,1128 @@
+key	zh-Hans	en	zh-Hant	ja	context
+app.name	头痛管家	Migraine Note	頭痛管家	頭痛ノート	显示名候选，需查重
+nav.home	首页	Home	首頁	ホーム	主导航
+nav.entries	记录	Entries	紀錄	記録	主导航，名词
+nav.insights	数据	Insights	統計	分析	主导航
+nav.profile	我的	Profile	我的	マイページ	主导航
+onboarding.continue	进入首页	Go to Home	前往首頁	ホームへ	首次进入
+home.log	记录头痛	Log a headache	記錄頭痛	頭痛を記録	新增详细记录
+home.start	快速开始	Start timer	開始計時	計測を開始	只开始计时
+home.stop	快速结束	Stop timer	結束計時	計測を終了	结束计时
+home.complete	补充记录	Add details	補充紀錄	詳細を追加	补录
+record.save	保存记录	Save entry	儲存紀錄	記録を保存	保存新记录
+record.edit	保存修改	Save changes	儲存變更	変更を保存	保存旧记录
+record.comfort	低刺激模式	Low-stimulation mode	低刺激模式	低刺激モード	设置与表单
+record.required	选择疼痛强度和部位后保存	Choose the pain intensity and location to save.	選擇疼痛強度和部位後即可儲存。	痛みの強さと場所を選ぶと保存できます。	辅助提示，不在计时入口显示
+record.score	疼痛强度	Pain intensity	疼痛強度	痛みの強さ	1–10，0 仅表示未评分
+record.location	疼痛部位	Pain location	疼痛部位	痛む場所	头部部位
+record.symptoms	症状	Symptoms	症狀	症状	记录选项
+record.triggers	可能的诱因	Possible triggers	可能的誘發因素	考えられる誘因	不推断因果
+record.aura	先兆	Aura	先兆	前兆	偏头痛语境，待医学审校
+record.timeOnly	仅记录时间	Time only	只記錄時間	時刻のみ記録	计时状态
+record.notRated	未填写	Not rated	尚未評分	未評価	仅用于疼痛强度
+record.empty	无记录	No entries	沒有紀錄	記録なし	空态
+symptom.nausea	恶心	Nausea	噁心	吐き気	标准症状
+symptom.vomiting	呕吐	Vomiting	嘔吐	嘔吐	标准症状
+symptom.photophobia	畏光	Sensitivity to light	畏光	光に敏感	面向患者
+symptom.phonophobia	畏声	Sensitivity to sound	怕吵	音に敏感	面向患者
+symptom.neckStiffness	颈部僵硬	Neck stiffness	頸部僵硬	首のこわばり	默认标签，旧类型枚举缺失
+pain.forehead	前额	Forehead	前額	額	部位全名
+pain.left_temple	左侧太阳穴	Left temple	左側太陽穴	左のこめかみ	患者左侧
+pain.right_temple	右侧太阳穴	Right temple	右側太陽穴	右のこめかみ	患者右侧
+pain.left_orbit	左眼眶后	Behind the left eye	左眼後方	左目の奥	患者左侧
+pain.right_orbit	右眼眶后	Behind the right eye	右眼後方	右目の奥	患者右侧
+pain.left_parietal	左侧顶部	Upper left side of head	左側頭頂	頭頂部の左側	患者左侧
+pain.right_parietal	右侧顶部	Upper right side of head	右側頭頂	頭頂部の右側	患者右侧
+pain.vertex	头顶	Crown of head	頭頂	頭頂部	部位全名
+pain.occipital	后脑勺	Back of head	後腦勺	後頭部	部位全名
+pain.neck	颈部	Neck	頸部	首	部位全名
+pain.wholehead	全头	Entire head	整個頭部	頭全体	部位全名
+a11y.score	疼痛强度 %lld 分	Pain intensity, %lld out of 10	疼痛強度 %lld 分	痛みの強さは10段階で%lld	VoiceOver，整数
+a11y.remove	移除%@	Remove %@	移除%@	%@を削除	VoiceOver，参数为已选部位
+a11y.closePlans	关闭方案页	Close plans	關閉方案頁面	プラン画面を閉じる	关闭购买页
+sample.open	查看复诊报告示例	View sample report	查看回診報告範例	レポートの見本を見る	免费入口
+sample.title	复诊报告示例	Sample follow-up report	回診報告範例	受診用レポートの見本	页面标题
+sample.badge	示例数据	Sample data	範例資料	サンプルデータ	固定页首，并由 VoiceOver 先读
+sample.privacy	示例数据 · 不读取个人记录	Sample data · Your records are not accessed	範例資料 · 不會讀取個人紀錄	サンプルデータです。個人の記録は読み込みません	只针对示例
+report.period	报告周期	Report period	報告期間	対象期間	时区与数据源一致
+report.summary	统计摘要	Summary	統計摘要	集計結果	报告标题
+report.attacks	发作次数	Attacks	發作次數	発作回数	次数
+report.days	发作天数	Days with attacks	發作天數	発作があった日数	按发作开始日期去重
+report.intensity	平均疼痛强度	Average pain intensity	平均疼痛強度	痛みの平均強度	只平均已评分的发作
+report.medicationDays	用药天数	Days with medication	用藥天數	服薬日数	只统计伴有用药记录的发作日期
+report.method	用药天数按有用药记录的发作开始日期计算，健康事件中的用药另计。	Medication days count the start dates of attacks with medication logged. Medication logged as a separate health event is counted separately.	用藥天數依有用藥紀錄的發作開始日期計算，健康事件中的用藥另計。	服薬日数は服薬の記録がある発作の開始日で数えます。健康イベントの服薬は別に集計します。	报告脚注
+report.language	报告语言	Report language	報告語言	レポートの言語	拟新增
+report.follow	跟随 App	Match app language	與 App 相同	アプリの言語に合わせる	单次报告默认值
+report.original	用户填写的文字和药名保留原文。	Your text and medication names stay in their original language.	您填寫的文字及藥名會保留原文。	入力した文章と薬の名前は原文のまま表示されます。	拟新增，导出前提示
+report.disclaimer	本摘要仅整理用户记录，不提供诊断、治疗建议或用药建议。	This summary presents your entries. It does not provide a diagnosis or advice on treatment or medication.	本摘要僅整理個人紀錄，不提供診斷、治療或用藥建議。	このレポートは記録をまとめたものです。診断や治療、服薬に関する助言は行いません。	医疗审校
+export.mine	导出我的记录	Export my records	匯出我的紀錄	自分の記録を書き出す	高级版个人路径
+export.range	时间范围	Date range	日期範圍	期間	个人导出
+export.action	导出数据	Export	匯出資料	データを書き出す	生成文件
+export.pdf	PDF 适合打印和就诊沟通	Use a PDF to print or discuss your records at a visit.	PDF 方便列印及看診時使用。	PDFは印刷して受診時に見せるのに便利です。	用途说明
+export.csv	CSV 适合用表格整理数据	Use a CSV file in a spreadsheet.	CSV 適合用試算表整理資料。	CSVは表計算ソフトでの整理に便利です。	用途说明
+export.legacy	兼容旧表格（简体中文）	Legacy format (Simplified Chinese)	相容舊版表格（簡體中文）	従来形式（簡体字中国語）	拟新增，默认
+export.lock	导出自己记录的头痛和健康信息需要高级版。	Exporting your personal headache and health records requires Premium.	匯出個人頭痛及健康紀錄需要進階版。	ご自身の頭痛や健康の記録を書き出すにはプレミアムが必要です。	用户主动进入
+premium.title	升级高级版	Upgrade to Premium	升級進階版	プレミアムに登録	方案页
+premium.monthly	月度订阅	Monthly subscription	月訂閱	月額プラン	一个月
+premium.yearly	年度订阅	Annual subscription	年訂閱	年額プラン	一年
+premium.lifetime	终身买断	Lifetime access	終身買斷	買い切り	非消耗型
+premium.monthRenew	每月自动续订	Renews monthly	每月自動續訂	毎月自動更新	周期说明
+premium.yearRenew	每年自动续订	Renews yearly	每年自動續訂	毎年自動更新	周期说明
+premium.once	一次付费，不自动续订	One-time payment. No automatic renewal.	一次付費，不會自動續訂。	お支払いは一度のみ。自動更新はありません。	一次购买
+premium.buyYear	以 %@/年 订阅	Subscribe for %@ per year	每年 %@ 訂閱	年額%@で登録	参数仅用 StoreKit displayPrice
+premium.buyMonth	以 %@/月 订阅	Subscribe for %@ per month	每月 %@ 訂閱	月額%@で登録	参数仅用 StoreKit displayPrice
+premium.buyOnce	以 %@ 买断	Buy once for %@	以 %@ 一次買斷	%@で買い切る	参数仅用 StoreKit displayPrice
+premium.restore	恢复购买	Restore purchases	回復購買項目	購入を復元	无障碍和按钮
+premium.pending	购买待批准	Awaiting approval	等待核准	承認待ち	不重复下单
+premium.unavailable	暂无价格	Price unavailable	暫無價格	価格を取得できません	不显示假价格
+premium.retry	重新加载价格	Reload prices	重新載入價格	価格を再読み込み	断网可重试
+reminder.title	用药提醒	Medication reminder	用藥提醒	服薬リマインダー	通知标题
+reminder.frequency	用药频次提醒	Medication use	用藥頻率提醒	服薬頻度のお知らせ	用药回顾，非诊断
+settings.weather	天气	Weather	天氣	天気	历史回顾
+settings.privacy	隐私政策	Privacy policy	隱私權政策	プライバシーポリシー	港台均需审校
+settings.terms	使用条款	Terms of Use	使用條款	利用規約	条款入口
+settings.language	App 语言	App language	App 語言	アプリの言語	系统设置入口
+settings.languageInfo	应用语言遵循 iOS 的单 App 语言设置。更改后请返回应用，必要时重新打开。	The app follows the per-app language selected in iOS Settings. Return to the app after changing it, and reopen the app if needed.	應用程式語言會依照 iOS 的個別 App 語言設定。變更後請返回 App，必要時重新開啟。	iOS の App ごとの言語設定に従います。変更後にアプリへ戻り、必要に応じて再起動してください。	偏好说明，暂不声明全屏翻译完成
+settings.openLanguageSettings	打开 iOS 设置	Open iOS Settings	開啟 iOS 設定	iOS の設定を開く	打开单 App 设置页
+profile.reportSection	复诊报告	Visit reports	回診報告	受診用レポート	个人页分组
+profile.sampleDetail	免费浏览 · 虚构记录	Free to view · fictional entries	免費瀏覽 · 虛構紀錄	無料で閲覧 · 架空の記録	免费示例入口说明
+info.NSLocationWhenInUseUsageDescription	允许后，头痛管家会用您的位置向 Apple 查询当地天气和地名，方便回顾发作时的环境。查看报告示例无需定位。	With your permission, Migraine Note uses your location to request local weather and place names from Apple for your diary. The sample report does not need your location.	經您同意，頭痛管家會使用您的位置向 Apple 查詢當地天氣及地名，方便回顧發作時的環境。查看報告範例不需定位。	許可すると、頭痛ノートは位置情報を使って Apple に現地の天気と地名を問い合わせ、発作時の状況を振り返れるようにします。見本の閲覧に位置情報は不要です。	定位用途，非营销
+info.NSHealthShareUsageDescription	头痛管家仅在您允许后读取 Apple 健康中的经期数据，在本机与头痛记录做时间对照。查看报告示例无需授权。	With your permission, Migraine Note reads period data from Apple Health to compare dates with headache entries on this device. The sample report does not need access.	經您同意，頭痛管家會讀取 Apple 健康中的經期資料，在此裝置與頭痛紀錄比對日期。查看報告範例不需授權。	許可した場合にのみ、頭痛ノートはヘルスケアの月経データを読み取り、この端末で頭痛の記録と日付を照合します。見本の閲覧に許可は不要です。	只读经期
+info.NSHealthUpdateUsageDescription	头痛管家仅在本机对照经期数据和头痛记录，不会向 Apple 健康写入数据。	Migraine Note compares period and headache dates on this device and does not write to Apple Health.	頭痛管家只在此裝置比對經期資料與頭痛紀錄，不會將資料寫入 Apple 健康。	頭痛ノートはこの端末で月経と頭痛の日付を照合します。ヘルスケアにデータを書き込みません。	保留现有说明，不增加写入权限
+sample.attackExcerpt	发作记录节选	Selected attacks	發作紀錄節選	発作記録の一部	免费合成示例报告页面
+sample.attacks	发作次数	Attacks	發作次數	発作回数	免费合成示例报告页面
+sample.averagePain	平均疼痛强度	Average pain intensity	平均疼痛強度	痛みの平均強度	免费合成示例报告页面
+sample.disclaimer	仅用于了解复诊报告。报告不提供诊断或用药建议。	For illustration only. This report does not provide a diagnosis or advice about treatment or medication.	僅供了解回診報告之用。本報告不提供診斷或用藥建議。	受診用レポートの見本です。診断や治療、服薬に関する助言は行いません。	免费合成示例报告页面
+sample.intensityLabel	疼痛强度	Pain intensity	疼痛強度	痛みの強さ	免费合成示例报告页面
+sample.intro	这份报告使用虚构记录，展示复诊前可整理的头痛和用药信息。	This example uses fictional entries to show how headache and medication information can be organized before an appointment.	本範例使用虛構紀錄，示範回診前可整理的頭痛及用藥資訊。	この見本は架空の記録を使い、受診前に頭痛や服薬の情報を整理する例を示します。	免费合成示例报告页面
+sample.language	报告语言	Report language	報告語言	レポートの言語	免费合成示例报告页面
+sample.medicationDays	用药天数	Days with medication	用藥天數	服薬日数	免费合成示例报告页面
+sample.notRated	未填写	Not rated	尚未評分	未評価	免费合成示例报告页面
+sample.period	报告周期	Report period	報告期間	対象期間	免费合成示例报告页面
+sample.statMethod	同一天多次发作只算 1 天。用药天数只统计记有用药的发作日期，健康事件中的用药另计。	Multiple attacks on one day count as one day. Medication days count attack start dates with medication logged. Medication in health events is counted separately.	同一天多次發作只計 1 天。用藥天數只統計有用藥紀錄的發作日期，健康事件中的用藥另計。	同じ日の複数回の発作は1日として数えます。服薬日数は服薬記録のある発作の開始日で数え、健康イベントの服薬は別に集計します。	免费合成示例报告页面
+sample.summary	统计摘要	Summary	統計摘要	集計結果	免费合成示例报告页面
+sample.to	至	to	至	〜	免费合成示例报告页面
+sample.withMedication	有用药记录	Medication logged	有用藥紀錄	服薬記録あり	免费合成示例报告页面
+sample.withoutMedication	未记用药	No medication logged	未記用藥	服薬記録なし	免费合成示例报告页面
+home.today	今天	Today	今天	今日	首页日期标题
+home.monthOverview	本月概况	This month	本月概況	今月の概要	首页统计分组
+home.calendar	日历	Calendar	日曆	カレンダー	首页入口
+home.averageIntensity	平均强度	Average intensity	平均強度	平均強度	首页统计
+home.acuteMedicationDays	急性用药天数	Acute medication days	急性用藥天數	急性期の服薬日数	首页统计
+home.acuteMedicationCount	急性用药次数	Acute medication uses	急性用藥次數	急性期の服薬回数	首页统计
+home.preventiveMedicationDays	预防用药天数	Preventive medication days	預防用藥天數	予防薬の日数	首页统计
+home.preventiveMedicationCount	预防用药次数	Preventive medication uses	預防用藥次數	予防薬の回数	首页统计
+home.tcmTreatment	中医治疗	Traditional treatment	中醫治療	中医治療	首页统计
+home.surgery	手术	Surgery	手術	手術	首页统计
+home.recent	最近记录	Recent entries	最近紀錄	最近の記録	首页时间轴
+home.viewEntries	查看记录	View entries	查看紀錄	記録を見る	首页时间轴
+home.localWeather	当地天气	Local weather	當地天氣	現地の天気	首页天气卡
+home.allowLocation	允许定位并获取天气	Allow location to get weather	允許定位並取得天氣	位置情報を許可して天気を見る	首页天气卡
+home.openSettings	前往设置开启定位	Open Settings to allow location	前往設定開啟定位	設定で位置情報を許可	首页天气卡
+home.attackOngoing	发作进行中	Attack in progress	發作進行中	発作中	首页进行中状态
+home.startedAt	开始	Started	開始	開始	首页进行中状态
+home.lessThanMinute	不足 1 分钟	Less than 1 minute	不足 1 分鐘	1分未満	首页进行中状态
+home.durationMinutes	已持续 %lld 分钟	%lld minutes so far	已持續 %lld 分鐘	%lld分継続	首页进行中状态
+home.daysSinceAttack	距上次发作结束 %lld 天	%lld days since the last attack ended	距上次發作結束 %lld 天	前回の発作終了から%lld日	首页连续天数
+home.recordHint	先选强度和部位	Choose intensity and location first	先選強度和部位	まず強さと場所を選択	首页记录按钮
+home.completeHint	补充本次发作的详细信息	Add details for this attack	補充本次發作的詳細資訊	今回の発作の詳細を追加	首页记录按钮
+record.startTime	开始时间	Start time	開始時間	開始時刻	记录表单
+record.attackStatus	发作状态	Attack status	發作狀態	発作の状態	记录表单
+record.ongoing	进行中	In progress	進行中	進行中	记录表单
+record.ended	已结束	Ended	已結束	終了	记录表单
+record.endTime	结束时间	End time	結束時間	終了時刻	记录表单
+record.invalidTime	结束时间不能早于开始时间	End time cannot be earlier than start time	結束時間不能早於開始時間	終了時刻は開始時刻より前にできません	记录表单
+record.painQuality	疼痛性质	Pain quality	疼痛性質	痛みの性質	记录分组
+record.auraType	先兆类型	Aura type	先兆類型	前兆の種類	记录分组
+record.associatedSymptoms	伴随症状	Associated symptoms	伴隨症狀	随伴症状	记录分组
+record.tcmSymptoms	中医症状	Traditional symptoms	中醫症狀	中医症状	记录分组
+record.addMedication	添加用药	Add medication	新增用藥	服薬を追加	记录分组
+record.noMedication	未记录用药	No medication logged	未記錄用藥	服薬記録なし	记录分组
+record.intervention	非药物干预	Non-medication interventions	非藥物介入	非薬物の対処	记录分组
+record.notes	备注	Notes	備註	メモ	记录分组
+record.manage	管理	Manage	管理	管理	记录分组
+record.saving	正在保存	Saving	正在儲存	保存中	保存按钮
+record.chooseBoth	请选择强度和部位	Choose intensity and location	請選擇強度和部位	強さと場所を選択してください	保存校验
+record.chooseIntensity	请选择疼痛强度	Choose pain intensity	請選擇疼痛強度	痛みの強さを選択してください	保存校验
+record.chooseLocation	请选择疼痛部位	Choose pain location	請選擇疼痛部位	痛む場所を選択してください	保存校验
+record.checkTime	请检查起止时间	Check the start and end times	請檢查起訖時間	開始時刻と終了時刻を確認してください	保存校验
+record.saveFailed	保存失败	Could not save	儲存失敗	保存できませんでした	保存错误
+record.continueEditing	继续编辑	Continue editing	繼續編輯	編集を続ける	保存错误
+record.storageRetry	请检查设备的可用空间后重试。	Check available storage and try again.	請檢查裝置可用空間後重試。	空き容量を確認して、もう一度お試しください。	保存错误
+record.saved	记录已保存	Entry saved	紀錄已儲存	記録を保存しました	保存反馈
+record.changesSaved	已保存修改	Changes saved	變更已儲存	変更を保存しました	保存反馈
+record.cancel	取消	Cancel	取消	キャンセル	记录表单
+onboarding.skip	跳过	Skip	略過	スキップ	首次引导
+onboarding.title	欢迎使用头痛管家	Welcome to Migraine Note	歡迎使用頭痛管家	頭痛ノートへようこそ	首次引导
+onboarding.subtitle	不舒服时，先记最重要的两项。	When you feel unwell, record the two essentials first.	不舒服時，先記下最重要的兩項。	つらいときは、まず大切な2項目を記録しましょう。	首次引导
+onboarding.recordTitle	记录头痛	Record a headache	記錄頭痛	頭痛を記録	首次引导
+onboarding.recordDescription	选择疼痛强度和部位，其他信息可以稍后补充。	Choose intensity and location. Add other details later.	選擇疼痛強度和部位，其他資訊可以稍後補充。	痛みの強さと場所を選び、他の情報は後から追加できます。	首次引导
+onboarding.quickTitle	快速开始	Start quickly	快速開始	すぐに開始	首次引导
+onboarding.quickDescription	只记发作时间，结束时再点“快速结束”。	Record the start time only, then tap “Stop timer” when it ends.	只記發作時間，結束時再點「結束計時」。	発作の時刻だけ記録し、終わったら「計測を終了」をタップします。	首次引导
+onboarding.reportTitle	准备复诊	Prepare for a visit	準備回診	受診に備える	首次引导
+onboarding.reportDescription	在“我的”免费查看虚构报告示例。导出个人记录需高级版。	View a free fictional report example in Profile. Exporting your records requires Premium.	在「我的」免費查看虛構報告範例。匯出個人紀錄需要進階版。	「マイページ」で架空のレポート見本を無料で確認できます。記録の書き出しにはプレミアムが必要です。	首次引导
+onboarding.privacy	记录默认保存在设备上，定位、Apple 健康和 iCloud 同步均可选。	Entries stay on this device by default. Location, Apple Health, and iCloud sync are optional.	紀錄預設儲存在裝置上，定位、Apple 健康和 iCloud 同步皆為選用。	記録はデフォルトでこの端末に保存されます。位置情報、Apple ヘルスケア、iCloud 同期は任意です。	首次引导
+common.enabled	已开启	On	已開啟	オン	无障碍状态
+common.disabled	已关闭	Off	已關閉	オフ	无障碍状态
+common.completed	已填写	Completed	已填寫	入力済み	无障碍状态
+common.notCompleted	待填写	Not completed	待填寫	未入力	无障碍状态
+unit.days	天	days	天	日	数值单位
+unit.times	次	uses	次	回	数值单位
+home.healthEvent	健康事件	Health event	健康事件	健康イベント	首页快捷入口
+common.noData	暂无数据	No data yet	暫無資料	データがありません	无障碍状态
+record.symptomsCount	症状记录（%lld 项）	Symptoms (%lld)	症狀紀錄（%lld 項）	症状（%lld項目）	记录表单分组
+record.triggersCount	相关因素（%lld 项）	Related factors (%lld)	相關因素（%lld 項）	関連する要因（%lld項目）	记录表单分组
+record.medications	用药记录	Medication	用藥紀錄	服薬	记录表单分组
+record.medicationsCount	用药记录（%lld 项）	Medication (%lld)	用藥紀錄（%lld 項）	服薬（%lld項目）	记录表单分组
+record.interventionsCount	非药物干预（%lld 项）	Non-medication interventions (%lld)	非藥物介入（%lld 項）	非薬物の対処（%lld項目）	记录表单分组
+record.notesCompleted	备注（已填写）	Notes (entered)	備註（已填寫）	メモ（入力済み）	记录表单分组
+common.delete	删除	Delete	刪除	削除	通用操作
+home.timerHint	只记开始时间，之后可补充	Record the start time only. Add details later.	只記開始時間，之後可補充	開始時刻だけを記録し、詳細は後から追加	快捷记录说明
+home.timerEndHint	将现在记为结束时间	Set the end time to now	將現在設為結束時間	終了時刻を現在に設定	快捷记录说明
+headmap.multiple	可多选	Select all that apply	可複選	複数選択できます	疼痛部位选择
+headmap.chooseOnMap	用头图选	Choose on diagram	用頭圖選	図から選択	疼痛部位选择
+headmap.orientationHint	左右以自己为准，切换视角时保留选择。	Left and right refer to your body. Your selections stay when you change views.	左右以自己為準，切換視角時保留選取項目。	左右はご自身から見た向きです。視点を変えても選択は保持されます。	疼痛部位选择
+headmap.noneSelected	尚未选择部位	No locations selected	尚未選擇部位	部位が選択されていません	疼痛部位选择
+headmap.selectedCount	已选 %lld 个部位	%lld locations selected	已選 %lld 個部位	%lldか所選択中	疼痛部位选择
+headmap.remove	移除%@	Remove %@	移除%@	%@を削除	VoiceOver，部位参数
+pain.short.forehead	前额	Forehead	前額	額	示意图短名称
+pain.short.leftTemple	左颞	Left temple	左側頭部	左のこめかみ	示意图短名称，患者左侧
+pain.short.rightTemple	右颞	Right temple	右側頭部	右のこめかみ	示意图短名称，患者右侧
+pain.short.leftOrbit	左眼	Left eye	左眼	左目	示意图短名称，患者左侧
+pain.short.rightOrbit	右眼	Right eye	右眼	右目	示意图短名称，患者右侧
+pain.short.leftParietal	左顶	Upper left	左頂	頭頂部の左側	示意图短名称，患者左侧
+pain.short.rightParietal	右顶	Upper right	右頂	頭頂部の右側	示意图短名称，患者右侧
+pain.short.vertex	头顶	Crown	頭頂	頭頂部	示意图短名称
+pain.short.occipital	枕部	Back of head	枕部	後頭部	示意图短名称
+pain.short.neck	颈部	Neck	頸部	首	示意图短名称
+pain.short.wholehead	全头	Whole head	整個頭部	頭全体	示意图短名称
+map.front	正面	Front	正面	前面	头图视角
+map.back	背面	Back	背面	後ろ	头图视角
+map.left	左侧	Left	左側	左側	头图视角
+map.right	右侧	Right	右側	右側	头图视角
+common.done	完成	Done	完成	完了	通用操作
+date.today	今天	Today	今天	今日	相对日期
+date.yesterday	昨天	Yesterday	昨天	昨日	相对日期
+home.startFailed	未能开始记录，请重试	Could not start the entry. Try again.	無法開始紀錄，請再試一次。	記録を開始できませんでした。もう一度お試しください。	快捷记录错误
+home.stopFailed	未能结束记录，请重试	Could not end the entry. Try again.	無法結束紀錄，請再試一次。	記録を終了できませんでした。もう一度お試しください。	快捷记录错误
+home.period	今日	Today	今天	今日	首页日期格式
+record.editTitle	编辑记录	Edit entry	編輯紀錄	記録を編集	记录 / 首页
+record.notSelected	未选择	Not selected	未選擇	未選択	记录 / 首页
+record.scale	1 轻微 · 10 剧烈	1 mild · 10 severe	1 輕微 · 10 劇烈	1 軽い · 10 激しい	记录 / 首页
+score.none	无感觉	No pain	無痛	痛みなし	记录 / 首页
+score.slight	轻微不适	Very mild	輕微不適	わずかな痛み	记录 / 首页
+score.mild	有些难受	Mild	輕度疼痛	軽い痛み	记录 / 首页
+score.medium	比较痛苦	Moderate	中度疼痛	中程度の痛み	记录 / 首页
+score.severe	很难忍受	Severe	重度疼痛	強い痛み	记录 / 首页
+score.extreme	极度痛苦	Very severe	極度疼痛	非常に強い痛み	记录 / 首页
+unit.days.one	天	day	天	日	记录 / 首页
+unit.times.one	次	use	次	回	记录 / 首页
+unit.minutes	%lld 分钟	%lld minutes	%lld 分鐘	%lld分	记录 / 首页
+unit.minutes.one	%lld 分钟	%lld minute	%lld 分鐘	%lld分	记录 / 首页
+home.durationMinutes.one	已持续 %lld 分钟	%lld minute so far	已持續 %lld 分鐘	%lld分経過	记录 / 首页
+home.daysSinceAttack.one	距上次发作结束 %lld 天	%lld day since the last attack ended	距上次發作結束 %lld 天	前回の発作終了から%lld日	记录 / 首页
+headmap.selectedCount.one	已选 %lld 个部位	%lld location selected	已選 %lld 個部位	%lldか所を選択中	记录 / 首页
+home.confirmDelete	确认删除	Confirm deletion	確認刪除	削除の確認	记录 / 首页
+home.deleteAttack	确定要删除这条发作记录吗？此操作不可撤销。	Delete this headache entry? This cannot be undone.	確定刪除此筆發作紀錄？此操作無法復原。	この発作記録を削除しますか？元に戻せません。	记录 / 首页
+home.deleteEvent	确定要删除这条健康事件吗？此操作不可撤销。	Delete this health event? This cannot be undone.	確定刪除此筆健康事件？此操作無法復原。	この健康イベントを削除しますか？元に戻せません。	记录 / 首页
+home.deleted	记录已删除	Entry deleted	已刪除紀錄	記録を削除しました	记录 / 首页
+home.deleteFailed	删除失败，请重试	Could not delete. Try again.	刪除失敗，請再試一次	削除できませんでした。もう一度お試しください。	记录 / 首页
+home.weather	当前天气	Current weather	目前天氣	現在の天気	记录 / 首页
+weather.pressure	气压	Air pressure	氣壓	気圧	记录 / 首页
+weather.humidity	湿度	Humidity	濕度	湿度	记录 / 首页
+weather.info	可选用当前位置获取天气，方便日后对照记录。	Use your location to add local weather to your diary if you choose.	可選用目前位置取得天氣，方便日後對照紀錄。	必要に応じて現在地の天気を取得し、記録と照らし合わせられます。	记录 / 首页
+weather.denied	无法获取位置	Location unavailable	無法取得位置	位置情報を取得できません	记录 / 首页
+weather.need	需要定位权限以获取天气数据	Allow location access to get the weather.	取得天氣需要位置權限	天気の取得には位置情報の許可が必要です	记录 / 首页
+weather.missing	天气数据不可用	Weather unavailable	無法取得天氣資料	天気を取得できません	记录 / 首页
+weather.wait	正在获取天气数据...	Getting weather…	正在取得天氣資料…	天気を取得中…	记录 / 首页
+common.wait	请稍候	Please wait	請稍候	しばらくお待ちください	记录 / 首页
+record.cancelTitle	确认取消	Discard changes?	確認取消	編集を破棄しますか？	记录 / 首页
+record.discard	放弃记录	Discard entry	放棄紀錄	記録を破棄	记录 / 首页
+record.unsaved	取消后将不会保存任何信息	Your changes will be lost.	取消後將不會儲存任何資料	変更内容は保存されません	记录 / 首页
+record.attack	头痛发作	Headache	頭痛發作	頭痛発作	记录 / 首页
+record.missingScore	强度待补充	Intensity not recorded	強度待補充	痛みの強度は未記録	记录 / 首页
+med.unknown	未知药物	Unknown medication	未知藥物	薬剤名不明	记录 / 首页
+premium.insights	记录统计	Entry statistics	紀錄統計	記録の統計	方案 / StoreKit
+premium.exports	数据导出	Data export	資料匯出	データの書き出し	方案 / StoreKit
+premium.sync	iCloud 同步	iCloud sync	iCloud 同步	iCloud同期	方案 / StoreKit
+premium.cycle	经期记录对照	Compare period dates	經期紀錄對照	月経記録との比較	方案 / StoreKit
+premium.labels	自定义标签	Custom labels	自訂標籤	カスタムラベル	方案 / StoreKit
+premium.weather	天气追踪	Weather tracking	天氣追蹤	天気の記録	方案 / StoreKit
+premium.insightsInfo	月趋势、昼夜节律、常见记录因素等图表	Review monthly trends, time of day and frequently logged factors.	查看每月趨勢、發作時段及常見因素等圖表	月ごとの傾向、時間帯、よく記録する要因をグラフで確認できます。	方案 / StoreKit
+premium.exportInfo	CSV/PDF 数据导出，方便就诊使用	Export CSV or PDF files for appointments.	匯出 CSV 或 PDF，方便就診時使用	受診時に使えるCSVやPDFを作成できます。	方案 / StoreKit
+premium.syncInfo	多设备自动同步数据	Keep your entries in sync across devices.	在多部裝置間自動同步資料	複数のデバイスで記録を自動同期します。	方案 / StoreKit
+premium.cycleInfo	授权后在统计页对照经期和发作记录	Compare period and attack dates in Insights with your permission.	授權後可在統計頁對照經期與發作紀錄	許可すると統計画面で月経と発作の日付を比較できます。	方案 / StoreKit
+premium.labelsInfo	自定义症状、诱因、疼痛性质标签	Create labels for symptoms, possible triggers and types of pain.	自訂症狀、可能誘因與疼痛性質標籤	症状、考えられる誘因、痛みの種類のラベルを作成できます。	方案 / StoreKit
+premium.reminderInfo	定时推送用药提醒通知	Get reminders at the times you choose.	在指定時間接收用藥提醒	指定した時刻に服薬をお知らせします。	方案 / StoreKit
+premium.weatherInfo	自动记录发作时的天气状况	Log weather at the time of an attack.	自動記錄發作時的天氣	発作時の天気を自動で記録します。	方案 / StoreKit
+premium.perMonth	/月	/month	/月	/月	方案 / StoreKit
+premium.perYear	/年	/year	/年	/年	方案 / StoreKit
+premium.debug	高级版（测试模式）	Premium (test mode)	進階版（測試模式）	プレミアム（テスト）	方案 / StoreKit
+premium.forever	终身高级版	Lifetime Premium	終身進階版	プレミアム買い切り	方案 / StoreKit
+premium.expires	%@ · %@到期	%@ · Ends %@	%@ · %@到期	%@ · %@まで	方案 / StoreKit
+premium.paid	高级版	Premium	進階版	プレミアム	方案 / StoreKit
+premium.free	免费版	Free	免費版	無料版	方案 / StoreKit
+premium.gateInfo	在图表和日历中回顾发作时间、疼痛强度和用药记录。	See attack dates, pain intensity and medication use in charts and on a calendar.	在圖表與日曆中回顧發作時間、疼痛強度及用藥紀錄。	発作の日時、痛みの強度、服薬記録をグラフやカレンダーで確認できます。	方案 / StoreKit
+premium.lock	此功能需要高级版	Requires Premium	此功能需要進階版	この機能にはプレミアムが必要です	方案 / StoreKit
+premium.view	查看高级版方案	View Premium plans	查看進階版方案	プレミアムプランを見る	方案 / StoreKit
+premium.preview	免费预览	Free preview	免費預覽	無料プレビュー	方案 / StoreKit
+premium.more	高级版还包括	Also included	進階版還包括	その他のプレミアム機能	方案 / StoreKit
+premium.intro	高级版包含个人 CSV、PDF 导出、记录统计和 iCloud 同步等功能。	Export personal records as CSV or PDF, review trends and sync with iCloud.	進階版可將個人紀錄匯出為 CSV 或 PDF、查看紀錄統計及使用 iCloud 同步。	プレミアムでは個人の記録をCSVやPDFで書き出し、統計の確認やiCloud同期ができます。	方案 / StoreKit
+premium.success	购买成功	Purchase complete	購買成功	購入が完了しました	方案 / StoreKit
+common.ok	好的	OK	好	OK	方案 / StoreKit
+premium.opened	高级版已解锁。	Premium is now available.	已解鎖進階版。	プレミアムが利用できるようになりました。	方案 / StoreKit
+premium.restored	恢复成功	Purchases restored	回復成功	購入を復元しました	方案 / StoreKit
+premium.restoreInfo	已恢复您的高级版权益。	Your Premium access has been restored.	已回復您的進階版權益。	プレミアムの利用権を復元しました。	方案 / StoreKit
+premium.choose	选择方案	Choose a plan	選擇方案	プランを選択	方案 / StoreKit
+premium.loading	加载中	Loading	載入中	読み込み中	方案 / StoreKit
+premium.pendingInfo	购买待批准，确认后将自动更新权益。您可以先关闭此页。	Your purchase is awaiting approval. Access will update automatically. You can close this screen.	購買待批准，確認後會自動更新權益。您可以先關閉此頁。	購入は承認待ちです。承認後に自動で反映されるため、この画面は閉じられます。	方案 / StoreKit
+premium.declined	申请已被拒绝，重新选择方案	Request declined? Choose a plan again	申請遭拒，重新選擇方案	申請が却下された場合はプランを再選択	方案 / StoreKit
+premium.busy	处理中…	Processing…	處理中…	処理中…	方案 / StoreKit
+premium.active	已解锁高级版	Premium unlocked	已解鎖進階版	プレミアム利用中	方案 / StoreKit
+premium.loadingPrice	正在加载价格…	Loading prices…	正在載入價格…	価格を読み込み中…	方案 / StoreKit
+premium.missing	商品暂不可用	Plan unavailable	此方案暫時無法購買	現在このプランは購入できません	方案 / StoreKit
+premium.billing	确认购买后将从 Apple 账户扣款。月度和年度订阅会自动续订，终身买断只收取一次费用。	Your Apple Account is charged when you confirm. Monthly and annual subscriptions renew automatically. Lifetime access is a one-time purchase.	確認購買後會向 Apple 帳號收費。月訂閱及年訂閱會自動續訂，終身買斷僅收費一次。	購入確定時にApple Accountに請求されます。月額・年額プランは自動更新され、買い切りは一度だけの支払いです。	方案 / StoreKit
+premium.cancel	可在系统设置的“订阅”中管理或取消。请在当前订阅期结束前至少 24 小时关闭自动续订，否则将在到期前 24 小时内扣取续订费用。	Manage or cancel in Settings under Subscriptions. Turn off automatic renewal at least 24 hours before the end of the current term. Otherwise, your account will be charged within the last 24 hours of the term.	可在系統設定的「訂閱項目」管理或取消。請在目前訂閱期結束前至少 24 小時關閉自動續訂，否則將在到期前 24 小時內收取續訂費用。	設定の「サブスクリプション」で管理・解約できます。期間終了の24時間前までに自動更新をオフにしない場合、終了前の24時間以内に更新料金が請求されます。	方案 / StoreKit
+premium.loadError	暂时无法获取价格，请检查网络连接后重试。	Prices are unavailable. Check your connection and try again.	暫時無法取得價格，請檢查網路連線後重試。	価格を取得できません。通信環境を確認して再試行してください。	方案 / StoreKit
+premium.purchaseError	购买未完成，请稍后重试。如已扣款，请尝试恢复购买。	Purchase incomplete. Try again later. If charged, try Restore purchases.	購買未完成，請稍後再試。若已扣款，請嘗試回復購買。	購入が完了していません。後で再試行してください。請求済みの場合は購入を復元してください。	方案 / StoreKit
+premium.verifyError	购买已处理，但尚未确认高级版权益。请稍后重试或使用恢复购买。	Your purchase was processed, but Premium access is unconfirmed. Try again later or restore purchases.	購買已處理，但尚未確認進階版權益。請稍後重試或回復購買。	購入は処理されましたが、利用権を確認できません。後で再試行するか、購入を復元してください。	方案 / StoreKit
+premium.notFound	未找到对应产品	Product not found	找不到對應的產品	商品が見つかりません	方案 / StoreKit
+premium.noRestore	未找到可恢复的购买记录	No purchases to restore	找不到可回復的購買紀錄	復元できる購入はありません	方案 / StoreKit
+premium.restoreError	恢复购买失败，请检查网络连接和 Apple 账户后重试。	Could not restore purchases. Check your connection and Apple Account, then try again.	回復購買失敗，請檢查網路連線及 Apple 帳號後再試。	購入を復元できません。通信環境とApple Accountを確認し、再試行してください。	方案 / StoreKit
+premium.transactionError	交易验证失败	Transaction verification failed	交易驗證失敗	取引を検証できませんでした	方案 / StoreKit
+premium.otherPlans	也可以手动选择其他已显示价格的方案。	You can also select another plan if its price is shown.	也可以自行選擇其他已顯示價格的方案。	価格が表示された別のプランも選択できます。	个人页
+profile.details	个人资料	Personal details	個人資料	プロフィール	个人页
+profile.info	就诊信息与个人档案	Health profile and visit details	就診資訊與個人檔案	受診情報とプロフィール	个人页
+profile.buy	查看方案与恢复购买	View plans or restore purchases	查看方案與回復購買	プランを確認・購入を復元	个人页
+profile.formats	CSV 或 PDF	CSV or PDF	CSV 或 PDF	CSVまたはPDF	个人页
+profile.med	用药	Medication	用藥	服薬	个人页
+profile.cabinet	药箱管理	My medications	藥箱管理	お薬の管理	个人页
+profile.preferences	使用偏好	Preferences	使用偏好	環境設定	个人页
+profile.theme	主题设置	Appearance	外觀設定	外観	个人页
+profile.custom	个性化配置	Personalization	個人化設定	カスタマイズ	个人页
+profile.manage	标签管理	Manage labels	管理標籤	ラベル管理	个人页
+profile.privacy	数据与隐私	Data and privacy	資料與隱私	データとプライバシー	个人页
+profile.health	Apple 健康	Apple Health	Apple 健康	Appleヘルスケア	个人页
+profile.compare	可选 · 经期记录对照	Optional · Compare period dates	選用 · 經期紀錄對照	任意・月経記録との比較	个人页
+profile.location	位置服务	Location Services	定位服務	位置情報サービス	个人页
+profile.weather	可选 · 当地天气	Optional · Local weather	選用 · 當地天氣	任意・現在地の天気	个人页
+profile.about	关于应用	About	關於 App	このアプリについて	个人页
+profile.reset	重置所有数据	Reset all data	重置所有資料	すべてのデータをリセット	个人页
+profile.delete	请输入 delete 确认	Type delete to confirm	請輸入 delete 確認	確認のため delete と入力	个人页
+profile.resetAction	确认重置	Confirm reset	確認重置	リセットを確定	个人页
+profile.confirm	此操作将删除所有发作记录、药物数据、健康事件和自定义标签，但会保留默认标签等初始化信息。请输入 delete 确认此操作。	This deletes all attacks, medications, health events and custom labels. Default labels are kept. Type delete to confirm.	此操作會刪除所有發作紀錄、藥物資料、健康事件及自訂標籤，保留預設標籤。請輸入 delete 確認。	すべての発作記録、薬剤データ、健康イベント、カスタムラベルが削除されます。標準ラベルは残ります。確認のため delete と入力してください。	个人页
+profile.resetDone	数据已重置	Data reset	資料已重置	リセット完了	个人页
+profile.resetInfo	数据已重置，默认标签已恢复。	Data reset. Default labels restored.	已重置資料並還原預設標籤。	データをリセットし、標準ラベルを復元しました。	个人页
+common.confirm	确定	OK	確定	OK	个人页
+profile.lock	需高级版	Requires Premium	需要進階版	プレミアムが必要です	个人页
+profile.low	%lld 种库存不足	Low stock: %lld	%lld 種庫存不足	残りわずか：%lld種	个人页
+profile.summary	%lld 种药物 · 本月急性用药 %lld 天	Medications: %lld · Acute medication days this month: %lld	%lld 種藥物 · 本月急性用藥 %lld 天	薬剤%lld種・今月の急性期薬の服用日数%lld日	个人页
+profile.often	本月用药频次较高，请注意用药规律	Frequent medication use logged this month. Review your usage.	本月用藥頻率較高，請留意用藥情況	今月は服薬頻度が高めです。服薬記録をご確認ください。	个人页
+profile.ten	本月急性用药已记录 10 天以上，建议复诊时与医生核对	Acute medication logged on at least 10 days this month. Review with your doctor at your next visit.	本月急性用藥已記錄至少 10 天，建議回診時與醫師核對	今月の急性期薬の使用は10日以上です。次回の受診時に医師とご確認ください。	个人页
+profile.fifteen	本月急性用药已记录 15 天以上，建议复诊时与医生核对	Acute medication logged on at least 15 days this month. Review with your doctor at your next visit.	本月急性用藥已記錄至少 15 天，建議回診時與醫師核對	今月の急性期薬の使用は15日以上です。次回の受診時に医師とご確認ください。	个人页
+theme.system	跟随系统	System	跟隨系統	システム設定に従う	个人页
+theme.light	浅色模式	Light	淺色模式	ライト	个人页
+theme.dark	深色模式	Dark	深色模式	ダーク	个人页
+cal.noEntry	当天无发作记录	No attacks on this day	當天無發作紀錄	この日の発作記録はありません	日历与服药提醒
+cal.attacks	发作记录	Attack entries	發作紀錄	発作記録	日历与服药提醒
+cal.month	所选月份概况	Selected month	所選月份概況	選択した月の概要	日历与服药提醒
+cal.avg	平均持续时长	Average duration	平均持續時間	平均持続時間	日历与服药提醒
+cal.routine	日常用药天数	Routine medication days	日常用藥天數	定期薬の服薬日数	日历与服药提醒
+cal.count	日常用药次数	Routine medication uses	日常用藥次數	定期薬の服薬回数	日历与服药提醒
+cal.often	用药频次偏高	Frequent medication use	用藥頻率偏高	服薬頻度が高めです	日历与服药提醒
+cal.high	用药频次过高	High medication frequency	用藥頻率過高	服薬頻度が高いです	日历与服药提醒
+cal.review	复诊时可与医生核对本月的急性用药情况。	Review this month’s acute medication with your doctor.	回診時可與醫師核對本月急性用藥情況。	受診時に今月の急性期薬の使用状況を医師とご確認ください。	日历与服药提醒
+cal.reviewHigh	本月急性用药记录较多，复诊时可与医生核对。	Acute medication was logged frequently this month. Review with your doctor.	本月急性用藥紀錄較多，回診時可與醫師核對。	今月は急性期薬の記録が多めです。受診時に医師とご確認ください。	日历与服药提醒
+reminder.everyDay	每天	Every day	每天	毎日	日历与服药提醒
+reminder.moh	急性用药频次提醒	Acute medication use	急性用藥頻率提醒	急性期薬の使用頻度	日历与服药提醒
+reminder.mohInfo	本月急性用药已记录 %lld 天，请按医嘱用药。	Acute medication logged on %lld days this month. Follow your doctor’s instructions.	本月急性用藥已記錄 %lld 天，請遵照醫囑用藥。	今月の急性期薬の使用は%lld日です。医師の指示に従ってください。	日历与服药提醒
+reminder.low	药物库存不足	Low medication supply	藥物庫存不足	薬の残りが少なくなりました	日历与服药提醒
+reminder.lowInfo	%@ 仅剩 %@ %@，请及时补充。	%@ · Remaining: %@ %@. Check your supply.	%@ 僅剩 %@ %@，請及時補充。	%@の残りは%@%@です。残量をご確認ください。	日历与服药提醒
+reminder.manual	手动输入	Enter manually	手動輸入	手入力	日历与服药提醒
+reminder.enable	请在系统设置中允许通知，以接收用药提醒	Allow notifications in Settings to receive medication reminders.	請在系統設定允許通知以接收用藥提醒	服薬のお知らせを受け取るには、設定で通知を許可してください	日历与服药提醒
+reminder.disabled	通知权限未开启	Notifications are off	未開啟通知權限	通知がオフです	日历与服药提醒
+reminder.removed	提醒已删除	Reminder deleted	已刪除提醒	リマインダーを削除しました	日历与服药提醒
+reminder.settings	去设置	Open Settings	前往設定	設定を開く	日历与服药提醒
+reminder.select	选择药物	Choose medication	選擇藥物	薬を選択	日历与服药提醒
+med.dose	剂量	Dose	劑量	用量	日历与服药提醒
+reminder.empty	暂无用药提醒	No medication reminders	尚無用藥提醒	服薬リマインダーはありません	日历与服药提醒
+reminder.emptyInfo	添加提醒，按时服药不遗忘	Add a reminder for your scheduled dose.	新增提醒，按時服藥	服薬の時刻に合わせてリマインダーを追加できます	日历与服药提醒
+med.name	药物名称	Medication name	藥物名稱	薬剤名	日历与服药提醒
+common.save	保存	Save	儲存	保存	日历与服药提醒
+reminder.delete	删除提醒	Delete reminder	刪除提醒	リマインダーを削除	日历与服药提醒
+reminder.daily	每天提醒	Repeat daily	每天提醒	毎日繰り返す	日历与服药提醒
+reminder.times	提醒时间	Reminder times	提醒時間	通知時刻	日历与服药提醒
+med.info	药物信息	Medication details	藥物資訊	薬の情報	日历与服药提醒
+reminder.repeat	重复	Repeat	重複	繰り返し	日历与服药提醒
+reminder.add	添加提醒	Add reminder	新增提醒	リマインダーを追加	日历与服药提醒
+reminder.edit	编辑提醒	Edit reminder	編輯提醒	リマインダーを編集	日历与服药提醒
+reminder.updated	提醒已更新	Reminder updated	已更新提醒	リマインダーを更新しました	日历与服药提醒
+reminder.added	提醒已添加	Reminder added	已新增提醒	リマインダーを追加しました	日历与服药提醒
+symptom.osmophobia	气味敏感	Sensitivity to smells	對氣味敏感	においに敏感	系统标签，仅显示
+symptom.allodynia	头皮触痛	Scalp tenderness	頭皮觸痛	頭皮に触れると痛い	系统标签，仅显示
+symptom.fatigue	疲乏	Fatigue	疲倦	疲労感	系统标签，仅显示
+symptom.blurredVision	视物模糊	Blurred vision	視力模糊	目のかすみ	系统标签，仅显示
+symptom.pallor	面色苍白	Pale face	臉色蒼白	顔面蒼白	系统标签，仅显示
+symptom.nasalCongestion	鼻塞/流涕	Stuffy or runny nose	鼻塞或流鼻水	鼻づまり・鼻水	系统标签，仅显示
+symptom.bitterTaste	口苦	Bitter taste	口苦	口の苦み	系统标签，仅显示
+symptom.facialFlushing	面红目赤	Red face and eyes	臉紅目赤	顔や目の赤み	系统标签，仅显示
+symptom.coldExtremities	手脚冰凉	Cold hands and feet	手腳冰冷	手足の冷え	系统标签，仅显示
+symptom.heavyHeadedness	头重如裹	Heavy, wrapped feeling in the head	頭重如裹	頭を覆われたような重さ	系统标签，仅显示
+symptom.dizziness	眩晕	Dizziness	眩暈	めまい	系统标签，仅显示
+symptom.palpitation	心悸	Palpitations	心悸	動悸	系统标签，仅显示
+symptom.greasyTongue	舌苔厚腻	Thick, greasy tongue coating	舌苔厚膩	厚くべたつく舌苔	系统标签，仅显示
+symptom.hypochondriacPain	胁痛	Pain below the ribs	脅痛	脇腹の痛み	系统标签，仅显示
+symptom.constipation	大便干结	Hard, dry stools	排便乾硬	硬く乾いた便	系统标签，仅显示
+painQuality.pulsating	搏动性	Throbbing	搏動性	ズキズキする	系统标签，仅显示
+painQuality.pressing	压迫感	Pressure	壓迫感	圧迫感	系统标签，仅显示
+painQuality.stabbing	刺痛	Stabbing	刺痛	刺すような痛み	系统标签，仅显示
+painQuality.dull	钝痛	Dull ache	鈍痛	鈍い痛み	系统标签，仅显示
+painQuality.distending	胀痛	Bursting pain	脹痛	張るような痛み	系统标签，仅显示
+painQuality.tightening	紧缩感	Tightness	緊縮感	締め付け感	系统标签，仅显示
+painQuality.burning	灼烧感	Burning	灼熱感	焼けるような痛み	系统标签，仅显示
+painQuality.tearing	撕裂样	Tearing pain	撕裂痛	引き裂かれるような痛み	系统标签，仅显示
+intervention.sleep	睡眠	Sleep	睡眠	睡眠	系统标签，仅显示
+intervention.coldCompress	冷敷	Cold compress	冷敷	冷やす	系统标签，仅显示
+intervention.hotCompress	热敷	Warm compress	熱敷	温める	系统标签，仅显示
+intervention.massage	按摩	Massage	按摩	マッサージ	系统标签，仅显示
+intervention.acupuncture	针灸	Acupuncture	針灸	鍼灸	系统标签，仅显示
+intervention.darkRoom	暗室休息	Rest in a dark room	在暗室休息	暗い部屋で休む	系统标签，仅显示
+intervention.deepBreathing	深呼吸	Deep breathing	深呼吸	深呼吸	系统标签，仅显示
+intervention.meditation	冥想	Meditation	冥想	瞑想	系统标签，仅显示
+intervention.yoga	瑜伽	Yoga	瑜伽	ヨガ	系统标签，仅显示
+intervention.relaxationTraining	放松训练	Relaxation exercises	放鬆訓練	リラクゼーション	系统标签，仅显示
+intervention.biofeedback	生物反馈	Biofeedback	生理回饋	バイオフィードバック	系统标签，仅显示
+intervention.lightExercise	散步/轻度运动	Walk or light exercise	散步或輕度運動	散歩・軽い運動	系统标签，仅显示
+intervention.acupressure	按压穴位	Acupressure	穴位按壓	ツボ押し	系统标签，仅显示
+intervention.cupping	拔罐	Cupping	拔罐	吸い玉	系统标签，仅显示
+intervention.moxibustion	艾灸	Moxibustion	艾灸	お灸	系统标签，仅显示
+aura.visual	视觉闪光	Flashing lights	視覺閃光	光がちらつく	系统标签，仅显示
+aura.scotoma	视野暗点	Blind spot	視野暗點	視野の暗点	系统标签，仅显示
+aura.numbness	肢体麻木	Limb numbness	四肢麻木	手足のしびれ	系统标签，仅显示
+aura.speechDifficulty	言语障碍	Difficulty speaking	說話困難	話しにくい	系统标签，仅显示
+aura.zigzagLines	闪光锯齿线	Shimmering zigzag lines	閃爍鋸齒線	ギザギザの光	系统标签，仅显示
+aura.blurredVision	视物模糊	Blurred vision	視力模糊	目のかすみ	系统标签，仅显示
+aura.hemiparesis	偏身无力	Weakness on one side	單側無力	体の片側の脱力	系统标签，仅显示
+aura.vertigo	眩晕	Vertigo	眩暈	回転性めまい	系统标签，仅显示
+aura.tinnitus	耳鸣	Ringing in the ears	耳鳴	耳鳴り	系统标签，仅显示
+group.food	饮食	Food and drink	飲食	飲食	系统标签，仅显示
+group.environment	环境	Environment	環境	環境	系统标签，仅显示
+group.sleep	睡眠	Sleep	睡眠	睡眠	系统标签，仅显示
+group.stress	压力	Stress	壓力	ストレス	系统标签，仅显示
+group.hormone	激素	Hormones	荷爾蒙	ホルモン	系统标签，仅显示
+group.lifestyle	生活方式	Lifestyle	生活方式	生活習慣	系统标签，仅显示
+group.tcm	中医诱因	Traditional Chinese medicine	中醫誘因	中医学の誘因	系统标签，仅显示
+trigger.msg	味精(MSG)	MSG	味精（MSG）	うま味調味料（MSG）	诱因标签，仅显示
+trigger.chocolate	巧克力	Chocolate	巧克力	チョコレート	诱因标签，仅显示
+trigger.cheese	奶酪	Cheese	起司	チーズ	诱因标签，仅显示
+trigger.redWine	红酒	Red wine	紅酒	赤ワイン	诱因标签，仅显示
+trigger.caffeine	咖啡因	Caffeine	咖啡因	カフェイン	诱因标签，仅显示
+trigger.broth	老火汤/高汤	Slow-cooked soup or broth	老火湯或高湯	煮込みスープ・だし	诱因标签，仅显示
+trigger.cured	腌制/腊肉	Pickled foods or cured meat	醃製食物或臘肉	漬物・加工肉	诱因标签，仅显示
+trigger.coldFood	冰饮/冷食	Cold drinks or food	冷飲或冷食	冷たい飲食物	诱因标签，仅显示
+trigger.spicy	辛辣食物	Spicy foods	辛辣食物	辛い食べ物	诱因标签，仅显示
+trigger.citrus	柑橘类	Citrus fruits	柑橘類	柑橘類	诱因标签，仅显示
+trigger.sweetener	人工甜味剂	Artificial sweeteners	人工甜味劑	人工甘味料	诱因标签，仅显示
+trigger.alcohol	酒精(啤酒/白酒)	Alcohol (beer or spirits)	酒精（啤酒或烈酒）	アルコール（ビール・蒸留酒）	诱因标签，仅显示
+trigger.muggy	闷热/雷雨前	Muggy weather or approaching storm	悶熱或雷雨前	蒸し暑さ・雷雨の前	诱因标签，仅显示
+trigger.wind	冷风直吹	Direct cold wind	冷風直吹	冷たい風に当たる	诱因标签，仅显示
+trigger.bright	强光	Bright light	強光	強い光	诱因标签，仅显示
+trigger.odors	异味	Strong odors	異味	強いにおい	诱因标签，仅显示
+trigger.altitude	高海拔	High altitude	高海拔	高地	诱因标签，仅显示
+trigger.pressure	气压骤降	Sudden pressure drop	氣壓驟降	気圧の急降下	诱因标签，仅显示
+trigger.heat	高温	Heat	高溫	高温	诱因标签，仅显示
+trigger.humidity	高湿度	High humidity	高濕度	高湿度	诱因标签，仅显示
+trigger.noise	噪音	Noise	噪音	騒音	诱因标签，仅显示
+trigger.flashing	闪烁灯光	Flickering lights	閃爍燈光	点滅する光	诱因标签，仅显示
+trigger.perfume	香水/化学品气味	Perfume or chemical smells	香水或化學品氣味	香水・薬品のにおい	诱因标签，仅显示
+trigger.oversleep	睡过头	Oversleeping	睡過頭	寝過ぎ	诱因标签，仅显示
+trigger.late	失眠/熬夜	Insomnia or staying up late	失眠或熬夜	不眠・夜更かし	诱因标签，仅显示
+trigger.lack	睡眠不足	Lack of sleep	睡眠不足	睡眠不足	诱因标签，仅显示
+trigger.poorSleep	睡眠质量差	Poor sleep quality	睡眠品質差	睡眠の質の低下	诱因标签，仅显示
+trigger.work	工作压力	Work stress	工作壓力	仕事のストレス	诱因标签，仅显示
+trigger.excited	情绪激动	Emotional excitement	情緒激動	気持ちの高ぶり	诱因标签，仅显示
+trigger.anxiety	焦虑	Anxiety	焦慮	不安	诱因标签，仅显示
+trigger.letdown	周末放松(Let-down)	Weekend letdown	週末放鬆	週末の緊張緩和	诱因标签，仅显示
+trigger.anger	生气	Anger	生氣	怒り	诱因标签，仅显示
+trigger.period	月经期	Menstruation	月經期	月経中	诱因标签，仅显示
+trigger.ovulation	排卵期	Ovulation	排卵期	排卵期	诱因标签，仅显示
+trigger.pregnancy	怀孕	Pregnancy	懷孕	妊娠	诱因标签，仅显示
+trigger.menopause	更年期	Menopause	更年期	更年期	诱因标签，仅显示
+trigger.meals	漏餐	Skipped meals	漏餐	食事を抜く	诱因标签，仅显示
+trigger.dehydration	脱水	Dehydration	脫水	脱水	诱因标签，仅显示
+trigger.exercise	运动过度	Excessive exercise	運動過度	運動のし過ぎ	诱因标签，仅显示
+trigger.screens	长时间屏幕	Long screen time	長時間看螢幕	長時間の画面使用	诱因标签，仅显示
+trigger.posture	姿势不良	Poor posture	姿勢不良	姿勢の悪さ	诱因标签，仅显示
+trigger.travel	旅行/时差	Travel or jet lag	旅行或時差	旅行・時差	诱因标签，仅显示
+trigger.windWorse	遇风加重	Worse in the wind	遇風加重	風に当たると悪化	诱因标签，仅显示
+trigger.rain	阴雨天	Rainy weather	陰雨天	雨天	诱因标签，仅显示
+trigger.frustration	情志不遂	Emotional distress	情志不遂	気分の落ち込み	诱因标签，仅显示
+trigger.diet	饮食不节	Irregular eating	飲食不節	食生活の乱れ	诱因标签，仅显示
+trigger.overwork	劳累过度	Overwork	過度勞累	過労	诱因标签，仅显示
+history.search	搜索症状、诱因或用药	Search symptoms, triggers or medications	搜尋症狀、誘因或用藥	症状・誘因・薬を検索	历史与详情
+history.empty	暂无记录	No entries yet	還沒有紀錄	まだ記録がありません	历史与详情
+history.addHint	添加第一条头痛记录，之后可以在这里查看和补充。	Log your first headache to review or update it here.	新增第一筆頭痛紀錄，之後可在這裡查看或補充。	頭痛を記録すると、ここで確認や追記ができます。	历史与详情
+history.filters	筛选和排序	Filter and sort	篩選與排序	絞り込みと並べ替え	历史与详情
+history.new	新增头痛记录	New headache entry	新增頭痛紀錄	頭痛を記録	历史与详情
+history.remove	删除这条记录？	Delete this entry?	刪除這筆紀錄？	この記録を削除しますか？	历史与详情
+history.permanent	删除后无法撤销。	You can’t undo this.	刪除後無法復原。	この操作は取り消せません。	历史与详情
+history.filter	筛选	Filter	篩選	絞り込み	历史与详情
+history.none	没有匹配的记录	No matching entries	沒有符合的紀錄	該当する記録がありません	历史与详情
+history.tryAgain	试试其他关键词，或扩大时间范围。	Try another search or a wider date range.	請嘗試其他關鍵字或擴大日期範圍。	検索語を変えるか期間を広げてください。	历史与详情
+history.clear	清除搜索并查看近一年	Clear search and show the past year	清除搜尋並查看近一年	検索を消去して過去1年を表示	历史与详情
+history.types	记录类型	Entry type	紀錄類型	記録の種類	历史与详情
+history.type	类型	Type	類型	種類	历史与详情
+history.from	开始日期	Start date	開始日期	開始日	历史与详情
+history.to	结束日期	End date	結束日期	終了日	历史与详情
+history.sortBy	排序方式	Sort by	排序方式	並べ替え順	历史与详情
+history.sort	排序	Sort	排序	並べ替え	历史与详情
+history.reset	重置所有筛选	Reset all filters	重設所有篩選條件	すべてリセット	历史与详情
+history.count	%lld 条	%lld entries	%lld 筆	%lld件	历史与详情
+history.count.one	%lld 条	%lld entry	%lld 筆	%lld件	历史与详情
+history.thisMonth	本月	This month	本月	今月	历史与详情
+history.last3Months	近3个月	Past 3 months	近 3 個月	過去3か月	历史与详情
+history.last6Months	近6个月	Past 6 months	近 6 個月	過去6か月	历史与详情
+history.lastYear	近1年	Past year	近 1 年	過去1年	历史与详情
+history.custom	自定义	Custom	自訂	カスタム	历史与详情
+history.dateDescending	最新优先	Newest first	最新優先	新しい順	历史与详情
+history.dateAscending	最早优先	Oldest first	最早優先	古い順	历史与详情
+history.intensityDescending	疼痛强度降序	Highest intensity first	強度由高到低	痛みが強い順	历史与详情
+history.durationDescending	持续时间降序	Longest first	持續時間由長到短	長い順	历史与详情
+history.all	全部记录	All entries	全部紀錄	すべての記録	历史与详情
+history.attacksOnly	偏头痛发作	Migraine attacks	偏頭痛發作	片頭痛の発作	历史与详情
+history.healthEventsOnly	健康事件	Health events	健康事件	健康イベント	历史与详情
+history.medicationOnly	仅用药记录	Medications only	僅用藥紀錄	服薬のみ	历史与详情
+history.tcmOnly	仅中医治疗	Chinese medicine only	僅中醫治療	中医学の治療のみ	历史与详情
+history.surgeryOnly	仅手术记录	Surgeries only	僅手術紀錄	手術のみ	历史与详情
+detail.title	记录详情	Entry details	紀錄詳情	記録の詳細	历史与详情
+detail.edit	编辑	Edit	編輯	編集	历史与详情
+detail.more	更多操作	More actions	更多操作	その他の操作	历史与详情
+detail.delete	删除记录	Delete entry	刪除紀錄	記録を削除	历史与详情
+detail.confirm	确定要删除这条记录吗？此操作无法撤销。	Delete this entry? You can’t undo this.	確定要刪除這筆紀錄嗎？此操作無法復原。	この記録を削除しますか？この操作は取り消せません。	历史与详情
+detail.pending	强度待补充	Intensity not rated	強度待補充	強さは未入力	历史与详情
+detail.timerOnly	本次只记录了时间，可以稍后补充强度和部位。	Only the time was logged. You can add intensity and location later.	這次只記錄時間，稍後可補上強度和部位。	時間のみ記録しました。強さと部位は後で追加できます。	历史与详情
+detail.elapsed	已持续 · 进行中	Time elapsed · Ongoing	已持續 · 進行中	経過時間・継続中	历史与详情
+detail.duration	持续时间	Duration	持續時間	持続時間	历史与详情
+detail.editEntry	编辑记录	Edit entry	編輯紀錄	記録を編集	历史与详情
+detail.time	时间信息	Time	時間資訊	時間	历史与详情
+detail.state	状态	Status	狀態	状態	历史与详情
+detail.pain	疼痛详情	Pain details	疼痛詳情	痛みの詳細	历史与详情
+detail.location	部位	Location	部位	部位	历史与详情
+detail.quality	性质	Quality	性質	痛み方	历史与详情
+detail.symptoms	症状与先兆	Symptoms and aura	症狀與先兆	症状と前兆	历史与详情
+detail.hasAura	有先兆	Aura present	有先兆	前兆あり	历史与详情
+detail.triggers	可能诱因	Possible triggers	可能的誘因	考えられる誘因	历史与详情
+detail.weather	天气状况	Weather	天氣狀況	天気	历史与详情
+detail.pressure	气压	Pressure	氣壓	気圧	历史与详情
+detail.humidity	湿度	Humidity	濕度	湿度	历史与详情
+detail.wind	风速	Wind speed	風速	風速	历史与详情
+detail.attention	关注	Flagged	留意	注意	历史与详情
+detail.yes	是	Yes	是	はい	历史与详情
+detail.no	否	No	否	いいえ	历史与详情
+detail.weatherNote	天气关注提示	Weather notes	天氣提醒	天気のメモ	历史与详情
+detail.notes	备注	Notes	備註	メモ	历史与详情
+detail.unknown	未分类	Uncategorized	未分類	未分類	历史与详情
+detail.ihs	IHS标准	IHS criteria	IHS 標準	IHS基準	历史与详情
+detail.tcm	中医	Chinese medicine	中醫	中医学	历史与详情
+detail.hoursAndMinutes	%lld小时%lld分钟	%lld h %lld min	%lld 小時 %lld 分鐘	%lld時間%lld分	历史与详情
+medicine.nsaid	非甾体抗炎药(NSAID)	NSAIDs	非類固醇消炎藥	非ステロイド性抗炎症薬	历史与详情
+medicine.triptan	曲普坦类	Triptans	翠普登類	トリプタン系	历史与详情
+medicine.opioid	阿片类	Opioids	鴉片類	オピオイド	历史与详情
+medicine.ergotamine	麦角胺类	Ergotamines	麥角胺類	エルゴタミン系	历史与详情
+medicine.preventive	预防性药物	Preventive medications	預防用藥	予防薬	历史与详情
+medicine.tcmHerbal	中成药	Chinese patent medicines	中成藥	中成薬	历史与详情
+medicine.other	其他	Other	其他	その他	历史与详情
+effect.excellent	完全缓解	Complete relief	完全緩解	完全に改善	历史与详情
+effect.good	明显缓解	Significant relief	明顯緩解	大幅に改善	历史与详情
+effect.moderate	部分缓解	Partial relief	部分緩解	一部改善	历史与详情
+effect.poor	轻微缓解	Slight relief	稍微緩解	少し改善	历史与详情
+effect.none	无效	No relief	無效	効果なし	历史与详情
+sample.ratedOnly	平均强度只计算已评分的发作。	Only rated attacks count toward average intensity.	平均強度只計算已評分的發作。	痛みの強さの平均は評価済みの発作のみで計算します。	个人导出与报告
+export.name	数据导出	Data export	匯出資料	データの書き出し	个人导出与报告
+export.lastMonth	近1个月	Past month	近 1 個月	過去1か月	个人导出与报告
+export.type	文件类型	File type	檔案類型	ファイル形式	个人导出与报告
+export.info	CSV 适合表格整理，PDF 含统计图表，适合打印和就诊沟通。文件可能包含个人档案和健康记录，请确认分享对象。	Use CSV for spreadsheets or PDF for charts and appointments. Check the recipient before sharing your profile and health records.	CSV 適合試算表，PDF 含統計圖表，適合列印和就醫討論。檔案可能包含個人檔案和健康紀錄，分享前請確認對象。	表計算にはCSV、グラフの印刷や受診時の相談にはPDFが適しています。プロフィールや健康記録が含まれるため、共有先をご確認ください。	个人导出与报告
+export.preview	我的记录预览	My records	我的紀錄預覽	自分の記録のプレビュー	个人导出与报告
+export.progress	生成中...	Preparing file…	產生中…	作成中…	个人导出与报告
+export.none	所选时间范围内无记录数据	No entries in this date range	所選日期範圍內沒有紀錄	選択した期間に記録がありません	个人导出与报告
+export.failed	导出失败	Couldn’t export	匯出失敗	書き出せませんでした	个人导出与报告
+export.retry	未生成文件，请重试。	No file was created. Try again.	未產生檔案，請再試一次。	ファイルを作成できませんでした。もう一度お試しください。	个人导出与报告
+export.csvLanguage	CSV 格式	CSV format	CSV 格式	CSV形式	个人导出与报告
+export.ratings	平均强度仅统计已评分的 %lld 次发作。仅记时间的记录仍计入发作天数和次数。	Rated attacks used for average intensity: %lld. Timed entries still count toward attacks and days.	平均強度只計算已評分的 %lld 次發作。只記時間的紀錄仍計入發作天數和次數。	強さの平均の対象は評価済みの%lld件です。時間のみの記録も発作日数と回数に含めます。	个人导出与报告
+export.attacksValue	%lld次	%lld	%lld 次	%lld回	个人导出与报告
+export.daysValue	%lld天	%lld	%lld 天	%lld日	个人导出与报告
+export.eventsValue	%lld条	%lld	%lld 筆	%lld件	个人导出与报告
+pdf.title	头痛数据导出	Headache report	頭痛資料匯出	頭痛の記録	个人 PDF
+pdf.sameData	两个语言版本展示同一份记录，请勿相加。	Both language sections show the same entries. Do not add the totals.	兩個語言版本顯示同一份紀錄，請勿相加。	両言語の内容は同一です。数値を合計しないでください。	个人 PDF
+pdf.generated	生成时间	Generated	產生時間	作成日時	个人 PDF
+pdf.page	第 %lld 页	Page %lld	第 %lld 頁	%lld ページ	个人 PDF
+pdf.continued	续	continued	續	続き	个人 PDF
+pdf.profile	患者信息	Profile	個人資料	プロフィール	个人 PDF
+pdf.name	姓名	Name	姓名	氏名	个人 PDF
+pdf.age	年龄	Age	年齡	年齢	个人 PDF
+pdf.gender	性别	Gender	性別	性別	个人 PDF
+pdf.male	男性	Male	男性	男性	个人 PDF
+pdf.female	女性	Female	女性	女性	个人 PDF
+pdf.other	其他	Other	其他	その他	个人 PDF
+pdf.blood	血型	Blood type	血型	血液型	个人 PDF
+pdf.height	身高	Height	身高	身長	个人 PDF
+pdf.weight	体重	Weight	體重	体重	个人 PDF
+pdf.onset	首发年龄	Age at first attack	首次發作年齡	初回発作時の年齢	个人 PDF
+pdf.migraineType	个人记录类型	User-reported migraine type	個人紀錄類型	本人が記録した片頭痛の種類	个人 PDF
+pdf.withoutAura	无先兆偏头痛	Migraine without aura	無先兆偏頭痛	前兆のない片頭痛	个人 PDF
+pdf.withAura	有先兆偏头痛	Migraine with aura	有先兆偏頭痛	前兆のある片頭痛	个人 PDF
+pdf.chronic	慢性偏头痛	Chronic migraine	慢性偏頭痛	慢性片頭痛	个人 PDF
+pdf.menstrual	月经性偏头痛	Menstrual migraine	月經性偏頭痛	月経時片頭痛	个人 PDF
+pdf.family	偏头痛家族史	Family history of migraine	偏頭痛家族史	片頭痛の家族歴	个人 PDF
+pdf.allergies	药物过敏	Drug allergies	藥物過敏	薬剤アレルギー	个人 PDF
+pdf.total	总发作次数	Total attacks	總發作次數	発作の合計回数	个人 PDF
+pdf.rated	已评分 %lld 次	Rated attacks %lld	已評分 %lld 次	評価済み %lld 回	个人 PDF
+pdf.attackMeds	发作用药天数	Days with medication during attacks	發作用藥天數	発作に伴う服薬日数	个人 PDF
+pdf.medsTotal	总用药次数	Medication uses during attacks	總用藥次數	発作時の服薬回数	个人 PDF
+pdf.durationMax	最长持续时长	Longest duration	最長持續時間	最長持続時間	个人 PDF
+pdf.durationMin	最短持续时长	Shortest duration	最短持續時間	最短持続時間	个人 PDF
+pdf.minute	分钟	min	分鐘	分	个人 PDF
+pdf.ongoing	进行中	Ongoing	進行中	継続中	个人 PDF
+pdf.nsaid	急性用药频次	Acute medication use	急性用藥頻率	急性期治療薬の使用頻度	个人 PDF
+pdf.nsaidDays	NSAID 类用药	Days with NSAIDs	NSAID 類用藥	NSAIDs の使用日数	个人 PDF
+pdf.triptanDays	曲普坦类用药	Days with triptans	曲普坦類用藥	トリプタンの使用日数	个人 PDF
+pdf.opioidDays	阿片类用药	Days with opioids	鴉片類用藥	オピオイドの使用日数	个人 PDF
+pdf.intensity	疼痛强度分布	Pain intensity distribution	疼痛強度分布	痛みの強さの分布	个人 PDF
+pdf.mild	轻度	Mild	輕度	軽度	个人 PDF
+pdf.moderate	中度	Moderate	中度	中等度	个人 PDF
+pdf.severe	重度	Severe	重度	重度	个人 PDF
+pdf.monthly	月度发作趋势	Monthly attack days	每月發作趨勢	月別の発作日数	个人 PDF
+pdf.hours	发作开始时段	Attack onset by hour	發作開始時段	時間帯別の発作開始	个人 PDF
+pdf.weekday	星期发作分布	Attacks by weekday	按星期統計發作次數	曜日別の発作回数	个人 PDF
+pdf.aura	有先兆次数	Attacks with aura	有先兆次數	前兆のある発作の回数	个人 PDF
+pdf.medGroups	发作用药类别	Medication classes during attacks	發作用藥類別	発作時の薬の種類	个人 PDF
+pdf.commonMeds	发作时常用药物	Most used medications during attacks	發作時常用藥物	発作時によく使った薬	个人 PDF
+pdf.eventsMeds	健康事件中的用药记录	Medication logged as separate health events	健康事件中的用藥紀錄	健康イベントに記録した服薬	个人 PDF
+pdf.totalDays	统计天数	Days in report	統計天數	集計日数	个人 PDF
+pdf.noMedication	未记用药天数	Days without a medication entry	未記用藥天數	服薬記録のない日数	个人 PDF
+pdf.medPercent	用药记录天数占比	Share of days with medication entries	有用藥紀錄的天數比例	服薬記録のある日の割合	个人 PDF
+pdf.tcm	中医治疗	Traditional Chinese medicine	中醫治療	中医学の治療	个人 PDF
+pdf.surgery	手术	Surgery	手術	手術	个人 PDF
+pdf.times	总治疗次数	Total sessions	總治療次數	治療回数	个人 PDF
+pdf.attacks	详细发作记录	Attack details	詳細發作紀錄	発作記録の詳細	个人 PDF
+pdf.events	健康事件记录	Health event details	健康事件紀錄	健康イベントの詳細	个人 PDF
+pdf.date	日期与时间	Date and time	日期與時間	日付と時刻	个人 PDF
+pdf.details	详情	Details	詳細資料	詳細	个人 PDF
+pdf.medicines	用药、剂量与疗效	Medication, dose and response	用藥、劑量與療效	薬名・用量・効果	个人 PDF
+pdf.dose	剂量	Dose	劑量	用量	个人 PDF
+pdf.doseMissing	剂量未填写	Dose not recorded	未填寫劑量	用量未記録	个人 PDF
+pdf.noEffectRating	未评估	Response not rated	未評估	効果未評価	个人 PDF
+stats.charts	图表	Charts	圖表	グラフ	统计与日历
+stats.view	数据视图	View	檢視方式	表示方法	统计与日历
+stats.empty	还没有统计数据	No insights yet	尚無統計資料	まだ集計データがありません	统计与日历
+stats.intro	添加头痛记录或健康事件后，可在这里回顾变化。	Add a headache or health event to review changes here.	新增頭痛紀錄或健康事件後，可在這裡回顧變化。	頭痛や健康イベントを記録すると、ここで変化を振り返れます。	统计与日历
+stats.record	前往记录	Add an entry	前往記錄	記録する	统计与日历
+stats.overview	整体概况	Overview	概況	概要	统计与日历
+stats.duration	平均持续时长	Average duration	平均持續時間	平均持続時間	统计与日历
+stats.hour	小时	hr	小時	時間	统计与日历
+stats.acute	急性用药次数	Acute medication uses	急性用藥次數	急性期薬の使用回数	统计与日历
+stats.dailyDays	日常用药天数	Routine medication days	日常用藥天數	日常の服薬日数	统计与日历
+stats.dailyCount	日常用药次数	Routine medication uses	日常用藥次數	日常の服薬回数	统计与日历
+stats.tcm	中医治疗	Chinese medicine	中醫治療	中医学の治療	统计与日历
+stats.surgery	手术	Surgery	手術	手術	统计与日历
+stats.timed	仅记时间的发作计入天数和次数，平均强度只计算已评分的记录。	Timed entries count toward attacks and days. Average intensity includes only rated attacks.	只記時間的發作計入天數和次數，平均強度只計算已評分的紀錄。	時間のみの記録も発作日数と回数に含めます。強さの平均は評価済みの記録のみで計算します。	统计与日历
+stats.monthlyDays	月均急性用药天数	Acute medication days per month	每月平均急性用藥天數	月平均の急性期薬の使用日数	统计与日历
+stats.thisMonthDays	本月急性用药天数	Acute medication days this month	本月急性用藥天數	今月の急性期薬の使用日数	统计与日历
+stats.thresholdMonthly	提醒阈值为每月 10 天	Reminder threshold of 10 days per month	每月 10 天時提醒	月10日でお知らせ	统计与日历
+stats.threshold	提醒阈值为 10 天	Reminder threshold of 10 days	滿 10 天時提醒	10日でお知らせ	统计与日历
+stats.monthlyWarning	月均急性用药天数已达到或超过10天，请按医嘱用药	You logged acute medication on at least 10 days per month on average. Discuss your use with your clinician.	每月平均急性用藥已達 10 天，請和醫師討論用藥。	急性期薬の使用が月平均10日以上です。医師にご相談ください。	统计与日历
+stats.warning	当月急性用药天数已达到或超过10天，请按医嘱用药	You logged acute medication on at least 10 days this month. Discuss your use with your clinician.	本月急性用藥已達 10 天，請和醫師討論用藥。	今月の急性期薬の使用が10日以上です。医師にご相談ください。	统计与日历
+stats.frequency	用药频次提醒	Medication frequency	用藥頻率提醒	服薬頻度のお知らせ	统计与日历
+stats.trend	月度趋势	Monthly trend	每月趨勢	月ごとの傾向	统计与日历
+stats.moreData	数据不足	Not enough data	資料不足	データが不足しています	统计与日历
+stats.month	月份	Month	月份	月	统计与日历
+stats.trigger	诱因频次统计	Logged triggers	誘因頻率	記録された誘因	统计与日历
+stats.noTrigger	暂无诱因数据	No triggers logged	尚無誘因資料	誘因の記録がありません	统计与日历
+stats.hours	发作时间分布	Time of onset	發作時段分布	発作の開始時刻	统计与日历
+stats.start	起点	Start	起點	開始	统计与日历
+stats.count	次数	Count	次數	回数	统计与日历
+stats.hourLabel	%lld时	%lld:00	%lld時	%lld時	统计与日历
+stats.peak	高发时段	Most frequent start time	常見發作時段	発作が多い時間帯	统计与日历
+stats.pain	疼痛评估统计	Pain overview	疼痛評估	痛みの概要	统计与日历
+stats.intensity	疼痛强度分布	Intensity distribution	疼痛強度分布	痛みの強さの分布	统计与日历
+stats.mild	轻度 (1-3)	Mild (1–3)	輕度（1–3）	軽度（1～3）	统计与日历
+stats.moderate	中度 (4-6)	Moderate (4–6)	中度（4–6）	中等度（4～6）	统计与日历
+stats.severe	重度 (7-10)	Severe (7–10)	重度（7–10）	重度（7～10）	统计与日历
+stats.locations	疼痛部位频次 (Top 5)	Top 5 pain locations	最常記錄的 5 個部位	痛む部位の上位5か所	统计与日历
+stats.quality	疼痛性质频次	Pain quality	疼痛性質頻率	痛み方の頻度	统计与日历
+stats.symptoms	症状统计	Symptoms	症狀統計	症状の集計	统计与日历
+stats.symptomCount	伴随症状频次	Associated symptoms	伴隨症狀頻率	随伴症状の頻度	统计与日历
+stats.noSymptoms	暂无症状数据	No symptoms logged	尚無症狀資料	症状の記録がありません	统计与日历
+stats.aura	先兆统计	Aura	先兆統計	前兆の集計	统计与日历
+stats.withAura	有先兆发作	Attacks with aura	有先兆的發作	前兆を伴う発作	统计与日历
+stats.meds	用药统计	Medication summary	用藥統計	服薬の集計	统计与日历
+stats.attackMed	急性用药（发作期间）	Acute medication during attacks	急性用藥（發作期間）	発作時の急性期薬	统计与日历
+stats.doses	用药次数	Medication uses	用藥次數	服薬回数	统计与日历
+stats.noAcute	暂无急性用药记录	No acute medication logged	尚無急性用藥紀錄	急性期薬の記録がありません	统计与日历
+stats.daily	日常用药	Routine medication	日常用藥	日常の服薬	统计与日历
+stats.noDaily	暂无日常用药记录	No routine medication logged	尚無日常用藥紀錄	日常の服薬記録がありません	统计与日历
+stats.noMed	暂无用药数据	No medications logged	尚無用藥資料	服薬の記録がありません	统计与日历
+stats.events	健康事件统计	Health events	健康事件統計	健康イベントの集計	统计与日历
+stats.tcmDetails	中医治疗详情	Chinese medicine details	中醫治療詳情	中医学の治療の詳細	统计与日历
+stats.tcmDuration	平均治疗时长	Average session length	平均治療時間	平均治療時間	统计与日历
+stats.surgeries	手术记录	Surgeries	手術紀錄	手術の記録	统计与日历
+stats.tcmStats	中医治疗统计	Chinese medicine summary	中醫治療統計	中医学の治療の集計	统计与日历
+stats.sessions	总治疗次数	Sessions	治療總次數	治療の合計回数	统计与日历
+stats.distribution	治疗类型分布	Treatment types	治療類型分布	治療の種類	统计与日历
+stats.emptyTcm	暂无中医治疗记录	No Chinese medicine sessions logged	尚無中醫治療紀錄	中医学の治療記録がありません	统计与日历
+stats.compare	治疗前后记录对照	Entries before and after treatment	治療前後紀錄對照	治療前後の記録の比較	统计与日历
+stats.dailyStarted	开始日常用药治疗后	After starting routine medication	開始日常用藥後	日常の服薬開始後	统计与日历
+stats.before	治疗前30天	30 days before	治療前 30 天	開始前の30日間	统计与日历
+stats.after	治疗后30天	30 days after	治療後 30 天	開始後の30日間	统计与日历
+stats.tcmStarted	开始中医治疗后	After starting Chinese medicine	開始中醫治療後	中医学の治療開始後	统计与日历
+stats.attackDays	%lld 天发作	Days with attacks: %lld	發作 %lld 天	発作日数は%lld日	统计与日历
+stats.reduction	发作天数减少 %lld 天	Decrease in attack days: %lld	發作天數減少 %lld 天	発作日数の減少は%lld日	统计与日历
+stats.prev	上个月	Previous month	上個月	前の月	统计与日历
+stats.next	下个月	Next month	下個月	次の月	统计与日历
+stats.unrated	发作强度待补充	Intensity not rated	強度待補充	強さは未評価	统计与日历
+stats.high	最高强度 %lld 分	Highest intensity: %lld	最高強度 %lld 分	痛みの最大値は%lld	统计与日历
+stats.eventTypes	%lld 类健康事件	Health event types: %lld	%lld 類健康事件	健康イベントの種類は%lld件	统计与日历
+stats.legend	疼痛强度图例	Intensity key	疼痛強度圖例	痛みの強さの凡例	统计与日历
+stats.eventKey	健康事件图例	Health event key	健康事件圖例	健康イベントの凡例	统计与日历
+common.close	关闭	Close	關閉	閉じる	药箱与健康事件
+common.add	添加	Add	新增	追加	药箱与健康事件
+common.back	返回	Back	返回	戻る	药箱与健康事件
+common.time	时间	Time	時間	時刻	药箱与健康事件
+common.basic	基本信息	Basic information	基本資料	基本情報	药箱与健康事件
+common.otherInfo	其他信息	Other information	其他資訊	その他の情報	药箱与健康事件
+common.error	错误	Error	錯誤	エラー	药箱与健康事件
+med.all	全部	All	全部	すべて	药箱与健康事件
+med.pick	选择药物	Select a medication	選擇藥物	薬を選択	药箱与健康事件
+med.search	搜索药物名称	Search medications	搜尋藥名	薬の名前を検索	药箱与健康事件
+med.empty	药箱是空的	No medications yet	藥箱是空的	薬箱は空です	药箱与健康事件
+med.emptyHint	请先在药箱中添加常用药物	Add your regular medications to the cabinet first.	請先在藥箱中加入常用藥物。	まず薬箱によく使う薬を追加してください。	药箱与健康事件
+med.none	未找到匹配的药物	No medications found	找不到符合的藥物	該当する薬がありません	药箱与健康事件
+med.searchHint	尝试调整搜索或筛选条件	Try another search or filter.	請調整搜尋或篩選條件。	検索語や絞り込み条件を変更してください。	药箱与健康事件
+med.acute	急性	Acute	急性	急性期	药箱与健康事件
+med.prevent	预防	Preventive	預防	予防	药箱与健康事件
+med.acuteLong	急性用药	Acute medication	急性用藥	急性期薬	药箱与健康事件
+med.preventLong	预防性用药	Preventive medication	預防用藥	予防薬	药箱与健康事件
+med.when	服用时间	Time taken	服藥時間	服用日時	药箱与健康事件
+med.addLog	添加用药记录	Log medication	新增用藥紀錄	服薬を記録	药箱与健康事件
+med.choose	药物选择	Medication	藥物選擇	薬の選択	药箱与健康事件
+med.fromList	从药箱选择	Choose from cabinet	從藥箱選擇	薬箱から選択	药箱与健康事件
+med.enter	或手动输入药物名称	Or enter a medication name	或手動輸入藥名	または薬の名前を入力	药箱与健康事件
+med.inBox	药箱中已有此药品，可点击上方【从药箱选择】	This medication is in your cabinet. Select it above.	此藥已在藥箱中，請從上方選擇。	この薬は登録済みです。上の薬箱から選べます。	药箱与健康事件
+med.doseDetails	剂量信息	Dose details	劑量資訊	用量の詳細	med UI
+med.unit	单位	Unit	單位	単位	med UI
+med.tablet	片	tablet	錠	錠	med UI
+med.capsule	粒	capsule	粒	粒	med UI
+med.sync	同步到药箱	Save to cabinet	儲存至藥箱	薬箱にも保存	med UI
+med.defaults	将使用以下默认设置:	Default cabinet settings	預設藥箱設定	薬箱の初期設定	med UI
+med.defaultCategory	• 药物类型: 其他	• Category: Other	• 藥物類別為其他	• 薬の種類はその他	med UI
+med.defaultUse	• 用药类型: 急需用药	• Use: Acute	• 用藥類型為急性用藥	• 急性期薬	med UI
+med.defaultDose	• 标准剂量: 1	• Saved dose: 1	• 預設劑量為 1	• 登録用量は1	med UI
+med.defaultStock	• 库存: 6	• Stock: 6	• 庫存為 6	• 在庫は6	med UI
+med.manage	药箱管理	Manage medications	藥箱管理	薬箱の管理	med UI
+med.editLater	保存后可在药箱中修改详细信息	Manage details in your cabinet after saving.	儲存後可在藥箱中管理詳情。	保存後、薬箱で詳細を管理できます。	med UI
+med.standard	标准剂量	Saved dose	標準劑量	登録用量	med UI
+med.fill	使用标准剂量	Use saved dose	使用標準劑量	登録用量を使う	med UI
+med.total	共%lld个药品	Medications: %lld	共 %lld 種藥	薬は%lld種類	med UI
+med.box	药箱	Medicine cabinet	藥箱	薬箱	med UI
+med.add	添加药物	Add medication	新增藥物	薬を追加	med UI
+med.use	用药类型	Medication use	用藥類型	使用目的	med UI
+med.category	药物类别	Medication category	藥物類別	薬の種類	med UI
+med.stock	库存	Stock	庫存	在庫	med UI
+med.stockNow	当前库存	Current stock	目前庫存	現在の在庫	med UI
+med.manageStock	库存管理	Manage stock	庫存管理	在庫管理	med UI
+med.month	本月使用	Use this month	本月使用	今月の使用	med UI
+med.limit	月度限制	Monthly limit	每月上限	月間上限	med UI
+med.alert	设置月度使用频次提醒	Set a monthly usage reminder	設定每月用藥頻率提醒	月ごとの使用頻度の通知を設定	med UI
+med.frequency	用药频次	Medication frequency	用藥頻率	服薬頻度	med UI
+med.atLimit	达到此天数后会显示用药频次提醒	A reminder appears after this many days of use.	達到此使用天數時會顯示提醒。	使用日数がこの値に達すると通知します。	med UI
+med.consult	这里仅用于记录提醒。具体用药频次请遵循医生或药品说明。	For tracking only. Follow your clinician’s instructions or the medication label.	此處僅供記錄提醒。用藥頻率請遵循醫囑或藥品說明。	記録用の通知です。服薬頻度は医師の指示や薬の説明書に従ってください。	med UI
+med.presets	常用药物列表	Common medications	常用藥物清單	よく使う薬	med UI
+med.choosePreset	从常用药物列表选择	Choose a common medication	從常用藥物清單選擇	よく使う薬から選択	med UI
+med.browse	浏览所有匹配的常用药物	Browse all matches	瀏覽所有符合的常用藥物	該当する薬をすべて表示	med UI
+med.browseCount	查看全部 %lld 个预设...	View all presets (%lld)	查看全部 %lld 個預設	すべての候補を表示（%lld件）	med UI
+med.searchBoth	搜索药物名称或类别	Search by name or category	搜尋藥名或類別	薬の名前や種類で検索	med UI
+med.emptyAdd	添加您常用的药物以便快速记录	Add medications you use to log them faster.	加入常用藥物方便快速記錄。	よく使う薬を追加すると、すぐに記録できます。	med UI
+med.remove	删除药物	Delete medication	刪除藥物	薬を削除	med UI
+med.removeTitle	确认删除药物	Delete medication?	確認刪除藥物	薬を削除しますか？	med UI
+med.deleteBody	确定要删除这个药物吗？相关的用药记录不会被删除。	Delete this medication? Your existing logs will be kept.	確定要刪除此藥物嗎？相關的用藥紀錄會保留。	この薬を削除しますか？服薬記録は残ります。	med UI
+med.removeNamed	确定要从药箱中删除「%@」吗？相关的用药记录不会被删除。	Remove “%@” from your cabinet? Your existing logs will be kept.	確定從藥箱刪除「%@」嗎？相關用藥紀錄會保留。	薬箱から「%@」を削除しますか？服薬記録は残ります。	med UI
+med.history	使用历史	History	使用紀錄	使用履歴	med UI
+med.summary	使用统计	Usage summary	使用統計	使用状況	med UI
+med.rate	使用率	Usage rate	使用率	使用率	med UI
+med.totalUsage	总使用	Total use	總使用量	累計使用	med UI
+med.efficacy	平均疗效	Average reported relief	平均緩解程度	平均改善度	med UI
+med.ok	一般	Fair	一般	普通	med UI
+med.low	效果不佳	Little relief	效果不佳	あまり効果なし	med UI
+med.effective	较为有效	Some relief	較有效	やや効果あり	med UI
+med.veryEffective	非常有效	Very effective	非常有效	非常に効果あり	med UI
+med.stockGone	库存已用完，请及时补充	Out of stock	庫存已用完	在庫がありません	med UI
+med.stockLow	库存不足，建议补充	Low stock	庫存不足	在庫が少なくなっています	med UI
+med.change	变化	Change	變化	変化	med UI
+med.stockNew	新库存	New stock	新庫存	変更後の在庫	med UI
+med.stockAdjust	调整库存	Adjust stock	調整庫存	在庫を調整	med UI
+med.limitReached	已达到月度限制，请按医嘱用药	Monthly limit reached. Follow your clinician’s instructions.	已達每月上限，請遵循醫囑用藥。	月間上限に達しました。医師の指示に従ってください。	med UI
+med.closeLimit	接近月度限制，请留意用药频率	Approaching your monthly limit	接近每月上限，請留意用藥頻率	月間上限に近づいています	med UI
+med.below	低于用药频次提醒阈值	Below your reminder threshold	低於提醒門檻	通知の設定値未満です	med UI
+med.recent	显示最近10条记录，共%lld条	Showing the latest 10 of %lld entries	顯示最近 10 筆，共 %lld 筆	全%lld件のうち直近10件を表示	med UI
+med.soon	编辑功能即将推出	Editing is not yet available	尚未開放編輯	編集機能はまだ使えません	med UI
+event.add	添加健康事件	Add health event	新增健康事件	健康イベントを追加	event UI
+event.type	事件类型	Event type	事件類型	イベントの種類	event UI
+event.select	选择事件类型	Select event type	選擇事件類型	種類を選択	event UI
+event.time	发生时间	When	發生時間	発生日時	event UI
+event.date	日期时间	Date and time	日期與時間	日時	event UI
+event.notes	记录备注（可选）	Notes (optional)	備註（選填）	メモ（任意）	event UI
+event.meds	已添加 %lld 种药物	Medications added: %lld	已新增 %lld 種藥物	追加した薬は%lld種類	event UI
+event.treatment	治疗类型	Treatment type	治療類型	治療の種類	event UI
+event.enter	请输入治疗类型	Enter treatment type	請輸入治療類型	治療の種類を入力	event UI
+event.duration	治疗时长	Session length	治療時間	治療時間	event UI
+event.durationOptional	治疗时长（可选）	Session length (optional)	治療時間（選填）	治療時間（任意）	event UI
+event.surgery	手术信息	Surgery details	手術資訊	手術の詳細	event UI
+event.procedure	手术名称	Procedure	手術名稱	手術名	event UI
+event.provider	医疗机构	Care provider	醫療機構	医療機関	event UI
+event.hospitalPrompt	医院名称（可选）	Hospital (optional)	醫院名稱（選填）	病院名（任意）	event UI
+event.doctorPrompt	医生姓名（可选）	Doctor (optional)	醫師姓名（選填）	医師名（任意）	event UI
+event.title	事件详情	Event details	事件詳情	イベントの詳細	event UI
+event.details	用药信息	Medication details	用藥資訊	服薬情報	event UI
+event.missing	暂无用药信息	No medication details	尚無用藥資訊	服薬情報がありません	event UI
+event.medicationIndex	药物 %lld	Medication %lld	藥物 %lld	薬 %lld	event UI
+event.category	药物分类	Medication category	藥物分類	薬の種類	event UI
+event.treatmentInfo	治疗信息	Treatment details	治療資訊	治療の詳細	event UI
+event.hospital	医院	Hospital	醫院	病院	event UI
+event.doctor	医生	Doctor	醫師	医師	event UI
+event.tuina	推拿按摩	Tui na massage	推拿按摩	推拿マッサージ	event UI
+event.guasha	刮痧	Gua sha	刮痧	かっさ	event UI
+event.decoction	中药汤剂	Herbal decoction	中藥湯劑	漢方の煎じ薬	event UI
+prefs.appearance	外观	Appearance	外觀	外観	prefs 界面
+prefs.location	位置服务	Location Services	定位服務	位置情報サービス	prefs 界面
+prefs.conditions	追踪天气诱因	Review local weather	回顧當地天氣	地域の天気を確認	prefs 界面
+prefs.multiple	多设备协同	Sync across devices	跨裝置同步	デバイス間で同期	prefs 界面
+prefs.cycle	经期数据读取（HealthKit）	Read period data with HealthKit	讀取經期資料（HealthKit）	月経データの読み取り（HealthKit）	prefs 界面
+prefs.storage	记录保存在设备上。开启同步后，记录也会存入您的 iCloud 私有数据库。	Entries are stored on your device. If you enable sync, they are also stored in your private iCloud database.	紀錄儲存在裝置上。開啟同步後也會存入您的 iCloud 私人資料庫。	記録は端末に保存されます。同期を有効にすると、iCloudのプライベートデータベースにも保存されます。	prefs 界面
+prefs.customLabels	自定义症状、诱因、药物标签	Customize symptoms, triggers and medications	自訂症狀、誘因和藥物標籤	症状・誘因・薬をカスタマイズ	prefs 界面
+prefs.personal	个性化配置	Preferences	個人化設定	環境設定	prefs 界面
+prefs.personalHint	定制专属体验	Choose your settings	自訂使用方式	使い方に合わせて設定	prefs 界面
+prefs.features	功能设置	Features	功能設定	機能の設定	prefs 界面
+prefs.aboutApp	关于应用	About the app	關於 App	このアプリについて	prefs 界面
+prefs.help	版本与帮助	Version and help	版本與說明	バージョンとヘルプ	prefs 界面
+prefs.about	关于	About	關於	情報	prefs 界面
+prefs.settings	设置	Settings	設定	設定	prefs 界面
+prefs.locationInfo	允许后会向 Apple 查询当地天气和地名，方便对照发作时的环境。	With permission, the app asks Apple for local weather and place names to help you review conditions during an attack.	允許後會向 Apple 查詢當地天氣和地名，方便對照發作時的環境。	許可すると、発作時の環境を確認するためにAppleに地域の天気と地名を問い合わせます。	prefs 界面
+prefs.uses	功能说明	How it works	功能說明	機能の説明	prefs 界面
+prefs.weather	记录发作时的天气状况	Log weather during an attack	記錄發作時的天氣	発作時の天気を記録	prefs 界面
+prefs.pressure	气压变化趋势分析	Review pressure changes	查看氣壓變化	気圧の変化を確認	prefs 界面
+prefs.humidity	湿度和温度追踪	Track humidity and temperature	記錄濕度和氣溫	湿度と気温を記録	prefs 界面
+prefs.system	打开系统设置	Open Settings	打開系統設定	設定を開く	prefs 界面
+prefs.enable	启用iCloud同步	Enable iCloud sync	啟用 iCloud 同步	iCloud同期を有効にする	prefs 界面
+prefs.local	关闭后数据仅保存在本地设备	When off, new changes stay on this device.	關閉後新增的變更只會儲存在這台裝置。	オフにすると、新しい変更はこの端末にのみ保存されます。	prefs 界面
+prefs.restart	更改此设置后需要重启应用才能生效	Restart the app for changes to take effect.	修改後請重新啟動 App。	変更を反映するにはアプリを再起動してください。	prefs 界面
+prefs.last	上次同步	Last sync	上次同步	前回の同期	prefs 界面
+prefs.waiting	等待首次同步	Waiting for first sync	等待首次同步	初回同期を待機中	prefs 界面
+prefs.cloud	iCloud同步	iCloud sync	iCloud 同步	iCloud同期	prefs 界面
+prefs.syncInfo	开启同步后，使用同一 Apple 账户的设备可通过 iCloud 私有数据库同步记录。	When enabled, devices using the same Apple Account can sync entries through your private iCloud database.	啟用後，使用相同 Apple 帳號的裝置可透過 iCloud 私人資料庫同步紀錄。	有効にすると、同じApple Accountのデバイス間でiCloudのプライベートデータベースを通じて記録を同期できます。	prefs 界面
+prefs.syncHelp	同步说明	About sync	同步說明	同期について	prefs 界面
+prefs.auto	自动跨设备同步	Automatic sync across devices	自動跨裝置同步	デバイス間で自動同期	prefs 界面
+prefs.private	iCloud 私有数据库同步	Private iCloud sync	iCloud 私人資料庫同步	iCloudで非公開の同期	prefs 界面
+prefs.privateStorage	私有数据库存储	Private database storage	私人資料庫儲存	プライベートデータベースに保存	prefs 界面
+prefs.offline	离线优先设计	Works offline	支援離線使用	オフラインで利用可能	prefs 界面
+prefs.privacy	隐私保护	Privacy	隱私權	プライバシー	prefs 界面
+prefs.privateNote	设备本地和可选的 iCloud 私有数据库	On-device storage and optional private iCloud sync	裝置儲存與選用的 iCloud 私人資料庫	端末内の保存と任意のiCloud同期	prefs 界面
+prefs.account	使用您自己的 Apple 账户	Use your own Apple Account	使用自己的 Apple 帳號	ご自身のApple Accountを使用	prefs 界面
+prefs.sharing	由您选择分享对象	You choose who to share with	由您選擇分享對象	共有先はご自身で選択	prefs 界面
+prefs.checkFile	分享前请检查文件内容	Review files before sharing	分享前請確認檔案內容	共有前に内容を確認	prefs 界面
+prefs.empty	暂无同步记录	No sync activity yet	尚無同步紀錄	同期履歴がありません	prefs 界面
+prefs.log	同步日志	Sync history	同步紀錄	同期履歴	prefs 界面
+prefs.clear	清除	Clear	清除	消去	prefs 界面
+prefs.mustRestart	需要重启应用	Restart required	需要重新啟動 App	再起動が必要です	prefs 界面
+prefs.later	稍后	Later	稍後	後で	prefs 界面
+prefs.now	立即重启	Restart now	立即重新啟動	今すぐ再起動	prefs 界面
+prefs.restartBody	更改同步设置后需要重启应用才能生效。您可以稍后手动重启，或现在立即重启。	Restart the app to apply your sync settings. You can do this now or later.	請重新啟動 App 以套用同步設定，可以現在或稍後手動操作。	同期設定を適用するにはアプリを再起動してください。後で手動で行うこともできます。	prefs 界面
+prefs.localOnly	数据仅保存在本地设备	Saved on this device	儲存在此裝置	この端末に保存	prefs 界面
+prefs.retry	同步时遇到问题，将自动重试	Sync failed. The app will try again.	同步發生問題，將自動重試。	同期に失敗しました。自動で再試行します。	prefs 界面
+prefs.syncing	正在与iCloud同步数据...	Syncing with iCloud…	正在與 iCloud 同步…	iCloudと同期中…	prefs 界面
+prefs.signIn	请在系统设置中登录iCloud	Sign in to iCloud in Settings.	請在系統設定登入 iCloud。	設定でiCloudにサインインしてください。	prefs 界面
+prefs.ready	已就绪，等待首次同步...	Ready for first sync	已就緒，等待首次同步…	初回同期の準備完了	prefs 界面
+prefs.checking	检查iCloud状态中...	Checking iCloud…	正在檢查 iCloud…	iCloudを確認中…	prefs 界面
+prefs.failed	失败	Failed	失敗	失敗	prefs 界面
+prefs.toggle	功能开关	Options	功能開關	オプション	prefs 界面
+prefs.tcm	中医功能	Chinese medicine	中醫功能	中医学	prefs 界面
+prefs.tcmHint	显示中医症状、诱因和证候分析	Show Chinese medicine symptoms, triggers and patterns	顯示中醫症狀、誘因和證候	中医学の症状・誘因・証を表示	prefs 界面
+prefs.track	天气追踪	Weather tracking	天氣追蹤	天気の記録	prefs 界面
+prefs.trackHint	自动记录发作时的天气状况	Automatically log weather during attacks	自動記錄發作時的天氣	発作時の天気を自動記録	prefs 界面
+prefs.scale	评分标准	Rating scale	評分標準	評価尺度	prefs 界面
+prefs.vas	VAS视觉模拟评分（0-10）	Visual analog scale (VAS, 0–10)	視覺類比量表（0–10）	視覚的アナログ尺度（VAS、0～10）	prefs 界面
+prefs.nrs	NRS数字评分（0-10）	Numeric rating scale (NRS, 0–10)	數字評分量表（0–10）	数値評価尺度（NRS、0～10）	prefs 界面
+prefs.pain	疼痛评分方式	Pain rating	疼痛評分方式	痛みの評価方法	prefs 界面
+prefs.scales	VAS和NRS都是国际通用的疼痛评分标准，范围均为0-10分。	VAS and NRS use a scale from 0 to 10. For an entry, choose 1–10 or log time only.	VAS 與 NRS 量表範圍為 0–10。記錄時選擇 1–10 分或只記時間。	VASとNRSの尺度は0～10です。記録時は1～10を選ぶか、時間のみ記録できます。	prefs 界面
+prefs.featureConfig	功能配置	Preferences	功能設定	機能の設定	prefs 界面
+prefs.health	Apple 健康集成	Apple Health	Apple 健康整合	Appleヘルスケア連携	prefs 界面
+prefs.read	通过 HealthKit 读取您的经期数据	Read period data via HealthKit	透過 HealthKit 讀取經期資料	HealthKitで月経データを読み取る	prefs 界面
+prefs.connection	连接状态	Connection	連線狀態	接続状況	prefs 界面
+prefs.available	HealthKit 可用	HealthKit availability	HealthKit 可用性	HealthKitの利用可否	prefs 界面
+prefs.supported	支持	Supported	支援	対応	prefs 界面
+prefs.unsupported	不支持	Unsupported	不支援	非対応	prefs 界面
+prefs.access	数据授权	Data access	資料授權	データアクセス	prefs 界面
+prefs.requested	已请求访问	Access requested	已要求存取	アクセスをリクエスト済み	prefs 界面
+prefs.request	授权访问	Request access	要求存取	アクセスをリクエスト	prefs 界面
+prefs.flow	经期流量数据（只读）	Menstrual flow (read only)	經期流量（唯讀）	月経出血量（読み取りのみ）	prefs 界面
+prefs.purpose	用途	Purpose	用途	目的	prefs 界面
+prefs.compare	对照月经周期与头痛记录	Compare period dates with headaches	對照月經週期與頭痛紀錄	月経周期と頭痛の記録を比較	prefs 界面
+prefs.writes	数据写入	Data written	寫入資料	データの書き込み	prefs 界面
+prefs.none	不写入任何数据	None	不寫入任何資料	書き込みなし	prefs 界面
+prefs.types	读取的数据类型	Data read	讀取的資料類型	読み取るデータ	prefs 界面
+prefs.readOnly	本应用仅从 Apple 健康读取经期数据，用于和头痛记录做时间对照。不会向 Apple 健康写入任何数据。	The app only reads period data to compare dates with your headache entries. It never writes to Apple Health.	只讀取經期資料來對照頭痛紀錄，不會向 Apple 健康寫入資料。	月経データだけを読み取り、頭痛の記録と日付を比較します。ヘルスケアへの書き込みはありません。	prefs 界面
+prefs.onDevice	经期数据仅在设备本地处理	Period data is processed on this device.	經期資料只在這台裝置處理。	月経データは端末内のみで処理します。	prefs 界面
+prefs.upload	本应用不上传经期数据	The app doesn’t upload period data.	本 App 不會上傳經期資料。	月経データはアップロードしません。	prefs 界面
+prefs.ads	不包含任何广告和追踪代码	No ads or tracking	沒有廣告或追蹤	広告・トラッキングなし	prefs 界面
+prefs.manageHealth	请在 Apple 健康中查看或更改读取权限。	Review or change access in Apple Health.	請在 Apple 健康中查看或修改讀取權限。	読み取りの許可はヘルスケアで確認・変更できます。	prefs 界面
+prefs.upgrade	升级高级版查看记录对照	View comparisons with Premium	升級進階版查看紀錄對照	プレミアムで記録を比較	prefs 界面
+prefs.upgradeHint	经期记录对照功能需要高级版。升级后可在「数据」页面查看经期与头痛记录的时间对照。	Premium lets you compare period dates with your headache entries in Insights.	進階版可在「統計」中對照經期與頭痛紀錄。	プレミアムでは「分析」で月経と頭痛の記録を比較できます。	prefs 界面
+prefs.version	版本	Version	版本	バージョン	prefs 界面
+prefs.intro	应用介绍	About this app	App 介紹	アプリの紹介	prefs 界面
+prefs.purposeApp	一款头痛记录与健康数据整理工具，帮助您记录发作、用药、天气和就诊沟通所需信息。	Keep a headache diary with medication and weather details for your appointments.	記錄頭痛、用藥和天氣，整理就醫時需要的資訊。	頭痛・服薬・天気を記録し、受診時に必要な情報を整理できます。	prefs 界面
+prefs.main	主要特性	Features	主要功能	主な機能	prefs 界面
+prefs.entry	完整的发作记录流程	Headache diary	頭痛發作紀錄	頭痛の記録	prefs 界面
+prefs.weatherKit	WeatherKit天气追踪	WeatherKit tracking	WeatherKit 天氣追蹤	WeatherKitによる天気の記録	prefs 界面
+prefs.frequency	急性用药频次提醒	Acute medication reminders	急性用藥頻率提醒	急性期薬の使用頻度の通知	prefs 界面
+prefs.periods	Apple 健康经期记录对照	Period comparisons with Apple Health	對照 Apple 健康經期紀錄	ヘルスケアの月経記録との比較	prefs 界面
+prefs.charts	记录统计图表	Charts and summaries	紀錄統計圖表	記録の統計グラフ	prefs 界面
+prefs.pdf	PDF 数据导出	PDF export	匯出 PDF	PDF書き出し	prefs 界面
+prefs.devices	iCloud跨设备同步	Sync via iCloud	透過 iCloud 跨裝置同步	iCloudでデバイス間同期	prefs 界面
+prefs.flowInfo	本应用通过 HealthKit 读取 Apple 健康中的经期数据，用于和头痛记录做时间对照。	With permission, the app uses HealthKit to compare period dates with headache entries.	授權後，App 會透過 HealthKit 對照經期與頭痛紀錄。	許可すると、HealthKitで月経と頭痛の記録を比較します。	prefs 界面
+prefs.noWrites	仅读取经期流量数据，不向 Apple 健康写入任何数据。	Only menstrual flow is read. The app doesn’t write to Apple Health.	只讀取經期流量，不會向 Apple 健康寫入資料。	月経出血量のみ読み取り、ヘルスケアには書き込みません。	prefs 界面
+prefs.weatherSource	天气数据来源	Weather source	天氣資料來源	天気データの提供元	prefs 界面
+prefs.tech	技术栈	Technology	使用技術	使用技術	prefs 界面
+prefs.ui	UI框架	Interface	介面框架	UIフレームワーク	prefs 界面
+prefs.persistence	数据持久化	Storage	資料儲存	データの保存	prefs 界面
+prefs.minimum	最低系统要求	Minimum OS	最低系統需求	対応OS	prefs 界面
+prefs.privacyTitle	隐私承诺	Privacy	隱私權	プライバシー	prefs 界面
+prefs.privacyNote	记录默认保存在设备上。可选 iCloud 同步、定位查天气和读取 Apple 健康经期数据。分享文件前请确认接收人。	Records stay on your device by default. iCloud sync, local weather and period access are optional. Check recipients before sharing files.	紀錄預設保存在裝置上。可選用 iCloud 同步、定位查天氣和讀取經期資料。分享前請確認接收人。	記録は標準で端末に保存します。iCloud同期、位置情報による天気の取得、月経データの読み取りは任意です。共有先をご確認ください。	prefs 界面
+prefs.guide	使用指南	User guide	使用指南	使い方	prefs 界面
+prefs.code	开源代码	Source code	原始碼	ソースコード	prefs 界面
+prefs.contact	联系我们	Contact us	聯絡我們	お問い合わせ	prefs 界面
+cycle.source	来自 Apple 健康	From Apple Health	來自 Apple 健康	ヘルスケアのデータ	cycle 界面
+cycle.request	授权	Request access	要求存取	アクセスを許可	cycle 界面
+cycle.loading	正在整理经期数据...	Reviewing period data…	正在整理經期資料…	月経データを確認中…	cycle 界面
+cycle.failed	数据加载失败	Couldn’t load data	無法載入資料	読み込めませんでした	cycle 界面
+cycle.retry	重试	Retry	重試	再試行	cycle 界面
+cycle.unavailable	此设备不支持 Apple 健康	Apple Health isn’t supported on this device	此裝置不支援 Apple 健康	この端末ではヘルスケアを利用できません	cycle 界面
+cycle.requires	需要 iOS 设备上的 HealthKit 功能	Requires HealthKit on iOS	需要 iOS 裝置上的 HealthKit	iOSのHealthKitが必要です	cycle 界面
+cycle.connect	连接 Apple 健康数据	Connect Apple Health	連接 Apple 健康資料	ヘルスケアに接続	cycle 界面
+cycle.read	使用 HealthKit 读取经期数据	Use HealthKit to read period data	透過 HealthKit 讀取經期資料	HealthKitで月経データを読み取る	cycle 界面
+cycle.explain	授权后将从「健康」App 自动读取您的经期数据，用于和头痛记录做时间对照。	With permission, the app reads period data from Health to compare dates with headache entries.	授權後會從「健康」讀取經期資料，對照頭痛紀錄的日期。	許可するとヘルスケアから月経データを読み取り、頭痛の記録と日付を比較します。	cycle 界面
+cycle.local	所有数据仅在本地处理，不会上传到任何服务器	The app processes period data on your device and doesn’t upload it.	本 App 只在裝置上處理經期資料，不會上傳。	月経データは端末内で処理し、アップロードしません。	cycle 界面
+cycle.empty	未找到经期记录	No period data available	找不到經期紀錄	月経の記録がありません	cycle 界面
+cycle.noAccess	请在「健康」App 中记录经期数据。打开「健康」→「浏览」→「经期追踪」进行记录。	Check Cycle Tracking in Health and make sure you’ve allowed read access.	請在「健康」的「經期追蹤」確認紀錄和讀取權限。	ヘルスケアの「周期記録」で記録と読み取りの許可をご確認ください。	cycle 界面
+cycle.insufficient	经期数据不足	Not enough period data	經期資料不足	月経データが不足しています	cycle 界面
+cycle.two	至少需要 2 个完整的月经周期才能进行记录对照。请在「健康」App 中继续记录经期数据。	This comparison needs at least two complete cycles. Keep logging periods in Health.	至少需要兩個完整的月經週期才能對照，請繼續在「健康」記錄。	比較には2周期分以上の記録が必要です。ヘルスケアで記録を続けてください。	cycle 界面
+cycle.near	经期前后记录较集中	More entries around your period	經期前後紀錄較密集	月経前後に記録が集中しています	cycle 界面
+cycle.mean	平均周期	Average cycle	平均週期	平均周期	cycle 界面
+cycle.related	经期相关发作	Attacks near your period	經期前後的發作	月経前後の発作	cycle 界面
+cycle.count	分析发作数	Attacks reviewed	分析發作數	対象の発作数	cycle 界面
+cycle.distribution	发作时机分布	Timing of attacks	發作時間分布	発作の時期	cycle 界面
+cycle.during	经期中	During a period	經期中	月経中	cycle 界面
+cycle.before	经前2天	Two days before	經前兩天	月経前の2日間	cycle 界面
+cycle.other	其他时间	Other times	其他時間	その他の時期	cycle 界面
+cycle.chart	周期各阶段发作次数	Attacks by cycle phase	週期各階段發作次數	周期別の発作回数	cycle 界面
+cycle.phase	阶段	Phase	階段	時期	cycle 界面
+cycle.period	经期	Period	經期	月経期	cycle 界面
+cycle.premenstrual	经前期(2天)	2 days before	經前兩天	月経前2日	cycle 界面
+cycle.follicular	卵泡期	Follicular	濾泡期	卵胞期	cycle 界面
+cycle.luteal	黄体期	Luteal	黃體期	黄体期	cycle 界面
+cloud.send	上传	Upload	上傳	アップロード	cloud 界面
+cloud.receive	下载	Download	下載	ダウンロード	cloud 界面
+cloud.check	检查中...	Checking…	檢查中…	確認中…	cloud 界面
+cloud.disabled	同步已关闭	Sync off	同步已關閉	同期オフ	cloud 界面
+cloud.active	iCloud同步已启用	iCloud sync enabled	已啟用 iCloud 同步	iCloud同期オン	cloud 界面
+cloud.signIn	未登录iCloud	Signed out of iCloud	尚未登入 iCloud	iCloud未サインイン	cloud 界面
+cloud.progress	正在同步...	Syncing…	同步中…	同期中…	cloud 界面
+cloud.done	同步完成	Sync complete	同步完成	同期完了	cloud 界面
+cloud.error	同步失败	Sync failed	同步失敗	同期失敗	cloud 界面
+appearance.choose	选择主题	Choose a theme	選擇主題	テーマを選択	appearance 界面
+appearance.score	强度 7	Intensity 7	強度 7	強さ7	appearance 界面
+appearance.primary	主按钮	Primary	主要按鈕	主ボタン	appearance 界面
+appearance.secondary	次按钮	Secondary	次要按鈕	副ボタン	appearance 界面
+appearance.success	成功	Success	成功	成功	appearance 界面
+appearance.warning	警告	Warning	警告	警告	appearance 界面
+appearance.info	信息	Info	資訊	情報	appearance 界面
+appearance.preview	主题预览	Preview	主題預覽	プレビュー	appearance 界面
+appearance.previewInfo	预览当前主题下的界面效果	See how this theme looks.	預覽目前的主題。	選択中のテーマを確認できます。	appearance 界面
+appearance.automatic	自动适配	Adaptive appearance	自動調整	自動調整	appearance 界面
+appearance.autoInfo	界面会自动适配您选择的主题模式	The app uses the theme you select.	介面會套用所選主題。	選んだテーマに合わせて画面が変わります。	appearance 界面
+appearance.comfort	护眼设计	Low light	低光源環境	暗い場所での表示	appearance 界面
+appearance.darkInfo	深色模式可在暗光环境下保护眼睛	Dark mode reduces screen brightness in dim settings.	深色模式能降低暗處螢幕的亮度。	ダークモードでは暗い場所で画面のまぶしさを抑えます。	appearance 界面
+appearance.systemInfo	选择跟随系统时,将根据系统时间自动切换	System follows the appearance set in iOS.	跟隨系統會使用 iOS 的外觀設定。	システム設定ではiOSの外観に合わせて切り替わります。	appearance 界面
+appearance.about	主题说明	About themes	主題說明	テーマについて	appearance 界面
+appearance.system	自动跟随系统设置	Follow iOS settings	跟隨系統設定	システム設定に従う	appearance 界面
+appearance.light	始终使用浅色主题	Always use light mode	一律使用淺色模式	常にライトモードを使用	appearance 界面
+appearance.dark	始终使用深色主题	Always use dark mode	一律使用深色模式	常にダークモードを使用	appearance 界面
+person.title	我的信息	My information	我的資料	個人情報	person 界面
+person.progress	档案完整度	Profile completeness	個人資料完整度	プロフィール入力状況	person 界面
+person.name	姓名	Name	姓名	氏名	person 界面
+person.nameHint	请输入姓名	Enter your name	請輸入姓名	氏名を入力	person 界面
+person.birth	出生日期	Date of birth	出生日期	生年月日	person 界面
+person.pick	点击设置	Set date	設定日期	日付を設定	person 界面
+person.age	%lld岁	Age %lld	%lld 歲	%lld歳	person 界面
+person.years	岁	years	歲	歳	person 界面
+person.gender	性别	Gender	性別	性別	person 界面
+person.male	男	Male	男	男性	person 界面
+person.female	女	Female	女	女性	person 界面
+person.empty	未设置	Not set	未設定	未設定	person 界面
+person.blood	血型	Blood type	血型	血液型	person 界面
+person.measurements	身体信息	Measurements	身體資料	身体情報	person 界面
+person.height	身高	Height	身高	身長	person 界面
+person.weight	体重	Weight	體重	体重	person 界面
+person.input	请输入	Enter value	請輸入	入力	person 界面
+person.history	病史信息	Medical history	病史資料	病歴	person 界面
+person.onset	首发年龄	Age at onset	首次發作年齡	初発年齢	person 界面
+person.type	头痛类型记录	Headache type	頭痛類型紀錄	頭痛の種類	person 界面
+person.family	家族偏头痛史	Family history of migraine	偏頭痛家族史	片頭痛の家族歴	person 界面
+person.allergies	药物过敏史	Medication allergies	藥物過敏史	薬物アレルギー	person 界面
+person.example	如：青霉素、磺胺类药物等	For example, penicillin	例如盤尼西林	例：ペニシリン	person 界面
+person.notes	医疗备注	Medical notes	醫療備註	医療メモ	person 界面
+person.notesHint	其他需要记录的医疗信息	Other medical information	其他醫療資訊	その他の医療情報	person 界面
+person.withoutAura	无先兆偏头痛	Migraine without aura	無先兆偏頭痛	前兆のない片頭痛	person 界面
+person.withAura	有先兆偏头痛	Migraine with aura	有先兆偏頭痛	前兆のある片頭痛	person 界面
+person.chronic	慢性偏头痛	Chronic migraine	慢性偏頭痛	慢性片頭痛	person 界面
+person.menstrual	月经性偏头痛	Menstrual migraine	月經性偏頭痛	月経時片頭痛	person 界面
+person.other	其他类型	Other type	其他類型	その他の種類	person 界面
+person.under	偏瘦	Underweight	過輕	低体重	person 界面
+person.normal	正常	Normal range	正常範圍	標準範囲	person 界面
+person.over	偏胖	Overweight	過重	過体重	person 界面
+person.obese	肥胖	Obesity	肥胖	肥満	person 界面
+label.type	标签类型	Label type	標籤類型	ラベルの種類	label 界面
+label.new	添加自定义标签	Add custom label	新增自訂標籤	ラベルを追加	label 界面
+label.name	标签名称	Label name	標籤名稱	ラベル名	label 界面
+label.empty	标签名称不能为空	Enter a label name.	請輸入標籤名稱。	ラベル名を入力してください。	label 界面
+label.invalid	标签名称无效	Invalid label name	標籤名稱無效	無効なラベル名です	label 界面
+label.duplicate	该标签已存在	This label already exists.	此標籤已存在。	同じラベルがあります。	label 界面
+label.nameUsed	标签名称已存在	That name is already in use.	名稱已存在。	この名前は使用されています。	label 界面
+label.limit	最多 %lld 个字符	Up to %lld characters	最多 %lld 個字元	%lld文字まで	label 界面
+label.minimum	至少 %lld 个字符	At least %lld characters	至少 %lld 個字元	%lld文字以上	label 界面
+label.hint	输入 %lld 至 %lld 个字符，方便下次快速选择。	Enter %lld to %lld characters to use this label again.	輸入 %lld 至 %lld 個字元，方便下次選擇。	次回も選べるように%lld～%lld文字で入力します。	label 界面
+label.cannotDelete	默认标签不能删除，只能隐藏	Built-in labels can be hidden but not deleted.	預設標籤只能隱藏，無法刪除。	初期ラベルは削除できません。非表示にできます。	label 界面
+label.cannotEdit	默认标签不能修改	Built-in labels can’t be edited.	無法修改預設標籤。	初期ラベルは編集できません。	label 界面
+label.tooLong	标签名称过长，最多10个字符	Use up to 10 characters.	最多輸入 10 個字元。	10文字以内で入力してください。	label 界面
+label.failed	操作失败	Couldn’t update labels	操作失敗	更新できませんでした	label 界面
+label.addFailed	添加失败，请重试	Couldn’t add the label. Try again.	新增失敗，請再試一次。	追加できませんでした。再試行してください。	label 界面
+label.western	西医症状	General symptoms	一般症狀	一般的な症状	label 界面
+label.trigger	诱因	Triggers	誘因	誘因	label 界面
+label.itemCount	%lld 个	%lld	%lld 個	%lld件	label 界面
+label.aura	添加自定义先兆类型	Add aura type	新增自訂先兆類型	前兆の種類を追加	label 界面
+label.intervention	添加自定义干预方式	Add a non-drug measure	新增自訂非藥物方式	薬以外の対処法を追加	label 界面
+label.pain	添加自定义疼痛性质	Add pain quality	新增自訂疼痛性質	痛み方を追加	label 界面
+label.move	长按拖动可调整顺序，默认标签只能隐藏不能删除	Touch and hold to reorder. You can hide built-in labels.	長按並拖曳即可排序，預設標籤只能隱藏。	長押しして並べ替えられます。初期ラベルは非表示にできます。	label 界面
+label.default	默认	Built-in	預設	初期	label 界面
+label.rename	重命名	Rename	重新命名	名前を変更	label 界面
+label.renameLabel	重命名标签	Rename label	重新命名標籤	ラベル名を変更	label 界面
+label.renameHint	请输入新的标签名称(最多10个字符)	Enter a new name of up to 10 characters.	輸入新名稱，最多 10 個字元。	新しい名前を10文字以内で入力してください。	label 界面
+label.newHint	请输入新的标签名称	Enter a new name.	請輸入新名稱。	新しい名前を入力してください。	label 界面
+label.newName	新名称	New name	新名稱	新しい名前	label 界面
+label.category	分类	Category	分類	分類	label 界面
+label.addMed	添加药物预设	Add medication preset	新增藥物預設	薬の候補を追加	label 界面
+label.medManage	药物预设管理	Medication presets	藥物預設管理	薬の候補を管理	label 界面
+label.medIntro	管理常用药物预设，方便快速添加药物。默认药物可以隐藏但不能删除。	Manage presets for quick entry. Built-in medications can be hidden but not deleted.	管理常用藥物預設，方便快速加入。預設藥物只能隱藏，無法刪除。	よく使う薬の候補を管理します。初期の薬は非表示にできますが削除できません。	label 界面
+label.medInfo	添加常用药物到预设列表，方便在添加药物时快速选择。	Add a preset to choose it quickly next time.	建立常用藥物預設，方便下次選取。	候補に追加すると次回すぐに選択できます。	label 界面
+label.symptom	症状标签管理	Symptom labels	症狀標籤管理	症状ラベルの管理	label 界面
+label.symptomAdd	添加症状标签	Add symptom label	新增症狀標籤	症状ラベルを追加	label 界面
+label.symptomName	症状名称	Symptom name	症狀名稱	症状の名前	label 界面
+label.symptomHint	默认标签可以隐藏但不能删除，自定义标签可以随时修改和删除。	Hide built-in labels, or edit and delete your own.	預設標籤可以隱藏，自訂標籤可以編輯或刪除。	初期ラベルは非表示に、自分のラベルは編集・削除できます。	label 界面
+label.triggers	诱因标签管理	Trigger labels	誘因標籤管理	誘因ラベルの管理	label 界面
+label.triggerAdd	添加诱因标签	Add trigger label	新增誘因標籤	誘因ラベルを追加	label 界面
+label.triggerName	诱因名称	Trigger name	誘因名稱	誘因名	label 界面
+label.triggerHint	按分类管理诱因标签，默认标签可以隐藏但不能删除。	Manage triggers by category. Built-in labels can be hidden but not deleted.	按分類管理誘因標籤。預設標籤只能隱藏。	誘因を分類別に管理します。初期ラベルは非表示にできますが削除できません。	label 界面
+label.info	标签信息	Label details	標籤資訊	ラベルの詳細	label 界面
+spreadsheet.item	项目	Item	項目	項目	spreadsheet UI
+spreadsheet.content	内容	Value	內容	内容	spreadsheet UI
+spreadsheet.metric	指标	Metric	指標	指標	spreadsheet UI
+spreadsheet.number	数值	Value	數值	値	spreadsheet UI
+spreadsheet.rated	已评分发作次数	Rated attacks	已評分發作次數	評価済みの発作回数	spreadsheet UI
+spreadsheet.level	强度级别	Intensity	強度等級	強さ	spreadsheet UI
+spreadsheet.share	占比	Percentage	占比	割合	spreadsheet UI
+spreadsheet.topLocations	疼痛部位统计(Top 5)	Top 5 pain locations	疼痛部位前 5 名	痛む部位の上位5か所	spreadsheet UI
+spreadsheet.topTriggers	诱因统计(Top 5)	Top 5 triggers	誘因前 5 名	誘因の上位5項目	spreadsheet UI
+spreadsheet.symptoms	伴随症状统计	Associated symptoms	伴隨症狀統計	随伴症状	spreadsheet UI
+spreadsheet.drug	药物	Medication	藥物	薬	spreadsheet UI
+spreadsheet.auraRate	有先兆占比	Percentage with aura	有先兆占比	前兆を伴う割合	spreadsheet UI
+spreadsheet.auraTypes	先兆类型统计	Aura types	先兆類型統計	前兆の種類	spreadsheet UI
+spreadsheet.duration	平均持续时长(小时)	Mean duration (hours)	平均持續時間（小時）	平均持続時間（時間）	spreadsheet UI
+spreadsheet.treatment	平均治疗时长(分钟)	Mean session length (min)	平均治療時間（分鐘）	平均治療時間（分）	spreadsheet UI
+spreadsheet.noRating	未评估	Not evaluated	尚未評估	未評価	spreadsheet UI
+weather.temperature	温度	Temperature	溫度	気温	天气、辅助功能与反馈
+weather.trend	气压趋势	Pressure trend	氣壓趨勢	気圧の変化	天气、辅助功能与反馈
+weather.rising	上升	Rising	上升	上昇	天气、辅助功能与反馈
+weather.steady	稳定	Steady	穩定	変化なし	天气、辅助功能与反馈
+weather.falling	下降	Falling	下降	下降	天气、辅助功能与反馈
+weather.location	位置	Location	位置	場所	天气、辅助功能与反馈
+weather.manualPlace	位置（可选）	Location (optional)	位置（選填）	場所（任意）	天气、辅助功能与反馈
+weather.parameters	气象参数	Weather measurements	氣象資料	気象データ	天气、辅助功能与反馈
+weather.edit	编辑天气	Edit weather	編輯天氣	天気を編集	天气、辅助功能与反馈
+weather.manual	手动编辑后，保存时不会自动更新天气数据	Saving manual changes turns off automatic weather updates for this entry.	手動編輯後，儲存時不會自動更新這筆天氣資料。	手動で編集した記録の天気は、保存時に自動更新されません。	天气、辅助功能与反馈
+weather.modified	已手动编辑	Edited manually	已手動編輯	手動で編集済み	天气、辅助功能与反馈
+weather.get	获取天气	Get weather	取得天氣	天気を取得	天气、辅助功能与反馈
+weather.none	未关联天气数据	No weather added	尚未加入天氣資料	天気の記録なし	天气、辅助功能与反馈
+weather.refresh	开始时间已改变，建议刷新天气	Start time changed. Refresh the weather for this entry.	開始時間已變更，建議更新天氣。	開始時刻が変わりました。天気を更新してください。	天气、辅助功能与反馈
+weather.details	查看详情	Show details	查看詳細資料	詳細を表示	天气、辅助功能与反馈
+weather.hide	收起	Hide details	收合	閉じる	天气、辅助功能与反馈
+weather.provider	天气数据由 Apple Weather 提供	Weather data provided by Apple Weather	天氣資料由 Apple 天氣提供	気象データ提供元はAppleの「天気」です。	天气、辅助功能与反馈
+weather.attribution	数据来源与归属	Data sources and attribution	資料來源與歸屬	データの提供元と帰属	天气、辅助功能与反馈
+weather.settings	请在设置中开启定位权限	Allow location access in Settings to get the weather.	請在設定中允許定位以取得天氣。	天気を取得するには設定で位置情報を許可してください。	天气、辅助功能与反馈
+weather.connection	请检查网络连接	Check your internet connection.	請檢查網路連線。	ネットワーク接続をご確認ください。	天气、辅助功能与反馈
+weather.history	历史数据暂时不可用	Past weather is currently unavailable.	目前無法取得過往天氣。	過去の天気を取得できません。	天气、辅助功能与反馈
+weather.locate	无法获取当前位置，请确认定位服务已开启后重试	Location unavailable. Check Location Services and try again.	無法取得目前位置，請確認已開啟定位服務後再試。	現在地を取得できません。位置情報サービスを確認して再度お試しください。	天气、辅助功能与反馈
+weather.pressureNote	气压下降明显，建议留意身体感受	Air pressure has dropped noticeably.	氣壓明顯下降。	気圧が大きく下がっています。	天气、辅助功能与反馈
+weather.humidityNote	高湿度环境，注意防湿	Humidity is high.	濕度偏高。	湿度が高くなっています。	天气、辅助功能与反馈
+weather.heatNote	高温天气，注意防暑	Temperature is high.	氣溫偏高。	気温が高くなっています。	天气、辅助功能与反馈
+weather.coldNote	气温过低，注意保暖	Temperature is low.	氣溫偏低。	気温が低くなっています。	天气、辅助功能与反馈
+a11y.deselect	已选择，点击取消选择	Selected. Double-tap to deselect.	已選取，點兩下取消選取。	選択中。ダブルタップで選択を解除します。	天气、辅助功能与反馈
+a11y.select	未选择，点击选择	Double-tap to select.	點兩下選取。	ダブルタップで選択します。	天气、辅助功能与反馈
+history.removed	已删除 %lld 条记录	Deleted %lld entries.	已刪除 %lld 筆紀錄	%lld件の記録を削除しました	天气、辅助功能与反馈
+history.removed.one	已删除 %lld 条记录	Deleted %lld entry.	已刪除 %lld 筆紀錄	%lld件の記録を削除しました	天气、辅助功能与反馈
+med.removed	已从药箱中删除 %@	Removed %@ from medications.	已從藥箱中移除 %@	薬の一覧から%@を削除しました	天气、辅助功能与反馈
+med.removeFailed	删除药物失败，请重试	Couldn’t delete medication. Try again.	無法刪除藥物，請再試一次。	薬を削除できませんでした。もう一度お試しください。	天气、辅助功能与反馈
+med.inventoryFailed	更新库存失败，请重试	Couldn’t update stock. Try again.	無法更新庫存，請再試一次。	残量を更新できませんでした。もう一度お試しください。	天气、辅助功能与反馈
+med.reached	已达到本月提醒天数（%lld 天）	Monthly reminder threshold reached (%lld days)	已達本月提醒天數（%lld 天）	今月の通知設定日数（%lld日）に達しました	天气、辅助功能与反馈
+med.near	接近本月提醒天数（%lld 天）	Approaching the monthly reminder threshold of %lld days	接近本月提醒天數（%lld 天）	今月の通知設定日数（%lld日）に近づいています	天气、辅助功能与反馈
+sky.clear	晴天	Clear	晴天	晴れ	sky UI
+sky.cloudy	多云	Cloudy	多雲	曇り	sky UI
+sky.overcast	阴天	Overcast	陰天	本曇り	sky UI
+sky.rain	雨	Rain	雨	雨	sky UI
+sky.drizzle	小雨	Light rain	小雨	小雨	sky UI
+sky.moderate	中雨	Moderate rain	中雨	雨	sky UI
+sky.heavy	大雨	Heavy rain	大雨	大雨	sky UI
+sky.thunder	雷阵雨	Thunderstorms	雷陣雨	雷雨	sky UI
+sky.snow	雪	Snow	雪	雪	sky UI
+sky.sleet	雨夹雪	Sleet	雨夾雪	みぞれ	sky UI
+sky.fog	雾	Fog	霧	霧	sky UI
+sky.haze	霾	Haze	霾	もや	sky UI
+sky.dust	沙尘	Dust	沙塵	砂じん	sky UI
+sky.sandstorm	沙尘暴	Sandstorm	沙塵暴	砂嵐	sky UI
+sky.wind	大风	Strong wind	強風	強風	sky UI
+sky.hot	炎热	Hot	炎熱	暑い	sky UI
+sky.cold	寒冷	Cold	寒冷	寒い	sky UI
+sky.freezing	极寒	Freezing	極寒	厳寒	sky UI
+sky.tropical	热带风暴	Tropical storm	熱帶風暴	熱帯低気圧	sky UI
+sky.hurricane	飓风	Hurricane	颶風	ハリケーン	sky UI
+sky.tornado	龙卷风	Tornado	龍捲風	竜巻	sky UI
+sky.blizzard	暴风雪	Blizzard	暴風雪	吹雪	sky UI
+common.learn	了解更多	Learn more	瞭解更多	詳しく見る	通用组件与辅助功能
+record.dragHint	拖动圆环上的白点来选择	Drag the white dot around the ring to choose the intensity.	拖曳圓環上的白點來選擇強度。	円の上の白い点を動かして強さを選びます。	通用组件与辅助功能
+record.mildHint	轻度不适也值得记录	You can log mild discomfort too.	輕微不適也可以記錄。	軽い痛みも記録できます。	通用组件与辅助功能
+record.timeStep	时间与状态	Time and status	時間與狀態	時刻と状態	通用组件与辅助功能
+record.painStep	疼痛评估	Pain assessment	疼痛評估	痛みの評価	通用组件与辅助功能
+record.symptomStep	症状与先兆	Symptoms and aura	症狀與先兆	症状と前兆	通用组件与辅助功能
+record.actionStep	干预措施	Relief measures	緩解方式	対処法	通用组件与辅助功能
+record.step	步骤 %lld/%lld	Step %lld of %lld	步驟 %lld/%lld	ステップ %lld/%lld	通用组件与辅助功能
+a11y.plan	%@，%@	%@, %@	%@，%@	%@、%@	通用组件与辅助功能
+a11y.hours	%lld 小时	%lld hours	%lld 小時	%lld時間	通用组件与辅助功能
+a11y.hours.one	%lld 小时	%lld hour	%lld 小時	%lld時間	通用组件与辅助功能
+score.noPain	无痛	No pain	無痛	痛みなし	通用组件与辅助功能
+score.low	轻度疼痛	Mild pain	輕度疼痛	軽い痛み	通用组件与辅助功能
+score.mid	中度疼痛	Moderate pain	中度疼痛	中程度の痛み	通用组件与辅助功能
+score.high	重度疼痛	Severe pain	重度疼痛	強い痛み	通用组件与辅助功能
+score.max	剧烈疼痛	Very severe pain	劇烈疼痛	非常に強い痛み	通用组件与辅助功能
+encourage.month	本月未记录头痛	No headache logged this month	本月沒有頭痛紀錄	今月の頭痛の記録はありません	通用组件与辅助功能
+encourage.week	过去一周未记录头痛	No headache logged in the past week	過去一週沒有頭痛紀錄	過去1週間の頭痛の記録はありません	通用组件与辅助功能
+encourage.continue	可以随时补充记录	Add details whenever you’re ready.	可以隨時補上紀錄。	いつでも記録を追加できます。	通用组件与辅助功能
+encourage.first	从记录一次头痛开始	Start with one headache entry.	從記錄一次頭痛開始。	まずは頭痛を1回記録しましょう。	通用组件与辅助功能
+encourage.review	回顾本周的记录	Review this week’s entries	回顧本週的紀錄	今週の記録を振り返る	通用组件与辅助功能
+encourage.less	本月记录的发作次数少于上月	Fewer attacks logged than last month	本月記錄的發作次數少於上個月	今月記録した発作は先月より少なくなっています	通用组件与辅助功能

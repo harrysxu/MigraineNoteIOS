@@ -1,0 +1,85 @@
+﻿Complete health record summary
+Date range: 2026-06-01 – 2026-06-30
+Generated at: 2026-06-30 12:00:00
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Profile
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Item,Value
+Name,指标
+Family history of migraine,No
+Medical notes,"指标,数值
+""Test"", テスト
+完整健康记录摘要"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Part 1: Migraine attack summary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+Overview
+Metric,Value
+Attacks,1
+Days with attacks,1
+Average pain intensity,7.0
+Days with medication during attacks,1
+Medication uses during attacks,1
+Mean duration (hours),696.0
+
+Intensity distribution
+Intensity,Count,Percentage
+Mild (1–3),0,0.0%
+Moderate (4–6),0,0.0%
+Severe (7–10),1,100.0%
+
+Top 5 pain locations
+Location,Count,Percentage
+Forehead,1,100.0%
+
+Top 5 triggers
+Triggers,Count,Percentage
+
+Associated symptoms
+Symptoms,Count,Percentage
+Neck stiffness,1,100.0%
+
+Medication summary
+Medication,Count,Percentage
+发作次数,1,100.0%
+
+Aura
+Total attacks,1
+Attacks with aura,0
+Percentage with aura,0.0%
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Part 2: Health event summary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Medication logged as separate health events
+Metric,Value
+Days in report,30
+Days with medication,1
+Days without a medication entry,29
+Share of days with medication entries,3.3%
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Part 3: Detailed migraine attacks
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Record ID,Start date,Start time,End date,End time,Duration (hours),Pain intensity (0-10),Pain location,Pain quality,Has aura,Aura types,Aura duration (minutes),Symptoms,Symptom severity,Triggers,Trigger category,Medication,Dosage,Medication efficacy,Side effects,Non-drug interventions,Weather,TCM pattern,Notes,Created at
+ADD00000-0000-0000-0000-000000000001,2026-06-01,12:00:00,2026-06-30,12:00:00,696.0,7,Forehead,"很痛; 自填,内容",No,,,Neck stiffness,Neck stiffness:3,,,发作次数,1.25mg,Response not rated,,,"Temperature:18.0°C | Weather:Clear | Location:Fixture, City",,"指标,数值
+""Test"", テスト
+完整健康记录摘要",2026-06-01 12:00:00
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Part 4: Detailed health events
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Event ID,Event type,Date,Time,Medication,Dosage,TCM treatment,Treatment duration (minutes),Procedure,Hospital,Clinician,Notes,Created at
+ADD00000-0000-0000-0000-000000000002,Medication,2026-06-30,12:00:00,"Test ""A"", B",0.125mg,,,,,,"指标,数值
+""Test"", テスト
+完整健康记录摘要",2026-06-30 12:00:00
